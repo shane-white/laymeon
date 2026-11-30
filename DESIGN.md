@@ -204,7 +204,7 @@ A low-chroma dusk palette: one cool dark, one warm light, and four sun-faded lin
 
 ### App themes
 
-The app maps the palette onto its existing shadcn tokens (`src/app/globals.css`, which still carries the default zinc values today):
+The app maps the palette onto its existing shadcn tokens (`src/app/globals.css`):
 
 | Token | Dark (default) | Light |
 |---|---|---|
@@ -217,12 +217,15 @@ The app maps the palette onto its existing shadcn tokens (`src/app/globals.css`,
 | primary / primary-foreground | amber / ink | ink / paper |
 | ring | amber | amber |
 | destructive (text) | error-on-sky | rust-ink |
+| sidebar / sidebar-accent / sidebar-border | sky / plaza / line | sky / plaza / line |
 
-Status and rating colors follow the Match Report: on parchment use sage-ink (strong), rust-ink (partial) and ink-2 (missing); on navy use sage (strong), amber (partial) and mist (missing). Information uses cyan-ink on parchment and cyan on navy; highlights and warnings get a faint amber fill and keep the foreground text color. Absence is not a problem: something that simply isn't there (Missing, Not found, Weak match) stays neutral in ink-2 or mist, and only a problem the user should act on (Fix this, a failed check) takes rust-ink on parchment or Error on Sky on navy. Pair every color with a shape or word: the rating dot is filled, half filled or empty.
+Status and rating colors follow the Match Report: on parchment use sage-ink (strong), rust-ink (partial) and ink-2 (missing); on navy use sage (strong), amber (partial) and mist (missing). Information uses cyan-ink on parchment and cyan on navy; highlights and warnings get a faint amber fill and keep the foreground text color. Absence is not a problem: something that simply isn't there (Missing, Not found, Weak match) stays neutral in ink-2 or mist, and only a problem the user should act on (Fix this, a failed check) takes rust-ink on parchment or Error on Sky on navy. Pair every color with a shape or word: the rating dot is filled, half filled or empty. The shared classes live in `src/components/status-colors.ts`.
+
+Job statuses have their own mapping (`src/lib/jobs/statuses.ts`), separate from the rating tones, walking the line colors from cool to warm as a job moves along: Interested takes cyan (cyan-ink on parchment), Applied takes sage (sage-ink), Interviewing takes amber (rust-ink text on parchment, amber on navy), and Closed steps back to neutral (ink-2 or mist on the muted fill). Each sits on a faint fill of its own color and always shows its label.
 
 ### Named Rules
 
-**The One Ticket Rule.** Amber is the single action color: at most one amber button in a view, and amber never fills a large area.
+**The One Ticket Rule.** Amber is the single action color: at most one amber button in a view, and amber never fills a large area. Active filters and sorts, selected items, drop zones and progress bars step down to the muted fill, mist or the foreground color instead.
 
 **The Four Lines Rule.** Rust, amber, sage and cyan appear together, in that order, flush with no gap (7px each on the page), or one at a time as a state color. Never as a gradient, never in a different order, never at full saturation.
 
@@ -309,7 +312,7 @@ Tactile and plain, like a ticket counter.
 
 ### Navigation
 - **Marketing:** A signage strip: the title logo (56px tall, 32px under 560px) on the left; mist links (Archivo 500, 0.9375rem) that brighten to parchment on hover; the amber Get started pill last. Under 560px "How it works" drops out.
-- **App:** The icon sidebar takes the dark-theme surfaces (sky ground, plaza for the active item) with amber reserved for the focus ring and the single primary action.
+- **App:** The icon sidebar takes the dark-theme surfaces in both themes (sky ground, plaza for the active item, mist for idle icons) through the `--sidebar-*` tokens, with amber reserved for the focus ring and the single primary action.
 
 ### Map Sign and Stop Sign (signature)
 The wayfinding plates. A **map sign** is a Deep Sky pill with a 1.5px parchment border at 35% opacity, a colored 8px dot and an uppercase Michroma label (0.6875rem); it sits above the line it names. A **stop sign** is a 12px-radius plate with a 2px border in the stop's line color, a 10px dot and an uppercase Michroma label (0.875rem).
@@ -332,7 +335,7 @@ Evidence is a Worn Parchment inset (10px radius) quoting the user's Document wor
 - **Do** put parchment panels on navy for content that needs reading, with the single soft panel drop.
 - **Do** use the ink tones (sage-ink, rust-ink, cyan-ink) for colored text on parchment and pair every status color with a shape or word.
 - **Do** label every piece of sample content as a sample.
-- **Do** give every interactive element the 3px amber focus ring.
+- **Do** give every interactive element the 3px amber focus ring. The one exception: items inside a scrolling or clipped container (menu and select items, the scroll-area viewport, the review carousel) draw the ring inside at a -3px offset, because an outside ring would be clipped.
 - **Do** keep the app flat and quiet: palette, type and shapes only, no ribbon, grain or contours.
 
 ### Don't:

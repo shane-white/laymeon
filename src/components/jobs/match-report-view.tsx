@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, ArrowRight, BookUser, Check, Info, X } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { HIGHLIGHT, TONE, TONE_TEXT } from "@/components/status-colors";
+import { HIGHLIGHT, TONE, TONE_TEXT, WARNING_PANEL } from "@/components/status-colors";
 import { cn } from "@/lib/utils";
 import { countMissingConsidered, overallLabelOf } from "@/lib/match-report/label";
 import type { CareerStoryRef, MatchReport, Requirement, SearchWord } from "@/lib/match-report/schema";
@@ -181,7 +181,7 @@ function ScreenOutWarning({ screeners }: { screeners: MatchReport["screeners"] }
     <Alert
       className={cn(
         anyNotShown &&
-          "border-amber/50 bg-amber/10 text-foreground [&>svg]:text-rust-ink dark:[&>svg]:text-amber",
+          cn(WARNING_PANEL, "text-foreground [&>svg]:text-rust-ink dark:[&>svg]:text-amber"),
       )}
     >
       <AlertTriangle />

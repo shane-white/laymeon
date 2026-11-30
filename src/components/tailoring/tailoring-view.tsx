@@ -19,7 +19,7 @@ function markClass(status: Decision["status"], selected: boolean) {
       : closesWithoutText(status)
         ? "bg-muted underline decoration-muted-foreground/50 decoration-dotted hover:bg-muted/70"
         : "bg-amber/20 hover:bg-amber/30",
-    selected && "ring-2 ring-primary",
+    selected && "ring-2 ring-foreground/60",
   );
 }
 

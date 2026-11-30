@@ -43,12 +43,9 @@
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
@@ -131,14 +128,12 @@
   --chart-3: var(--sage);
   --chart-4: var(--cyan);
   --chart-5: var(--ink-2);
-  --sidebar: var(--paper);
-  --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--ink);
-  --sidebar-primary-foreground: var(--paper);
-  --sidebar-accent: var(--paper-2);
-  --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--paper-line);
-  --sidebar-ring: var(--amber);
+  /* The icon sidebar keeps the dark-theme surfaces in both themes. */
+  --sidebar: var(--sky);
+  --sidebar-foreground: var(--paper);
+  --sidebar-accent: var(--plaza);
+  --sidebar-accent-foreground: var(--paper);
+  --sidebar-border: var(--line);
 }
 
 /* Dark theme, the default. */
@@ -168,12 +163,9 @@
   --chart-5: var(--mist);
   --sidebar: var(--sky);
   --sidebar-foreground: var(--paper);
-  --sidebar-primary: var(--amber);
-  --sidebar-primary-foreground: var(--ink);
   --sidebar-accent: var(--plaza);
   --sidebar-accent-foreground: var(--paper);
   --sidebar-border: var(--line);
-  --sidebar-ring: var(--amber);
 }
 
 @layer base {

@@ -46,7 +46,7 @@ export function PracticeSession({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-2xl" aria-describedby={undefined}>
-        <DialogTitle className="text-sm text-muted-foreground">{title}</DialogTitle>
+        <DialogTitle className="font-sans text-sm text-muted-foreground">{title}</DialogTitle>
         {card ? (
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-1.5" aria-label={`Card ${index + 1} of ${sessionCards.length}`}>
@@ -56,7 +56,7 @@ export function PracticeSession({
                   aria-hidden
                   className={cn(
                     "h-2 w-2 rounded-full",
-                    i < index ? "bg-primary" : i === index ? "bg-primary/50" : "bg-muted",
+                    i < index ? "bg-muted-foreground" : i === index ? "bg-muted-foreground/50" : "bg-muted",
                   )}
                 />
               ))}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo, Michroma } from "next/font/google";
+import { BRAND_NAME } from "@/lib/brand";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
@@ -18,14 +19,14 @@ const michroma = Michroma({
 });
 
 export const metadata: Metadata = {
-  title: "LayMeOn",
+  title: BRAND_NAME,
   description: "AI-powered job tracking and document management",
   manifest: "/manifest.json",
   icons: { icon: { url: "/marketing/icon.svg", type: "image/svg+xml" } },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "LayMeOn",
+    title: BRAND_NAME,
   },
 };
 

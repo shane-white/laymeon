@@ -14,9 +14,11 @@ import { AlertTriangle, ChevronDown, ChevronRight, Loader2, RefreshCw, Sparkles,
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { TONE_TEXT, WARNING_PANEL } from "@/components/status-colors";
 import { DECK_KEYS, DECK_NAMES, MARK_NAMES, type DeckKey, type PracticeCard, type PracticeData } from "@/lib/interview-prep/interview-prep";
 import { canRemove, hasEarlierHint, hintIsWriting, markCounts } from "@/lib/interview-prep/practice/cards";
 import { pickSession, type SessionSource } from "@/lib/interview-prep/practice/session";
+import { cn } from "@/lib/utils";
 import { AddQuestionDialog } from "./add-question-dialog";
 import { CardBack, MarkButtons, MarkDot, Tip, TIPS } from "./practice-parts";
 import { PracticeSession } from "./practice-session";
@@ -46,7 +48,7 @@ function Blurb() {
 function EarlierHintsNote({ count, updating, onUpdate }: { count: number; updating: boolean; onUpdate: () => void }) {
   const one = count === 1;
   return (
-    <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-amber/30 bg-amber/10 px-3 py-2 text-xs text-muted-foreground">
+    <div className={cn("mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2 text-xs", WARNING_PANEL, "text-muted-foreground")}>
       {updating ? (
         <>
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -54,7 +56,7 @@ function EarlierHintsNote({ count, updating, onUpdate }: { count: number; updati
         </>
       ) : (
         <>
-          <AlertTriangle className="h-3.5 w-3.5 text-rust-ink dark:text-amber" />
+          <AlertTriangle className={cn("h-3.5 w-3.5", TONE_TEXT.partial)} />
           <span className="min-w-0 flex-1">
             {one ? "1 hint is an Earlier version" : `${count} hints are an Earlier version`}: your Career Story has
             changed since {one ? "it was" : "they were"} written. Your questions and marks stay as they are.

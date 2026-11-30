@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Check, Copy, Loader2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { HIGHLIGHT, TONE_TEXT } from "@/components/status-colors";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { GUIDE_PATH } from "@/lib/resume-review/guide";
@@ -63,7 +64,7 @@ export function OverviewSlide({ slide }: { slide: SlideOf<"overview"> }) {
         </div>
       ) : (
         <p className="flex items-center gap-2 text-sm">
-          <Check className="h-4 w-4 text-sage-ink dark:text-sage" aria-hidden /> Nothing to fix.
+          <Check className={cn("h-4 w-4", TONE_TEXT.good)} aria-hidden /> Nothing to fix.
         </p>
       )}
       <p className="text-xs text-muted-foreground">
@@ -98,7 +99,7 @@ export function SectionSlide({ slide }: { slide: SlideOf<"section"> }) {
           <ul className="flex flex-col gap-1.5">
             {slide.good.map((c) => (
               <li key={c.id} className="flex items-start gap-2 text-sm text-muted-foreground">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-sage-ink dark:text-sage" aria-hidden />
+                <Check className={cn("mt-0.5 h-4 w-4 shrink-0", TONE_TEXT.good)} aria-hidden />
                 <span>{c.summary}</span>
               </li>
             ))}
@@ -151,7 +152,7 @@ function WithPlaceholders({ text }: { text: string }) {
     <>
       {splitPlaceholders(text).map((part, i) =>
         part.placeholder ? (
-          <mark key={i} className="rounded bg-amber/15 px-0.5 text-inherit">
+          <mark key={i} className={cn("rounded px-0.5 text-inherit", HIGHLIGHT)}>
             {part.text}
           </mark>
         ) : (
@@ -247,7 +248,7 @@ export function NextStepsSlide({
         </ol>
       ) : (
         <p className="flex items-center gap-2 text-sm">
-          <Check className="h-4 w-4 text-sage-ink dark:text-sage" aria-hidden /> Nothing left to fix.
+          <Check className={cn("h-4 w-4", TONE_TEXT.good)} aria-hidden /> Nothing left to fix.
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">

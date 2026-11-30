@@ -181,7 +181,7 @@ export function SkillChip({ skill, profile }: { skill: Skill; profile: Profile }
       <span className="truncate font-medium">{skill.name}</span>
       {use && <span className="shrink-0 text-muted-foreground">{use}</span>}
       {changed && (
-        <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-label="Changed by you" />
+        <span className="size-1.5 shrink-0 rounded-full bg-cyan" aria-label="Changed by you" />
       )}
     </EvidencePopover>
   );

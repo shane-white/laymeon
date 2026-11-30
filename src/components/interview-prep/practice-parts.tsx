@@ -11,6 +11,7 @@ import { Check, Loader2, RotateCcw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { TONE_TEXT } from "@/components/status-colors";
 import { MARK_NAMES, type Mark, type PracticeCard } from "@/lib/interview-prep/interview-prep";
 import { hintIsWriting } from "@/lib/interview-prep/practice/cards";
 import { cn } from "@/lib/utils";
@@ -39,7 +40,7 @@ export function Tip({ text, children }: { text: string; children: ReactNode }) {
   );
 }
 
-/** Empty ring for Not tried yet, sage for Feels good, amber for Practice more. */
+/** A solid dot for each mark: empty ring for Not tried yet, sage for Feels good, amber for Practice more. */
 export function MarkDot({ mark }: { mark: Mark }) {
   return (
     <span
@@ -134,7 +135,7 @@ export function CardBack({ card, onRetry }: { card: PracticeCard; onRetry?: () =
               <li key={i} className="flex flex-wrap items-center gap-2">
                 <span>{e.text}</span>
                 {e.onResume === false && (
-                  <Badge variant="outline" className="text-[10px] text-rust-ink dark:text-amber">
+                  <Badge variant="outline" className={cn("text-[10px]", TONE_TEXT.partial)}>
                     not on your resume
                   </Badge>
                 )}

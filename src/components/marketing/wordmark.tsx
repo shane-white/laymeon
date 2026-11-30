@@ -1,11 +1,6 @@
 import Image from "next/image";
+import { BRAND_NAME } from "@/lib/brand";
 import styles from "./landing.module.css";
-
-/**
- * The product name in copy and alt text. The drawn logo spells it out in
- * public/marketing/title_logo.svg, so a new name needs a new logo file too.
- */
-export const BRAND_NAME = "LayMeOn";
 
 /**
  * Where the logo's four lines leave its sides, as shares of its height:

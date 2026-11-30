@@ -39,7 +39,7 @@ export function JobSortMenu() {
                   "flex h-7 items-center rounded-md px-1.5 text-xs transition-colors",
                   isDefault
                     ? "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    : "bg-primary/15 text-primary hover:bg-primary/25",
+                    : "bg-secondary text-foreground hover:bg-secondary/70",
                 )}
               >
                 <ArrowUpDown className="h-3.5 w-3.5" />

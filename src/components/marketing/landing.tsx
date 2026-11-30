@@ -3,7 +3,8 @@ import { GuideMap } from "./guide-map";
 import { TicketBooth } from "./ticket-booth";
 import { Tour } from "./tour";
 import { Ride } from "./ride";
-import { BRAND_NAME, Wordmark } from "./wordmark";
+import { BRAND_NAME } from "@/lib/brand";
+import { Wordmark } from "./wordmark";
 import styles from "./landing.module.css";
 
 export function Landing() {

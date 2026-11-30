@@ -53,7 +53,7 @@ function ReviewProgress({
               style={{ flexGrow: g.count, flexBasis: 0 }}
             >
               <span
-                className="absolute inset-y-0 left-0 rounded-full bg-primary transition-[width] group-hover:opacity-80"
+                className="absolute inset-y-0 left-0 rounded-full bg-muted-foreground transition-[width] group-hover:opacity-80"
                 style={{ width: `${filled * 100}%` }}
               />
             </button>
