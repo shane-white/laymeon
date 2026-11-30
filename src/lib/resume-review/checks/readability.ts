@@ -18,6 +18,7 @@ import {
   type DateStyle,
 } from "../text";
 import type { CheckResult, SoftwareView } from "../types";
+import { BRAND_NAME } from "@/lib/brand";
 
 // Below this share of the resume's words, the file is mostly an image.
 const TEXT_LAYER_MIN_COVERAGE = 0.3;
@@ -80,7 +81,7 @@ function fileType(ctx: CheckContext): CheckResult {
     return check(
       "readability.file_type",
       "could_improve",
-      `This is ${kind === "rtf" ? "an RTF" : "an ODT"} file. LayMeOn can read it, but many resume-reading systems can't. Save it as PDF or .docx before you send it to employers.`,
+      `This is ${kind === "rtf" ? "an RTF" : "an ODT"} file. ${BRAND_NAME} can read it, but many resume-reading systems can't. Save it as PDF or .docx before you send it to employers.`,
     );
   }
   return check("readability.file_type", "fix", "Upload the resume as a PDF or Word (.docx) file.");

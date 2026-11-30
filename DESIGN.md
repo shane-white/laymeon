@@ -1,5 +1,5 @@
 ---
-name: LayMeOn
+name: Lay Me On
 description: A guide map for the job search, drawn in sun-faded early-80s world's-fair signage.
 colors:
   sky: "#0F1626"
@@ -158,13 +158,13 @@ components:
     padding: "10px 14px"
 ---
 
-# Design System: LayMeOn
+# Design System: Lay Me On
 
 ## Overview
 
 **Creative North Star: "The Guide Map"**
 
-A job search is a route with several stops in flight at once, and LayMeOn is the map of it: signs that say where you are, stops that say what happens there, and one line that connects everything back to the user's own story. The system is drawn in the language of an early-80s world's fair after sunset: a blue-black navy sky, parchment signage, an amber ticket-booth button and a four-line ribbon in sun-faded rust, amber, sage and weathered cyan. Dusty, worn retro-futurism, closer to a weathered park map than to a neon arcade.
+A job search is a route with several stops in flight at once, and Lay Me On is the map of it: signs that say where you are, stops that say what happens there, and one line that connects everything back to the user's own story. The system is drawn in the language of an early-80s world's fair after sunset: a blue-black navy sky, parchment signage, an amber ticket-booth button and a four-line ribbon in sun-faded rust, amber, sage and weathered cyan. Dusty, worn retro-futurism, closer to a weathered park map than to a neon arcade.
 
 Two densities share one vocabulary. The marketing site (Persuade) shows the whole map: the ribbon runs across the page, contours rise into a hill under the guide map, print grain sits on every surface and the monorail car rides the line with scroll. The app (Operate) keeps only the wayfinding: the same palette, the same two typefaces, the same pill buttons, round stop markers and parchment cards, with no ribbon, grain or contours. In the app the map recedes and the Jobs, Documents and Suggestions lead.
 

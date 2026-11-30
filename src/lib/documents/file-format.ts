@@ -1,5 +1,5 @@
 /**
- * Which files LayMeOn accepts as Documents, and how big they can be. Every
+ * Which files Lay Me On accepts as Documents, and how big they can be. Every
  * upload route, upload dialog and reader of an uploaded file uses these rules.
  *
  * No server-only imports: the upload dialogs use this too. Reading a Word

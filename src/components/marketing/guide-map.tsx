@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import styles from "./landing.module.css";
+import { BRAND_NAME } from "@/lib/brand";
 
 /*
  * The hero's isometric guide map: the Career Story dome at the center, a
@@ -320,7 +321,7 @@ export function GuideMap() {
         aria-labelledby="map-title"
       >
         <title id="map-title">
-          A guide map of the LayMeOn fair: Documents, Match Report, Tailoring and Interview Prep
+          A guide map of the {BRAND_NAME} fair: Documents, Match Report, Tailoring and Interview Prep
           pavilions, each on its own line out from the Career Story dome.
         </title>
         <ellipse cx={CX} cy={CY} rx={plaza.rx} ry={plaza.ry} fill="var(--plaza)" />

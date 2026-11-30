@@ -3,4 +3,4 @@
  * The drawn logo spells it out in public/marketing/title_logo.svg, so a new name
  * needs a new logo file too.
  */
-export const BRAND_NAME = "LayMeOn";
+export const BRAND_NAME = "Lay Me On";

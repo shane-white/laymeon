@@ -12,11 +12,11 @@ Any active job seeker, whatever their situation: laid off, employed and looking,
 
 ## Product Purpose
 
-LayMeOn keeps a job seeker's applications and their own career documents in one place. From those Documents it builds a Career Story, a full account of the user's experience, and uses Claude to show how well a Resume fits each Job, suggest grounded edits (Tailoring), review a Resume on its own and prepare the user for interviews (Interview Prep). Success means the user sends applications that truthfully present their best fit for each role, and walks into interviews prepared.
+Lay Me On keeps a job seeker's applications and their own career documents in one place. From those Documents it builds a Career Story, a full account of the user's experience, and uses Claude to show how well a Resume fits each Job, suggest grounded edits (Tailoring), review a Resume on its own and prepare the user for interviews (Interview Prep). Success means the user sends applications that truthfully present their best fit for each role, and walks into interviews prepared.
 
 ## Positioning
 
-The AI is grounded in the user's own story. Everything LayMeOn suggests comes from the user's own uploaded or written Documents and the Career Story built from them, with Evidence behind each claim. It never invents experience, and the user accepts, edits or rejects every Suggestion. Generic AI resume tools write plausible text; LayMeOn works only from what the user has actually done.
+The AI is grounded in the user's own story. Everything Lay Me On suggests comes from the user's own uploaded or written Documents and the Career Story built from them, with Evidence behind each claim. It never invents experience, and the user accepts, edits or rejects every Suggestion. Generic AI resume tools write plausible text; Lay Me On works only from what the user has actually done.
 
 ## Operating Context
 
@@ -30,7 +30,7 @@ The AI is grounded in the user's own story. Everything LayMeOn suggests comes fr
 
 - The existing app is built from shadcn/ui components with default styles (Next.js 16, Tailwind CSS v4, Radix, Lucide, Tiptap).
 - The marketing site (landing pages, purchases) is not built yet; see the Linear **Launch** project.
-- The name is written "LayMeOn" for now. It may change to all caps ("LAYMEON") or separate words ("Lay Me On"), so the wordmark must stay easy to swap.
+- The name is written "Lay Me On": three separate words, each capitalized. Don't write it as one word ("LayMeOn") or in all caps. Code takes the name from `BRAND_NAME` in `src/lib/brand.ts`, so the wordmark stays easy to swap.
 - Open: pricing and plans. No prices may be stated until they are decided.
 
 ## Brand Commitments

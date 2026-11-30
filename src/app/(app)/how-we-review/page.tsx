@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
 import { GUIDE_SECTIONS, type GuideItem } from "@/lib/resume-review/guide";
 import { CHECK_SOURCES, SOURCES, type SourceId } from "@/lib/resume-review/sources";
+import { BRAND_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "How we review resumes",
-  description: "What LayMeOn's resume review checks for, and why.",
+  description: `What ${BRAND_NAME}'s resume review checks for, and why.`,
 };
 
 /** The sources behind a group of checks, once each, in the order they're listed. */

@@ -20,6 +20,7 @@ import {
   useTailoring,
   type StartVariables,
 } from "./use-tailoring";
+import { BRAND_NAME } from "@/lib/brand";
 
 function Centered({ children }: { children: React.ReactNode }) {
   return <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">{children}</div>;
@@ -35,7 +36,7 @@ function Preparing({ runMatchReport }: { runMatchReport: boolean }) {
         </p>
         <p className="text-xs text-muted-foreground">
           {runMatchReport
-            ? "This takes a few minutes. You can keep using LayMeOn meanwhile."
+            ? `This takes a few minutes. You can keep using ${BRAND_NAME} meanwhile.`
             : "Structuring your Resume and writing Suggestions. This takes a minute or two."}
         </p>
       </div>

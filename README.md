@@ -1,6 +1,6 @@
-# Laymeon — AI-Powered Job Tracker
+# Lay Me On — AI-Powered Job Tracker
 
-Laymeon is a job tracking and document management application that helps job seekers organize their applications and get AI-powered insights. Users can import job listings from URLs or pasted text, upload resumes and cover letters, and receive personalized analysis on job fit, resume improvements, cover letter guidance, and interview preparation.
+Lay Me On is a job tracking and document management application that helps job seekers organize their applications and get AI-powered insights. Users can import job listings from URLs or pasted text, upload resumes and cover letters, and receive personalized analysis on job fit, resume improvements, cover letter guidance, and interview preparation.
 
 ## Features
 
