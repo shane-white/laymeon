@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-11-30T16:46:33.465Z",
-  "title": "Design System: LayMeOn",
+  "title": "Design System: Lay Me On",
   "extensions": {
     "colorMeta": {
       "sky": {
@@ -425,7 +425,7 @@
       "kind": "nav",
       "refersTo": "nav-link",
       "description": "Marketing signage strip: wordmark, mist links, amber Get started.",
-      "html": "<header class=\"ds-nav\"><span class=\"ds-nav-brand\">LayMeOn</span><nav class=\"ds-nav-links\"><a href=\"#\" class=\"ds-nav-link\">How it works</a><a href=\"#\" class=\"ds-nav-link\">Log in</a><a href=\"#\" class=\"ds-nav-cta\">Get started</a></nav></header>",
+      "html": "<header class=\"ds-nav\"><span class=\"ds-nav-brand\">Lay Me On</span><nav class=\"ds-nav-links\"><a href=\"#\" class=\"ds-nav-link\">How it works</a><a href=\"#\" class=\"ds-nav-link\">Log in</a><a href=\"#\" class=\"ds-nav-cta\">Get started</a></nav></header>",
       "css": ".ds-nav{--sky:#0F1626;--sky-deep:#0A101C;--line:#2A3654;--mist:#AAA295;--paper:#ECE2D0;--paper-2:#E0D4BD;--paper-line:#D3C6AE;--ink:#1A1420;--ink-2:#5C554C;--amber:#DE9E2E;--rust:#A8473A;--sage:#6F9A6A;--cyan:#5B98A6;--sage-ink:#3F6A3C;--rust-ink:#8F3D22;--ease:cubic-bezier(0.16,1,0.3,1);font-family:Archivo,system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;background:var(--sky);color:var(--paper);}.ds-nav-brand{font-family:Michroma,sans-serif;font-weight:400;font-size:1.25rem;letter-spacing:0.02em;}.ds-nav-links{display:flex;align-items:center;gap:24px;}.ds-nav-link{color:var(--mist);text-decoration:none;font-weight:500;font-size:0.9375rem;border-radius:4px;transition:color 160ms var(--ease);}.ds-nav-link:hover{color:var(--paper);}.ds-nav-cta{padding:10px 18px;border-radius:999px;background:var(--amber);color:var(--ink);font-weight:700;font-size:0.9375rem;text-decoration:none;transition:background-color 160ms var(--ease);}.ds-nav-cta:hover{background:#EBB14D;}.ds-nav-link:focus-visible{outline:3px solid #DE9E2E;outline-offset:3px;}.ds-nav-cta:focus-visible{outline:3px solid #DE9E2E;outline-offset:3px;}"
     },
     {
@@ -463,7 +463,7 @@
   ],
   "narrative": {
     "northStar": "The Guide Map",
-    "overview": "A job search is a route with several stops in flight at once, and LayMeOn is the map of it: signs that say where you are, stops that say what happens there, and one line that connects everything back to the user's own story. The system is drawn in the language of an early-80s world's fair after sunset: a blue-black navy sky, parchment signage, an amber ticket-booth button and a four-line ribbon in sun-faded rust, amber, sage and weathered cyan. Dusty, worn retro-futurism, closer to a weathered park map than to a neon arcade.\n\nTwo densities share one vocabulary. The marketing site (Persuade) shows the whole map: the ribbon runs across the page, contours rise into a hill under the guide map, print grain sits on every surface and the monorail car rides the line with scroll. The app (Operate) keeps only the wayfinding: the same palette, the same two typefaces, the same pill buttons, round stop markers and parchment cards, with no ribbon, grain or contours. In the app the map recedes and the Jobs, Documents and Suggestions lead.\n\nThe owner rejected the original saturated palette as too high-contrast and garish, and the system refuses neon glow, chrome, synthwave grids, sunsets and primary-strength color.",
+    "overview": "A job search is a route with several stops in flight at once, and Lay Me On is the map of it: signs that say where you are, stops that say what happens there, and one line that connects everything back to the user's own story. The system is drawn in the language of an early-80s world's fair after sunset: a blue-black navy sky, parchment signage, an amber ticket-booth button and a four-line ribbon in sun-faded rust, amber, sage and weathered cyan. Dusty, worn retro-futurism, closer to a weathered park map than to a neon arcade.\n\nTwo densities share one vocabulary. The marketing site (Persuade) shows the whole map: the ribbon runs across the page, contours rise into a hill under the guide map, print grain sits on every surface and the monorail car rides the line with scroll. The app (Operate) keeps only the wayfinding: the same palette, the same two typefaces, the same pill buttons, round stop markers and parchment cards, with no ribbon, grain or contours. In the app the map recedes and the Jobs, Documents and Suggestions lead.\n\nThe owner rejected the original saturated palette as too high-contrast and garish, and the system refuses neon glow, chrome, synthwave grids, sunsets and primary-strength color.",
     "keyCharacteristics": [
       "Navy ground, parchment panels, ink on parchment, one amber action.",
       "The four line colors always travel together as the brand ribbon, flush with no gap.",
