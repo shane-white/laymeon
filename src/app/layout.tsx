@@ -18,14 +18,14 @@ const michroma = Michroma({
 });
 
 export const metadata: Metadata = {
-  title: "Laymeon",
+  title: "LayMeOn",
   description: "AI-powered job tracking and document management",
   manifest: "/manifest.json",
   icons: { icon: { url: "/marketing/icon.svg", type: "image/svg+xml" } },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Laymeon",
+    title: "LayMeOn",
   },
 };
 

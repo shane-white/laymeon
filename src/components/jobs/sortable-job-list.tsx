@@ -167,7 +167,7 @@ function SortableItem({
               e.stopPropagation();
             }}
             className={cn(
-              "flex w-5 shrink-0 cursor-grab touch-none items-start justify-center rounded pt-0.5 text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing",
+              "flex w-5 shrink-0 cursor-grab touch-none items-start justify-center rounded pt-0.5 text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 active:cursor-grabbing",
               "opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100",
               isDragging && "opacity-100",
             )}

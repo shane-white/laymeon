@@ -13,7 +13,7 @@ import { acceptedCount, resumeView, stepItem, type AddBlock, type ViewBlock, typ
 /** The highlight's colors for its decision, and a ring when it's selected. */
 function markClass(status: Decision["status"], selected: boolean) {
   return cn(
-    "cursor-pointer rounded-sm text-inherit outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    "cursor-pointer rounded-sm text-inherit",
     putsTextOnResume(status)
       ? "bg-sage/15 hover:bg-sage/25"
       : closesWithoutText(status)

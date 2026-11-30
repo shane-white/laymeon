@@ -10,6 +10,9 @@
   --color-*: initial;
   --color-black: #000;
   --color-white: #fff;
+
+  /* Drawn borders (DESIGN.md Shapes): 1.5px rules, tiles and inputs. Outline buttons use border-2. */
+  --default-border-width: 1.5px;
 }
 
 @theme inline {
@@ -103,7 +106,8 @@
 
 /* Light theme (App themes table in DESIGN.md). Not reachable until there is a theme toggle. */
 :root {
-  --radius: 0.625rem;
+  /* 12px base: rounded-md 10px (inset), lg 12px (tile), xl 16px (card), 2xl 20px (panel). */
+  --radius: 0.75rem;
   --background: var(--paper);
   --foreground: var(--ink);
   --card: var(--paper);
@@ -174,7 +178,12 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  /* The focus ring on every interactive element: 3px amber at a 3px offset. */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
   }
   body {
     @apply bg-background font-sans text-foreground;

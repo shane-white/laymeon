@@ -752,7 +752,7 @@ export function ChangeMarkers({ section, itemKey }: { section: ProfileSection; i
       )}
       {edit && (
         <Popover>
-          <PopoverTrigger className="inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+          <PopoverTrigger className="inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground hover:text-foreground">
             <Pencil className="size-3" aria-hidden />
             Edited
           </PopoverTrigger>

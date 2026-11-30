@@ -176,7 +176,7 @@ export function SkillChip({ skill, profile }: { skill: Skill; profile: Profile }
       sources={profile.sources}
       details={<SkillDetails skill={skill} profile={profile} />}
       label={`${skill.name}: details and sources`}
-      className="inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-left text-xs transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=open]:bg-accent"
+      className="inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-left text-xs transition-colors hover:bg-accent data-[state=open]:bg-accent"
     >
       <span className="truncate font-medium">{skill.name}</span>
       {use && <span className="shrink-0 text-muted-foreground">{use}</span>}

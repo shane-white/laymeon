@@ -211,7 +211,7 @@ export function ResumeReviewDeck({ resumeDocumentId, resume, onDeleted }: Resume
           <Carousel
             setApi={setApi}
             opts={{ align: "start", watchDrag: true }}
-            className="min-h-0 flex-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="min-h-0 flex-1 focus-visible:-outline-offset-3"
             tabIndex={0}
             aria-label="Resume review slides. Use the left and right arrow keys to move between slides."
           >

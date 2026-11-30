@@ -1,14 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookUser, Briefcase, FileText, LogOut, SmilePlus } from "lucide-react";
+import { BookUser, Briefcase, FileText, LogOut } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { BRAND_NAME } from "@/components/marketing/wordmark";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { clearJobChats } from "@/lib/chat/job-chat-store";
@@ -33,9 +35,13 @@ export function IconSidebar() {
   return (
     <TooltipProvider delayDuration={0}>
       <nav className="flex h-full w-12 flex-col items-center gap-2 border-r bg-muted/40 py-3">
-        <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-          <SmilePlus className="h-4 w-4" />
-        </div>
+        <Image
+          src="/marketing/icon.svg"
+          alt={BRAND_NAME}
+          width={32}
+          height={32}
+          className="mb-2 size-8 rounded-md"
+        />
         {navItems.map((item) => {
           const isActive = pathname.startsWith(item.href);
           return (
