@@ -2,17 +2,18 @@ import Link from "next/link";
 import { GuideMap } from "./guide-map";
 import { TicketBooth } from "./ticket-booth";
 import { Tour } from "./tour";
+import { Ride } from "./ride";
 import { BRAND_NAME, Wordmark } from "./wordmark";
 import styles from "./landing.module.css";
 
 export function Landing() {
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-landing-page>
       <header className={styles.nav}>
-        <Link href="/" className={styles.navBrand} aria-label={`${BRAND_NAME} home`}>
-          <Wordmark />
+        <Link href="/" className={styles.navBrand}>
+          <Wordmark priority />
         </Link>
-        <nav aria-label="Main" className={styles.navLinks}>
+        <nav aria-label="Main" className={styles.navLinks} data-nav-links>
           <a href="#tour" className={styles.navLink}>
             How it works
           </a>
@@ -41,6 +42,7 @@ export function Landing() {
           <GuideMap />
         </section>
 
+        <Ride />
         <Tour />
 
         <section className={styles.promise} aria-labelledby="promise-title">
@@ -78,7 +80,9 @@ export function Landing() {
       </main>
 
       <footer className={styles.footer}>
-        <Wordmark />
+        <span className={styles.footerLogo}>
+          <Wordmark />
+        </span>
         <nav aria-label="Footer" className={styles.footerLinks}>
           <Link href="/login">Log in</Link>
           <Link href="/signup">Sign up</Link>

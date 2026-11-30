@@ -40,19 +40,6 @@
   scrollbar-color: var(--line) var(--sky-deep);
 }
 
-.page::before {
-  content: "";
-  display: block;
-  height: 16px;
-  background: linear-gradient(
-    to bottom,
-    var(--rust) 0 4px,
-    var(--amber) 4px 8px,
-    var(--sage) 8px 12px,
-    var(--cyan) 12px 16px
-  );
-}
-
 /* Survey contours: even hairlines down the page, faded in below the hero's hill. */
 .page::after {
   content: "";
@@ -79,26 +66,31 @@
   text-underline-offset: 0.2em;
 }
 
-/* Wordmark: letters cut by horizontal stripes. */
+/* Title logo: the name with the four lines stepping around it (public/marketing/title_logo.svg). */
 
-.wordmark {
-  display: inline-block;
-  font-family: var(--font-display), sans-serif;
-  font-size: 1.25rem;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: var(--paper);
-  padding-block: 0.08em;
-  -webkit-mask-image: repeating-linear-gradient(
-    to bottom,
-    #000 0 0.13em,
-    transparent 0.13em 0.19em
-  );
-  mask-image: repeating-linear-gradient(to bottom, #000 0 0.13em, transparent 0.13em 0.19em);
+.logo {
+  display: block;
+  width: auto;
+  height: 56px;
 }
 
-.wordmarkLg {
-  font-size: 2.5rem;
+@media (max-width: 560px) {
+  .logo {
+    height: 32px;
+  }
+}
+
+/*
+ * The brand line and the ride (ride.tsx): one SVG over the whole page.
+ * Map signs sit above it, like station plates on the line.
+ */
+.ride {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  overflow: visible;
 }
 
 /* Navigation: a signage strip. */
@@ -172,9 +164,27 @@
   transform: translateY(1px);
 }
 
+.navLink,
+.navCta {
+  white-space: nowrap;
+}
+
 @media (max-width: 560px) {
+  .nav {
+    gap: 12px;
+    padding-inline: 16px;
+  }
+
+  .navLinks {
+    gap: 14px;
+  }
+
   .navLink:first-child {
     display: none;
+  }
+
+  .navCta {
+    padding: 9px 14px;
   }
 }
 
@@ -253,6 +263,7 @@
 
 .mapSign {
   position: absolute;
+  z-index: 2;
   transform: translate(-50%, -100%);
   display: inline-flex;
   align-items: center;
@@ -384,7 +395,7 @@
   }
 }
 
-/* Tour: the monorail ribbon runs down the page; the car rides with scroll. */
+/* Tour: the ride comes down the rail beside the stops; the capsule rides with scroll. */
 
 .tour {
   --rib: 28px;
@@ -397,83 +408,13 @@
   padding: 0 var(--gutter) clamp(48px, 8vw, 96px);
 }
 
-.tourRibbon {
+/* Where the ride comes down; ride.tsx draws its lines. */
+.tourRail {
   position: absolute;
   top: 0;
   bottom: 0;
   left: var(--gutter);
   width: var(--rib);
-}
-
-.tourCorner {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: min(62vw, 860px);
-  height: var(--corner);
-}
-
-.tourCorner span {
-  position: absolute;
-  top: calc(var(--i) * 8px);
-  left: calc(var(--i) * 8px);
-  right: 0;
-  height: calc(var(--corner) - var(--i) * 8px);
-  border-top: 4px solid;
-  border-left: 4px solid;
-  border-top-left-radius: calc(64px - var(--i) * 8px);
-}
-
-.tourCorner span:nth-child(1) {
-  border-color: var(--rust);
-}
-.tourCorner span:nth-child(2) {
-  border-color: var(--amber);
-}
-.tourCorner span:nth-child(3) {
-  border-color: var(--sage);
-}
-.tourCorner span:nth-child(4) {
-  border-color: var(--cyan);
-}
-
-.tourCarRail {
-  position: absolute;
-  top: var(--corner);
-  bottom: 0;
-  left: 0;
-  width: var(--rib);
-  background: linear-gradient(
-    to right,
-    var(--rust) 0 4px,
-    transparent 4px 8px,
-    var(--amber) 8px 12px,
-    transparent 12px 16px,
-    var(--sage) 16px 20px,
-    transparent 20px 24px,
-    var(--cyan) 24px 28px
-  );
-}
-
-.tourCar {
-  position: sticky;
-  top: calc(50vh - 32px);
-  display: block;
-  width: 40px;
-  height: 64px;
-  margin-left: -6px;
-  border-radius: 20px;
-  background: var(--paper);
-  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.55);
-}
-
-.tourCar::after {
-  content: "";
-  position: absolute;
-  inset: 12px 11px auto;
-  height: 22px;
-  border-radius: 8px;
-  background: var(--sky);
 }
 
 .tourIntro,
@@ -518,6 +459,7 @@
 
 .stopMarker {
   position: absolute;
+  z-index: 2;
   top: clamp(56px, 9vw, 112px);
   left: calc(var(--rib) / 2 - var(--rib) - var(--rib-gap) - 22px);
   display: grid;
@@ -592,18 +534,6 @@
   .tour {
     --rib-gap: 28px;
     --corner: 80px;
-  }
-
-  .tourCar {
-    width: 32px;
-    height: 52px;
-    margin-left: -2px;
-    top: calc(50vh - 26px);
-  }
-
-  .tourCar::after {
-    inset: 10px 8px auto;
-    height: 18px;
   }
 
   .stopMarker {
@@ -1065,13 +995,10 @@
   height: 16px;
   background: linear-gradient(
     to bottom,
-    var(--rust) 0 3px,
-    transparent 3px 4.33px,
-    var(--amber) 4.33px 7.33px,
-    transparent 7.33px 8.66px,
-    var(--sage) 8.66px 11.66px,
-    transparent 11.66px 13px,
-    var(--cyan) 13px 16px
+    var(--rust) 0 4px,
+    var(--amber) 4px 8px,
+    var(--sage) 8px 12px,
+    var(--cyan) 12px 16px
   );
   border-radius: 2px;
 }
@@ -1115,6 +1042,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 16px 32px;
+}
+
+.footerLogo .logo {
+  height: 36px;
 }
 
 .footerLinks {
