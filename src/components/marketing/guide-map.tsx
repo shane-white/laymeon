@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import styles from "./landing.module.css";
 
 /*
- * The hero's isometric guide map: the Career Story dome at the centre, a
+ * The hero's isometric guide map: the Career Story dome at the center, a
  * colored line out to each pavilion with a shuttle running on it, and a door
  * in the front of the dome where the scroll capsule waits (see ride.tsx).
  * The brand line from the logo comes down into the top of the dome.
@@ -221,7 +221,7 @@ function Spoke({ gx, gy, color }: { gx: number; gy: number; color: string }) {
 /*
  * Shuttles: one small capsule per pavilion line, running dome -> pavilion ->
  * dome on a staggered loop. Drawn under the dome and pavilions so they vanish
- * into them at each end. Distances are along the ground from the dome centre.
+ * into them at each end. Distances are along the ground from the dome center.
  */
 const SHUTTLES = [
   { gx: -1, gy: 0, from: 48, to: 200, offset: 0 },

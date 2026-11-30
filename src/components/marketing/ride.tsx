@@ -12,7 +12,7 @@
  * Ride: the scroll capsule waits inside the dome door and slides out as the
  *   page scrolls, down and left along the top of the tour, then down its rail.
  *
- * Each track is a centre path with right-angle turns sampled every few px; the
+ * Each track is a center path with right-angle turns sampled every few px; the
  * four lines are offsets of it, as wide as their pitch so they sit flush. The
  * capsule's place comes from a "virtual y" (y plus a share of horizontal
  * travel) that only increases along the path, so the left run takes some
@@ -70,7 +70,7 @@ function sample(svg: SVGSVGElement, d: string) {
 }
 
 /**
- * The four lines as offsets of a sampled centre path. Line 0 is on the left of
+ * The four lines as offsets of a sampled center path. Line 0 is on the left of
  * the direction of travel: on top going east, on the right going down.
  */
 function offsets(pts: (Pt & { a: number })[], pitch: number) {

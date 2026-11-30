@@ -9,7 +9,7 @@ export const BRAND_NAME = "LayMeOn";
 
 /**
  * Where the logo's four lines leave its sides, as shares of its height:
- * 15-unit lines centred at 37.5 to 82.5 of 120.
+ * 15-unit lines centered at 37.5 to 82.5 of 120.
  */
 export const LOGO_BAND = { top: 30 / 120, bottom: 90 / 120 };
 
