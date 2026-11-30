@@ -5,6 +5,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Only design colors exist: drop Tailwind's default palette, keeping black and white. */
+@theme {
+  --color-*: initial;
+  --color-black: #000;
+  --color-white: #fff;
+}
+
 @theme inline {
   /* Brand palette (DESIGN.md), e.g. bg-paper, text-sage-ink. */
   --color-sky: var(--sky);

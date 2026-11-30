@@ -19,7 +19,7 @@ export function HighlightedText({
   return (
     <>
       {text.slice(0, start)}
-      <mark className="rounded-sm bg-yellow-400/30 text-inherit">
+      <mark className="rounded-sm bg-amber/15 text-inherit">
         {text.slice(start, end)}
       </mark>
       {text.slice(end)}

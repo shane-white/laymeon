@@ -63,7 +63,7 @@ export function OverviewSlide({ slide }: { slide: SlideOf<"overview"> }) {
         </div>
       ) : (
         <p className="flex items-center gap-2 text-sm">
-          <Check className="h-4 w-4 text-green-600" aria-hidden /> Nothing to fix.
+          <Check className="h-4 w-4 text-sage-ink dark:text-sage" aria-hidden /> Nothing to fix.
         </p>
       )}
       <p className="text-xs text-muted-foreground">
@@ -98,7 +98,7 @@ export function SectionSlide({ slide }: { slide: SlideOf<"section"> }) {
           <ul className="flex flex-col gap-1.5">
             {slide.good.map((c) => (
               <li key={c.id} className="flex items-start gap-2 text-sm text-muted-foreground">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-600" aria-hidden />
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-sage-ink dark:text-sage" aria-hidden />
                 <span>{c.summary}</span>
               </li>
             ))}
@@ -151,7 +151,7 @@ function WithPlaceholders({ text }: { text: string }) {
     <>
       {splitPlaceholders(text).map((part, i) =>
         part.placeholder ? (
-          <mark key={i} className="rounded bg-yellow-500/20 px-0.5 text-inherit">
+          <mark key={i} className="rounded bg-amber/15 px-0.5 text-inherit">
             {part.text}
           </mark>
         ) : (
@@ -247,7 +247,7 @@ export function NextStepsSlide({
         </ol>
       ) : (
         <p className="flex items-center gap-2 text-sm">
-          <Check className="h-4 w-4 text-green-600" aria-hidden /> Nothing left to fix.
+          <Check className="h-4 w-4 text-sage-ink dark:text-sage" aria-hidden /> Nothing left to fix.
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">

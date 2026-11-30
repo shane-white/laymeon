@@ -97,7 +97,7 @@ export function PracticeSession({
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3 py-8 text-center">
-            <Sun className="h-10 w-10 text-amber-500" />
+            <Sun className="h-10 w-10 text-amber" />
             <p className="text-xl font-medium">Nice work.</p>
             <p className="text-sm text-muted-foreground">
               {markCounts(Object.values(marks).map((mark) => ({ mark }))) || "You looked through them all."}

@@ -18,16 +18,16 @@ export function statusLabel(status: string): string {
 }
 
 export const statusColors: Record<string, string> = {
-  interested: "bg-green-500/20 text-green-400",
-  applied: "bg-yellow-500/20 text-yellow-400",
-  interviewing: "bg-blue-500/20 text-blue-400",
+  interested: "bg-sage/15 text-sage-ink dark:text-sage",
+  applied: "bg-amber/15 text-rust-ink dark:text-amber",
+  interviewing: "bg-cyan/15 text-cyan-ink dark:text-cyan",
   closed: "bg-muted text-muted-foreground",
 };
 
 /** Solid dot color per status, for compact indicators such as menu rows. */
 export const statusDotColors: Record<string, string> = {
-  interested: "bg-green-500",
-  applied: "bg-yellow-500",
-  interviewing: "bg-blue-500",
+  interested: "bg-sage",
+  applied: "bg-amber",
+  interviewing: "bg-cyan",
   closed: "bg-muted-foreground",
 };

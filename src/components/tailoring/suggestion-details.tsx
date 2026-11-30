@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Ban, BookUser, Check, FileText, Lightbulb, Pencil, SkipForward, Undo2, X } from "lucide-react";
+import { HIGHLIGHT, TONE } from "@/components/status-colors";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,8 +28,8 @@ const STATUS_LABEL: Record<Decision["status"], string> = {
   not_had: "You don't have this",
 };
 
-const MISSING = "bg-red-500/15 text-red-700 dark:text-red-400";
-const PARTIAL = "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400";
+const MISSING = TONE.absent;
+const PARTIAL = TONE.partial;
 
 function StatusBadge({ label, className }: { label: string; className?: string }) {
   return (
@@ -64,7 +65,7 @@ function CurrentText({ suggestion }: { suggestion: Suggestion }) {
   if (suggestion.kind === "rewrite") {
     return (
       <Field label="Current text">
-        <p className="rounded-md bg-yellow-400/20 px-2 py-1 text-sm">{plainText(suggestion.quote)}</p>
+        <p className={cn("rounded-md px-2 py-1 text-sm", HIGHLIGHT)}>{plainText(suggestion.quote)}</p>
       </Field>
     );
   }
@@ -204,7 +205,7 @@ export function SuggestionDetails({ item, onDecide, gapPrompt }: SuggestionDetai
         <div className="flex flex-col gap-3">
           <CurrentText suggestion={suggestion} />
           <Field label={decidedText !== null ? "Your text" : "Proposed text"}>
-            <p className="rounded-md bg-green-500/10 px-2 py-1 text-sm whitespace-pre-line">
+            <p className="rounded-md bg-sage/10 px-2 py-1 text-sm whitespace-pre-line">
               {plainText(decidedText ?? suggestion.text)}
             </p>
           </Field>

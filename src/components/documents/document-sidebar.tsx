@@ -192,7 +192,7 @@ export function DocumentSidebar({
                       </span>
                       {stale && (
                         <AlertTriangle
-                          className="h-3.5 w-3.5 shrink-0 text-yellow-600"
+                          className="h-3.5 w-3.5 shrink-0 text-rust-ink dark:text-amber"
                           aria-label={status}
                         />
                       )}

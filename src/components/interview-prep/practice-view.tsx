@@ -46,7 +46,7 @@ function Blurb() {
 function EarlierHintsNote({ count, updating, onUpdate }: { count: number; updating: boolean; onUpdate: () => void }) {
   const one = count === 1;
   return (
-    <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
+    <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-amber/30 bg-amber/10 px-3 py-2 text-xs text-muted-foreground">
       {updating ? (
         <>
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -54,7 +54,7 @@ function EarlierHintsNote({ count, updating, onUpdate }: { count: number; updati
         </>
       ) : (
         <>
-          <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+          <AlertTriangle className="h-3.5 w-3.5 text-rust-ink dark:text-amber" />
           <span className="min-w-0 flex-1">
             {one ? "1 hint is an Earlier version" : `${count} hints are an Earlier version`}: your Career Story has
             changed since {one ? "it was" : "they were"} written. Your questions and marks stay as they are.

@@ -218,7 +218,7 @@ The app maps the palette onto its existing shadcn tokens (`src/app/globals.css`,
 | ring | amber | amber |
 | destructive (text) | error-on-sky | rust-ink |
 
-Status and rating colors follow the Match Report: on parchment use sage-ink (strong), rust-ink (partial) and ink-2 (missing); on navy use sage (strong), amber (partial) and mist (missing). Pair every color with a shape or word: the rating dot is filled, half filled or empty.
+Status and rating colors follow the Match Report: on parchment use sage-ink (strong), rust-ink (partial) and ink-2 (missing); on navy use sage (strong), amber (partial) and mist (missing). Information uses cyan-ink on parchment and cyan on navy; highlights and warnings get a faint amber fill and keep the foreground text color. Absence is not a problem: something that simply isn't there (Missing, Not found, Weak match) stays neutral in ink-2 or mist, and only a problem the user should act on (Fix this, a failed check) takes rust-ink on parchment or Error on Sky on navy. Pair every color with a shape or word: the rating dot is filled, half filled or empty.
 
 ### Named Rules
 

@@ -39,7 +39,7 @@ export function Tip({ text, children }: { text: string; children: ReactNode }) {
   );
 }
 
-/** Empty ring for Not tried yet, green for Feels good, amber for Practice more. */
+/** Empty ring for Not tried yet, sage for Feels good, amber for Practice more. */
 export function MarkDot({ mark }: { mark: Mark }) {
   return (
     <span
@@ -47,8 +47,8 @@ export function MarkDot({ mark }: { mark: Mark }) {
       className={cn(
         "h-2 w-2 shrink-0 rounded-full",
         mark === "not_tried" && "border border-muted-foreground/40",
-        mark === "feels_good" && "bg-emerald-500",
-        mark === "practice_more" && "bg-amber-500",
+        mark === "feels_good" && "bg-sage",
+        mark === "practice_more" && "bg-amber",
       )}
     />
   );
@@ -134,7 +134,7 @@ export function CardBack({ card, onRetry }: { card: PracticeCard; onRetry?: () =
               <li key={i} className="flex flex-wrap items-center gap-2">
                 <span>{e.text}</span>
                 {e.onResume === false && (
-                  <Badge variant="outline" className="text-[10px] text-amber-700 dark:text-amber-400">
+                  <Badge variant="outline" className="text-[10px] text-rust-ink dark:text-amber">
                     not on your resume
                   </Badge>
                 )}
