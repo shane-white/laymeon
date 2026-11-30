@@ -4,19 +4,20 @@ import { useEffect, useRef } from "react";
 import styles from "./landing.module.css";
 
 /*
- * An isometric fair-ground guide map: five pavilions, one per stage of
- * LayMeOn, on a four-line monorail loop around the Career Story dome.
- * Ground coordinates (x, y, z) project to screen with iso().
+ * The hero's isometric guide map: the Career Story dome at the center, a
+ * colored line out to each pavilion with a shuttle running on it, and a door
+ * in the front of the dome where the scroll capsule waits (see ride.tsx).
+ * The brand line from the logo comes down into the top of the dome.
  */
 
-const VIEW = { x: 0, y: 40, w: 800, h: 540 };
+export const VIEW = { x: 0, y: 40, w: 800, h: 540 };
+/** The dome door's threshold, in viewBox units. */
+export const DOOR = { x: 400, y: 401, w: 50, h: 46 };
 const CX = 400;
 const CY = 350;
-const TRACK_Z = 26;
-const TRACK_RADII = [184, 176, 168, 160];
 const TRACK_COLORS = ["var(--rust)", "var(--amber)", "var(--sage)", "var(--cyan)"];
-const CAR_RADIUS = 172;
-const LOOP_SECONDS = 22;
+/** Drum bands sit flush, like every other run of the four lines. */
+const BAND = 7;
 
 type Pt = readonly [number, number];
 
@@ -103,8 +104,7 @@ function Cylinder(props: {
   );
 }
 
-/** Career Story: a striped dome on a drum banded in the four line colors. */
-function Dome() {
+function domeGeometry() {
   const r = 72;
   const drumH = 30;
   const [cx, by] = iso(0, 0, 0);
@@ -112,6 +112,21 @@ function Dome() {
   const { rx, ry } = ellipseRadii(r);
   const domePath = `M${cx - rx},${ty} A${rx},${rx} 0 0 1 ${cx + rx},${ty} A${rx},${ry} 0 0 1 ${cx - rx},${ty} Z`;
   const drumPath = `M${cx - rx},${ty} L${cx - rx},${by} A${rx},${ry} 0 0 0 ${cx + rx},${by} L${cx + rx},${ty} Z`;
+  return { cx, by, ty, rx, ry, domePath, drumPath };
+}
+
+/**
+ * The dome's silhouette (shell and drum) and its top, in viewBox units, so
+ * the brand line can come down behind it.
+ */
+export const DOME = (() => {
+  const { cx, ty, rx, domePath, drumPath } = domeGeometry();
+  return { outline: `${domePath} ${drumPath}`, x: cx, top: ty - rx, shoulder: ty };
+})();
+
+/** Career Story: a striped dome on a drum banded in the four line colors. */
+function Dome() {
+  const { cx, by, ty, rx, ry, domePath, drumPath } = domeGeometry();
   return (
     <g>
       <clipPath id="dome-drum">
@@ -124,10 +139,10 @@ function Dome() {
       {TRACK_COLORS.map((c, i) => (
         <path
           key={c}
-          d={`M${cx - rx},${by - 4 - i * 7} A${rx},${ry} 0 0 0 ${cx + rx},${by - 4 - i * 7}`}
+          d={`M${cx - rx},${by - 2 - BAND / 2 - i * BAND} A${rx},${ry} 0 0 0 ${cx + rx},${by - 2 - BAND / 2 - i * BAND}`}
           fill="none"
           stroke={c}
-          strokeWidth={4}
+          strokeWidth={BAND}
           clipPath="url(#dome-drum)"
         />
       ))}
@@ -147,8 +162,6 @@ function Dome() {
           />
         );
       })}
-      <line x1={cx} y1={ty - rx} x2={cx} y2={ty - rx - 26} stroke="var(--paper)" strokeWidth={3} strokeLinecap="round" />
-      <circle cx={cx} cy={ty - rx - 30} r={5} fill="var(--amber)" />
     </g>
   );
 }
@@ -193,47 +206,68 @@ function Tower({ gx, gy }: { gx: number; gy: number }) {
   );
 }
 
-function trackArc(r: number, half: "back" | "front") {
-  const { rx, ry } = ellipseRadii(r);
-  const cy = CY - TRACK_Z;
-  return half === "back"
-    ? `M${CX - rx},${cy} A${rx},${ry} 0 0 1 ${CX + rx},${cy}`
-    : `M${CX + rx},${cy} A${rx},${ry} 0 0 1 ${CX - rx},${cy}`;
-}
-
-function Track({ half }: { half: "back" | "front" }) {
+/** A colored line from the dome to one pavilion, on a dark walk bed. */
+function Spoke({ gx, gy, color }: { gx: number; gy: number; color: string }) {
+  const [x1, y1] = iso(0, 0);
+  const [x2, y2] = iso(gx, gy);
   return (
-    <g fill="none" strokeWidth={5} strokeLinecap="round">
-      {TRACK_RADII.map((r, i) => (
-        <path key={r} d={trackArc(r, half)} stroke={TRACK_COLORS[i]} />
-      ))}
+    <g strokeLinecap="round">
+      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#1C2742" strokeWidth={16} />
+      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={5} />
     </g>
   );
 }
 
-function Pylons({ half }: { half: "back" | "front" }) {
-  const angles = [0, 45, 90, 135, 180, 225, 270, 315].filter((a) =>
-    half === "back" ? a > 180 : a > 0 && a < 180,
-  );
-  const { rx, ry } = ellipseRadii(CAR_RADIUS);
-  return (
-    <g stroke="#2F3B5C" strokeWidth={4}>
-      {angles.map((a) => {
-        const t = (a * Math.PI) / 180;
-        const x = CX + rx * Math.cos(t);
-        const y = CY + ry * Math.sin(t);
-        return <line key={a} x1={x} y1={y} x2={x} y2={y - TRACK_Z + 6} />;
-      })}
-    </g>
-  );
+/*
+ * Shuttles: one small capsule per pavilion line, running dome -> pavilion ->
+ * dome on a staggered loop. Drawn under the dome and pavilions so they vanish
+ * into them at each end. Distances are along the ground from the dome center.
+ */
+const SHUTTLES = [
+  { gx: -1, gy: 0, from: 48, to: 200, offset: 0 },
+  { gx: 0, gy: -1, from: 48, to: 214, offset: 0.27 },
+  { gx: 1, gy: 0, from: 66, to: 232, offset: 0.55 },
+  { gx: 0, gy: 1, from: 66, to: 218, offset: 0.8 },
+] as const;
+const SHUTTLE_SECONDS = 12;
+
+/** Share of the cycle spent at each step: out, at the pavilion, back, in the dome. */
+function shuttleDistance(phase: number, from: number, to: number) {
+  const ease = (k: number) => k * k * (3 - 2 * k);
+  const OUT = 0.24;
+  const STAY = 0.16;
+  const BACK = 0.24;
+  if (phase < OUT) return from + (to - from) * ease(phase / OUT);
+  if (phase < OUT + STAY) return to;
+  if (phase < OUT + STAY + BACK) return to - (to - from) * ease((phase - OUT - STAY) / BACK);
+  return from;
 }
 
-const Car = ({ innerRef }: { innerRef: React.Ref<SVGGElement> }) => (
-  <g ref={innerRef}>
-    <rect x={-20} y={-8} width={40} height={14} rx={7} fill="var(--paper)" />
-    <rect x={-13} y={-5} width={26} height={5} rx={2.5} fill="var(--sky)" />
+const Shuttle = ({ innerRef }: { innerRef: (el: SVGGElement | null) => void }) => (
+  <g ref={innerRef} visibility="hidden">
+    <rect x={-12} y={-5} width={24} height={9} rx={4.5} fill="var(--paper)" />
+    <rect x={-7} y={-3} width={14} height={3} rx={1.5} fill="var(--sky)" />
   </g>
 );
+
+/** The tunnel mouth in the front of the drum, where the capsule waits. */
+function Door() {
+  const { x, y, w, h } = DOOR;
+  const r = w / 2;
+  const d = `M${x - r},${y} L${x - r},${y - h + r} A${r},${r} 0 0 1 ${x + r},${y - h + r} L${x + r},${y} Z`;
+  return (
+    <g>
+      <path d={d} fill="var(--sky-deep)" stroke="var(--paper)" strokeWidth={3} strokeLinejoin="round" />
+      <path
+        d={`M${x - r + 7},${y} L${x - r + 7},${y - h + r} A${r - 7},${r - 7} 0 0 1 ${x + r - 7},${y - h + r} L${x + r - 7},${y}`}
+        fill="none"
+        stroke="#1C2742"
+        strokeWidth={3}
+      />
+      <circle cx={x} cy={y - h - 8} r={4} fill="var(--amber)" />
+    </g>
+  );
+}
 
 const LABELS = [
   { name: "Documents", x: 179, y: 392, color: "var(--sage)" },
@@ -244,35 +278,31 @@ const LABELS = [
 ];
 
 export function GuideMap() {
-  const backCar = useRef<SVGGElement>(null);
-  const frontCar = useRef<SVGGElement>(null);
+  const shuttles = useRef<(SVGGElement | null)[]>([]);
 
   useEffect(() => {
-    const { rx, ry } = ellipseRadii(CAR_RADIUS);
-    const cy = CY - TRACK_Z;
-    const place = (t: number) => {
-      const x = CX + rx * Math.cos(t);
-      const y = cy + ry * Math.sin(t) - 5;
-      const angle = (Math.atan2(ry * Math.cos(t), -rx * Math.sin(t)) * 180) / Math.PI + 180;
-      const onBack = Math.sin(t) < 0;
-      const transform = `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(1)})`;
-      backCar.current?.setAttribute("transform", transform);
-      frontCar.current?.setAttribute("transform", transform);
-      backCar.current?.setAttribute("visibility", onBack ? "visible" : "hidden");
-      frontCar.current?.setAttribute("visibility", onBack ? "hidden" : "visible");
+    const place = (seconds: number) => {
+      SHUTTLES.forEach((sh, i) => {
+        const el = shuttles.current[i];
+        if (!el) return;
+        const phase = (seconds / SHUTTLE_SECONDS + sh.offset) % 1;
+        const dist = shuttleDistance(phase, sh.from, sh.to);
+        const [x, y] = iso(sh.gx * dist, sh.gy * dist);
+        const [ax, ay] = iso(sh.gx, sh.gy);
+        const [ox, oy] = iso(0, 0);
+        const angle = (Math.atan2(ay - oy, ax - ox) * 180) / Math.PI;
+        el.setAttribute("transform", `translate(${x.toFixed(1)} ${(y - 3).toFixed(1)}) rotate(${angle.toFixed(1)})`);
+        el.setAttribute("visibility", "visible");
+      });
     };
-
-    const start = (130 * Math.PI) / 180;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      place(start);
+      place(SHUTTLE_SECONDS * 0.3);
       return;
     }
-
     let frame = 0;
     const began = performance.now();
     const tick = (now: number) => {
-      const t = start + (((now - began) / 1000) / LOOP_SECONDS) * Math.PI * 2;
-      place(t);
+      place((now - began) / 1000);
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -281,14 +311,9 @@ export function GuideMap() {
 
   const plaza = ellipseRadii(300);
   const ring = ellipseRadii(236);
-  const walk = (gx: number, gy: number) => {
-    const [x1, y1] = iso(0, 0);
-    const [x2, y2] = iso(gx, gy);
-    return <line x1={x1} y1={y1} x2={x2} y2={y2} />;
-  };
 
   return (
-    <figure className={styles.map}>
+    <figure className={styles.map} data-landing-map>
       <svg
         viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
         role="img"
@@ -296,15 +321,23 @@ export function GuideMap() {
       >
         <title id="map-title">
           A guide map of the LayMeOn fair: Documents, Match Report, Tailoring and Interview Prep
-          pavilions on a monorail loop around the Career Story dome.
+          pavilions, each on its own line out from the Career Story dome.
         </title>
         <ellipse cx={CX} cy={CY} rx={plaza.rx} ry={plaza.ry} fill="var(--plaza)" />
         <ellipse cx={CX} cy={CY} rx={ring.rx} ry={ring.ry} fill="none" stroke="var(--line)" strokeWidth={2} strokeDasharray="2 10" strokeLinecap="round" />
-        <g stroke="#1C2742" strokeWidth={10} strokeLinecap="round">
-          {walk(0, 255)}
-          {walk(-255, 0)}
-          {walk(0, -255)}
-          {walk(255, 0)}
+        <g>
+          <Spoke gx={-255} gy={0} color="var(--rust)" />
+          <Spoke gx={0} gy={-255} color="var(--cyan)" />
+          <Spoke gx={255} gy={0} color="var(--amber)" />
+          <Spoke gx={0} gy={255} color="var(--sage)" />
+          {SHUTTLES.map((sh, i) => (
+            <Shuttle
+              key={`${sh.gx},${sh.gy}`}
+              innerRef={(el) => {
+                shuttles.current[i] = el;
+              }}
+            />
+          ))}
         </g>
 
         <Pyramid gx={-255} gy={0} half={58} h={104} />
@@ -323,15 +356,8 @@ export function GuideMap() {
           ]}
         />
 
-        <Pylons half="back" />
-        <Track half="back" />
-        <Car innerRef={backCar} />
-
         <Dome />
-
-        <Pylons half="front" />
-        <Track half="front" />
-        <Car innerRef={frontCar} />
+        <Door />
 
         <g>
           <Prism x={-45} y={220} w={90} d={70} h={16} top="#9CC296" left="var(--sage)" right="#557C51" />

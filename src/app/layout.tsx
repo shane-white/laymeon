@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   title: "Laymeon",
   description: "AI-powered job tracking and document management",
   manifest: "/manifest.json",
+  icons: { icon: { url: "/marketing/icon.svg", type: "image/svg+xml" } },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

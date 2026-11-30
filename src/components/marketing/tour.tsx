@@ -279,6 +279,7 @@ const STOPS: Stop[] = [
   },
 ];
 
+/* ride.tsx draws the track and capsule from the fair down the rail. */
 export function Tour() {
   const [active, setActive] = useState(STOPS[0].id);
   const refs = useRef<(HTMLElement | null)[]>([]);
@@ -297,17 +298,13 @@ export function Tour() {
   }, []);
 
   return (
-    <section id="tour" className={styles.tour} aria-labelledby="tour-title">
-      <div className={styles.tourRibbon} aria-hidden>
-        <div className={styles.tourCorner}>
-          {[0, 1, 2, 3].map((i) => (
-            <span key={i} style={{ "--i": i } as React.CSSProperties} />
-          ))}
-        </div>
-        <div className={styles.tourCarRail}>
-          <span className={styles.tourCar} />
-        </div>
-      </div>
+    <section
+      id="tour"
+      className={styles.tour}
+      aria-labelledby="tour-title"
+      data-tour
+    >
+      <div className={styles.tourRail} data-tour-rail aria-hidden />
 
       <div className={styles.tourIntro}>
         <h2 id="tour-title" className={styles.tourTitle}>

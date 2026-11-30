@@ -36,22 +36,22 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/signup") ||
     pathname.startsWith("/forgot-password");
   const isApiRoute = pathname.startsWith("/api/");
-  // PROTOTYPE (throwaway): landing page variants at /prototype/landing, public for feedback.
-  const isPublicRoute = pathname.startsWith("/prototype/");
+  // The landing page is for signed-out visitors; signed-in users go to their Jobs.
+  const isLanding = pathname === "/";
 
   // Let API routes handle their own auth
   if (isApiRoute) return supabaseResponse;
 
   // Redirect unauthenticated users to login
-  if (!user && !isAuthRoute && !isPublicRoute) {
+  if (!user && !isAuthRoute && !isLanding) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
     redirectUrl.searchParams.set("redirectedFrom", pathname);
     return NextResponse.redirect(redirectUrl);
   }
 
-  // Redirect authenticated users away from auth pages
-  if (user && isAuthRoute) {
+  // Redirect authenticated users away from auth pages and the landing page
+  if (user && (isAuthRoute || isLanding)) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/jobs";
     return NextResponse.redirect(redirectUrl);
