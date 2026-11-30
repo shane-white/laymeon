@@ -18,7 +18,7 @@ export default function HowWeReviewPage() {
     <div className="h-full overflow-y-auto">
       <article className="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-6 sm:px-8 sm:py-10">
         <header className="flex flex-col gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">How we review resumes</h1>
+          <h1 className="font-display text-2xl">How we review resumes</h1>
           <p className="text-sm text-muted-foreground">
             The resume review looks at your resume the way screening software and recruiters do, without a
             particular job in mind. Some checks are rules that always give the same answer; others are Claude&apos;s

@@ -71,7 +71,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
     return (
       <Card {...props}>
         <CardHeader>
-          <CardTitle>Check your email</CardTitle>
+          <CardTitle className="font-display font-normal">Check your email</CardTitle>
           <CardDescription>
             We&apos;ve sent a confirmation link to <strong>{email}</strong>.
             Click the link to activate your account.
@@ -89,7 +89,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle>Create an account</CardTitle>
+        <CardTitle className="font-display font-normal">Create an account</CardTitle>
         <CardDescription>
           Enter your information below to create your account
         </CardDescription>

@@ -46,7 +46,7 @@ export function PracticeSession({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-2xl" aria-describedby={undefined}>
-        <DialogTitle className="text-sm font-medium text-muted-foreground">{title}</DialogTitle>
+        <DialogTitle className="text-sm text-muted-foreground">{title}</DialogTitle>
         {card ? (
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-1.5" aria-label={`Card ${index + 1} of ${sessionCards.length}`}>

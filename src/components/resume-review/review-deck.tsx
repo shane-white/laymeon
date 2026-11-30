@@ -156,7 +156,7 @@ export function ResumeReviewDeck({ resumeDocumentId, resume, onDeleted }: Resume
       <header className="flex flex-col gap-3 border-b px-6 py-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="truncate text-lg font-semibold">Report: {stored.resumeName}</h1>
+            <h1 className="truncate font-display text-lg">Report: {stored.resumeName}</h1>
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {stored.review && <OverallBadge label={stored.review.overall.label} />}
               <span>Reviewed {format(new Date(stored.updatedAt), "MMM d, yyyy")}</span>

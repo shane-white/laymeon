@@ -145,7 +145,7 @@ function JobDetailContent({ job }: { job: UserJob }) {
       <div className="flex flex-col gap-1 border-b px-6 py-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-lg font-semibold">{displayTitle}</h1>
+            <h1 className="font-display text-lg">{displayTitle}</h1>
             {displayCompany && (
               <p className="text-sm text-muted-foreground">
                 {displayCompany}

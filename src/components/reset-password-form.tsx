@@ -52,7 +52,7 @@ export function ResetPasswordForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader>
-          <CardTitle>Choose a new password</CardTitle>
+          <CardTitle className="font-display font-normal">Choose a new password</CardTitle>
           <CardDescription>
             Enter a new password for your account
           </CardDescription>

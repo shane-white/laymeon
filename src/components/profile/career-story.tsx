@@ -34,7 +34,7 @@ function Page({ children }: { children: React.ReactNode }) {
 function Title() {
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Your Career Story</h1>
+      <h1 className="font-display text-2xl">Your Career Story</h1>
       <p className="text-sm text-muted-foreground">
         Your experience, skills and accomplishments, gathered from your documents.
       </p>
