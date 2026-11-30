@@ -1,30 +1,31 @@
 import { Badge } from "@/components/ui/badge";
+import { TONE } from "@/components/status-colors";
 import { cn } from "@/lib/utils";
 import type { OverallLabel } from "@/lib/resume-review/report-schema";
 import type { CheckLabel } from "@/lib/resume-review/types";
 
-// Same colors as the match report: green is good, yellow worth a look, red a problem.
+// Same colors as the match report: sage is good, amber worth a look, rust a problem to fix.
 export const CHECK_LABELS: Record<CheckLabel, { label: string; className: string }> = {
-  good: { label: "Good", className: "bg-green-500/15 text-green-700 dark:text-green-400" },
-  could_improve: { label: "Could improve", className: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400" },
-  fix: { label: "Fix this", className: "bg-red-500/15 text-red-700 dark:text-red-400" },
-  info: { label: "Information", className: "bg-blue-500/15 text-blue-700 dark:text-blue-400" },
+  good: { label: "Good", className: TONE.good },
+  could_improve: { label: "Could improve", className: TONE.partial },
+  fix: { label: "Fix this", className: TONE.problem },
+  info: { label: "Information", className: TONE.info },
 };
 
 export const OVERALL_LABELS: Record<OverallLabel, { label: string; className: string; meaning: string }> = {
   ready: {
     label: "Ready to send",
-    className: "bg-green-500/15 text-green-700 dark:text-green-400",
+    className: TONE.good,
     meaning: "Nothing serious to fix. The suggestions below are polish.",
   },
   few_fixes: {
     label: "A few fixes",
-    className: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400",
+    className: TONE.partial,
     meaning: "A few changes would make this resume noticeably stronger.",
   },
   needs_work: {
     label: "Needs work",
-    className: "bg-red-500/15 text-red-700 dark:text-red-400",
+    className: TONE.problem,
     meaning: "Several problems could cost you interviews. Start with the fixes at the top.",
   },
 };

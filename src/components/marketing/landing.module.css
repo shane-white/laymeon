@@ -1,24 +1,7 @@
-/* LayMeOn landing: an early-80s world's fair at dusk. */
+/* Lay Me On landing: an early-80s world's fair at dusk. */
 
 .page {
-  --sky: #0f1626;
-  --sky-deep: #0a101c;
-  --plaza: #16203a;
-  --line: #2a3654;
-  --mist: #aaa295;
-  --paper: #ece2d0;
-  --paper-2: #e0d4bd;
-  --paper-line: #d3c6ae;
-  --ink: #1a1420;
-  --ink-2: #5c554c;
-  --rust: #a8473a;
-  --amber: #de9e2e;
-  --sage: #6f9a6a;
-  --sage-ink: #3f6a3c;
-  --cyan: #5b98a6;
-  --cyan-ink: #2c6370;
-  --rust-ink: #8f3d22;
-
+  /* Colors come from the shared palette in src/app/globals.css. */
   --gutter: clamp(16px, 4vw, 48px);
   --max: 1280px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -33,7 +16,7 @@
   overflow-x: clip;
   background: var(--grain-on-sky), var(--sky);
   color: var(--paper);
-  font-family: var(--font-text), system-ui, sans-serif;
+  font-family: var(--font-archivo), system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.55;
   caret-color: var(--rust);
@@ -156,7 +139,7 @@
 
 .navCta:hover,
 .boothButton:hover {
-  background: #ebb14d;
+  background: var(--amber-hover);
 }
 
 .navCta:active,
@@ -225,7 +208,7 @@
 
 .heroTitle {
   margin: 0;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-michroma), sans-serif;
   font-weight: 400;
   font-size: clamp(1.875rem, 1rem + 2.4vw, 3.25rem);
   line-height: 1.14;
@@ -272,7 +255,7 @@
   border: 1.5px solid rgb(236 226 208 / 0.35);
   border-radius: 999px;
   background: var(--sky-deep);
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-michroma), sans-serif;
   font-size: 0.6875rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -376,7 +359,7 @@
 }
 
 .boothError {
-  color: #eda58f;
+  color: var(--error-on-sky);
 }
 
 .boothPlaza .boothLabel {
@@ -429,7 +412,7 @@
 
 .tourTitle {
   margin: 0;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-michroma), sans-serif;
   font-weight: 400;
   font-size: clamp(1.625rem, 1rem + 2vw, 2.5rem);
   line-height: 1.15;
@@ -469,7 +452,7 @@
   border-radius: 50%;
   border: 4px solid var(--paper);
   background: var(--sky);
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-michroma), sans-serif;
   font-size: 0.875rem;
   transition:
     background-color 400ms var(--ease-out),
@@ -491,7 +474,7 @@
   padding: 10px 16px;
   border: 2px solid var(--stop);
   border-radius: 12px;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-michroma), sans-serif;
   font-weight: 400;
   font-size: 0.875rem;
   letter-spacing: 0.06em;
@@ -948,7 +931,7 @@
 
 .promiseTitle {
   margin: 0 auto;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-michroma), sans-serif;
   font-weight: 400;
   font-size: clamp(2.25rem, 1rem + 5vw, 5.5rem);
   line-height: 1.05;
@@ -1024,7 +1007,7 @@
 .closeTitle {
   margin: 0 0 36px;
   max-width: 20ch;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-michroma), sans-serif;
   font-weight: 400;
   font-size: clamp(1.625rem, 1rem + 2.4vw, 3rem);
   line-height: 1.15;

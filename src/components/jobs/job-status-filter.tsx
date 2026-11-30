@@ -40,7 +40,7 @@ export function JobStatusFilter({ counts }: JobStatusFilterProps) {
             "flex h-7 items-center gap-1 rounded-md px-1.5 text-xs transition-colors",
             isDefault
               ? "text-muted-foreground hover:bg-muted hover:text-foreground"
-              : "bg-primary/15 text-primary hover:bg-primary/25",
+              : "bg-secondary text-foreground hover:bg-secondary/70",
           )}
         >
           <ListFilter className="h-3.5 w-3.5" />

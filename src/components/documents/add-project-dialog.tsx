@@ -166,7 +166,7 @@ export function AddProjectDialog({ children }: AddProjectDialogProps) {
                 >
                   Submit and add another
                 </Button>
-                <Button type="submit" disabled={!canSubmit}>
+                <Button type="submit" variant="ticket" disabled={!canSubmit}>
                   {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Submit
                 </Button>
@@ -186,7 +186,7 @@ export function AddProjectDialog({ children }: AddProjectDialogProps) {
                   {...getRootProps()}
                   className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-8 transition-colors ${
                     isDragActive
-                      ? "border-primary bg-primary/5"
+                      ? "border-foreground/50 bg-accent/50"
                       : "border-muted-foreground/25 hover:border-muted-foreground/50"
                   }`}
                 >
@@ -221,6 +221,7 @@ export function AddProjectDialog({ children }: AddProjectDialogProps) {
                 </div>
               )}
               <Button
+                variant="ticket"
                 className="w-full"
                 onClick={handleUpload}
                 disabled={!file || busy}

@@ -10,16 +10,16 @@ import { SuggestionDetails, type GapPromptProps } from "./suggestion-details";
 import type { OutputsMenuProps } from "./tailoring-outputs";
 import { acceptedCount, resumeView, stepItem, type AddBlock, type ViewBlock, type ViewInline, type ViewMarker } from "./view";
 
-/** The highlight's colours for its decision, and a ring when it's selected. */
+/** The highlight's colors for its decision, and a ring when it's selected. */
 function markClass(status: Decision["status"], selected: boolean) {
   return cn(
-    "cursor-pointer rounded-sm text-inherit outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    "cursor-pointer rounded-sm text-inherit",
     putsTextOnResume(status)
-      ? "bg-green-500/15 hover:bg-green-500/25"
+      ? "bg-sage/15 hover:bg-sage/25"
       : closesWithoutText(status)
         ? "bg-muted underline decoration-muted-foreground/50 decoration-dotted hover:bg-muted/70"
-        : "bg-yellow-400/30 hover:bg-yellow-400/45",
-    selected && "ring-2 ring-primary",
+        : "bg-amber/20 hover:bg-amber/30",
+    selected && "ring-2 ring-foreground/60",
   );
 }
 
@@ -66,7 +66,7 @@ function AddPlaceholder({ block, selectedId, onSelect }: { block: AddBlock } & S
       onClick={() => onSelect(block.itemId)}
       className={cn(
         "my-0.5 flex w-full items-start gap-2 rounded-sm px-1 py-0.5 text-left",
-        block.text === null && "border border-dashed border-yellow-500/60",
+        block.text === null && "border border-dashed border-amber/60",
         markClass(block.status, selected),
       )}
     >

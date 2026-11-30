@@ -100,7 +100,7 @@ export function ReplaceFileDialog({
           <div
             {...getRootProps()}
             className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-8 transition-colors ${
-              isDragActive ? "border-primary bg-primary/5" : "border-muted-foreground/25 hover:border-muted-foreground/50"
+              isDragActive ? "border-foreground/50 bg-accent/50" : "border-muted-foreground/25 hover:border-muted-foreground/50"
             }`}
           >
             <input {...getInputProps()} aria-label={`New file for this ${typeLabel}`} />
@@ -131,7 +131,7 @@ export function ReplaceFileDialog({
           <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={replace.isPending}>
             Cancel
           </Button>
-          <Button onClick={handleReplace} disabled={!file || replace.isPending}>
+          <Button variant="ticket" onClick={handleReplace} disabled={!file || replace.isPending}>
             {replace.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {replace.isPending ? "Uploading & parsing..." : submitLabel}
           </Button>

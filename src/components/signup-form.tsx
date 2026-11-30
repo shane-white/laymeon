@@ -71,7 +71,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
     return (
       <Card {...props}>
         <CardHeader>
-          <CardTitle>Check your email</CardTitle>
+          <CardTitle className="font-display font-normal">Check your email</CardTitle>
           <CardDescription>
             We&apos;ve sent a confirmation link to <strong>{email}</strong>.
             Click the link to activate your account.
@@ -79,7 +79,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
         </CardHeader>
         <CardContent>
           <Link href="/login">
-            <Button className="w-full">Back to login</Button>
+            <Button variant="ticket" className="w-full">Back to login</Button>
           </Link>
         </CardContent>
       </Card>
@@ -89,7 +89,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
   return (
     <Card {...props}>
       <CardHeader>
-        <CardTitle>Create an account</CardTitle>
+        <CardTitle className="font-display font-normal">Create an account</CardTitle>
         <CardDescription>
           Enter your information below to create your account
         </CardDescription>
@@ -146,7 +146,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
             </Field>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Field>
-              <Button type="submit" disabled={loading}>
+              <Button type="submit" variant="ticket" disabled={loading}>
                 {loading ? "Creating account..." : "Create Account"}
               </Button>
               <FieldDescription className="px-6 text-center">

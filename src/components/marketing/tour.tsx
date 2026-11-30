@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, FileText, PenLine, RotateCcw, Sparkles } from "lucide-react";
 import styles from "./landing.module.css";
+import { BRAND_NAME } from "@/lib/brand";
 
 type Stop = {
   id: string;
@@ -26,7 +27,7 @@ function DocumentsDemo() {
   const docs = [
     { icon: FileText, name: "Resume: Product Designer", meta: "PDF · Uploaded" },
     { icon: FileText, name: "Cover letter: General", meta: "DOCX · Uploaded" },
-    { icon: PenLine, name: "Example Work: Checkout redesign", meta: "Written in LayMeOn" },
+    { icon: PenLine, name: "Example Work: Checkout redesign", meta: `Written in ${BRAND_NAME}` },
   ];
   return (
     <Sample>
@@ -117,7 +118,7 @@ function MatchDemo() {
               </blockquote>
             ) : (
               <p className={styles.evidenceNone}>
-                No Evidence in your Documents, so LayMeOn says so instead of writing one.
+                No Evidence in your Documents, so {BRAND_NAME} says so instead of writing one.
               </p>
             )}
           </li>
@@ -247,7 +248,7 @@ const STOPS: Stop[] = [
     color: "var(--paper)",
     statement: "One full account of everything you've done.",
     detail:
-      "LayMeOn reads every Document and builds your Career Story: jobs, accomplishments, skills and education. Correct anything, and your changes stay through every Rebuild.",
+      `${BRAND_NAME} reads every Document and builds your Career Story: jobs, accomplishments, skills and education. Correct anything, and your changes stay through every Rebuild.`,
     demo: <StoryDemo />,
   },
   {
@@ -274,7 +275,7 @@ const STOPS: Stop[] = [
     color: "var(--amber)",
     statement: "Walk in ready.",
     detail:
-      "LayMeOn researches the company and how it interviews, then builds Practice cards with hints drawn from your own experience.",
+      `${BRAND_NAME} researches the company and how it interviews, then builds Practice cards with hints drawn from your own experience.`,
     demo: <PrepDemo />,
   },
 ];
@@ -311,7 +312,7 @@ export function Tour() {
           Take the tour
         </h2>
         <p className={styles.tourLede}>
-          Five pavilions, one loop. Everything LayMeOn makes starts from your own Documents.
+          Five pavilions, one loop. Everything {BRAND_NAME} makes starts from your own Documents.
         </p>
       </div>
 

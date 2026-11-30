@@ -11,6 +11,7 @@ import { AddProjectDialog } from "@/components/documents/add-project-dialog";
 import { useDocuments, type Document } from "@/hooks/use-documents";
 import { useResumeReviews } from "@/hooks/use-resume-reviews";
 import { OVERALL_LABELS } from "@/components/resume-review/labels";
+import { TONE_TEXT } from "@/components/status-colors";
 import { cn } from "@/lib/utils";
 import { AlertTriangle, ClipboardCheck, FileText, Lightbulb, Plus, Upload } from "lucide-react";
 
@@ -192,7 +193,7 @@ export function DocumentSidebar({
                       </span>
                       {stale && (
                         <AlertTriangle
-                          className="h-3.5 w-3.5 shrink-0 text-yellow-600"
+                          className={cn("h-3.5 w-3.5 shrink-0", TONE_TEXT.partial)}
                           aria-label={status}
                         />
                       )}

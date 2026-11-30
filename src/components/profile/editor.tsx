@@ -406,7 +406,7 @@ function ItemForm({
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" disabled={!canSave || pending}>
+        <Button type="submit" variant="ticket" disabled={!canSave || pending}>
           {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {item ? "Save" : "Add"}
         </Button>
@@ -609,7 +609,7 @@ function MergeForm({
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" disabled={selected.size === 0 || pending}>
+        <Button type="submit" variant="ticket" disabled={selected.size === 0 || pending}>
           {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Merge {selected.size > 0 && selected.size}
         </Button>
@@ -752,7 +752,7 @@ export function ChangeMarkers({ section, itemKey }: { section: ProfileSection; i
       )}
       {edit && (
         <Popover>
-          <PopoverTrigger className="inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+          <PopoverTrigger className="inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground hover:text-foreground">
             <Pencil className="size-3" aria-hidden />
             Edited
           </PopoverTrigger>

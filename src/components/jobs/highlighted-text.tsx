@@ -1,4 +1,6 @@
+import { HIGHLIGHT } from "@/components/status-colors";
 import { findMatch, type FoldedText } from "@/lib/jobs/search";
+import { cn } from "@/lib/utils";
 
 interface HighlightedTextProps {
   text: string;
@@ -19,7 +21,7 @@ export function HighlightedText({
   return (
     <>
       {text.slice(0, start)}
-      <mark className="rounded-sm bg-yellow-400/30 text-inherit">
+      <mark className={cn("rounded-sm text-inherit", HIGHLIGHT)}>
         {text.slice(start, end)}
       </mark>
       {text.slice(end)}

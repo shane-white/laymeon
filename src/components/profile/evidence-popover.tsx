@@ -135,7 +135,7 @@ export function EvidencePopover({
         aria-label={children ? label : undefined}
         className={cn(
           !children &&
-            "inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+            "inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground transition-colors hover:text-foreground",
           className,
         )}
       >

@@ -56,7 +56,7 @@ export function LoginForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader>
-          <CardTitle>Login to your account</CardTitle>
+          <CardTitle className="font-display font-normal">Login to your account</CardTitle>
           <CardDescription>
             Enter your email below to login to your account
           </CardDescription>
@@ -95,7 +95,7 @@ export function LoginForm({
               </Field>
               {error && <p className="text-sm text-destructive">{error}</p>}
               <Field>
-                <Button type="submit" disabled={loading}>
+                <Button type="submit" variant="ticket" disabled={loading}>
                   {loading ? "Logging in..." : "Login"}
                 </Button>
                 <FieldDescription className="text-center">

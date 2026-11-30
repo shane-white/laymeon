@@ -35,7 +35,7 @@ export function DocumentViewer({ document, onOpenReport }: DocumentViewerProps) 
       <div className="flex flex-col gap-1 border-b px-6 py-4">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="truncate text-lg font-semibold">
+            <h1 className="truncate font-display text-lg">
               {document.display_name}
             </h1>
             {document.document_type === "project" &&

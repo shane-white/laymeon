@@ -58,7 +58,7 @@ export function ForgotPasswordForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader>
-          <CardTitle>{sent ? "Check your email" : "Reset your password"}</CardTitle>
+          <CardTitle className="font-display font-normal">{sent ? "Check your email" : "Reset your password"}</CardTitle>
           <CardDescription>
             {sent
               ? `If an account exists for ${email}, we've sent a link to reset your password.`
@@ -88,7 +88,7 @@ export function ForgotPasswordForm({
                 </Field>
                 {error && <p className="text-sm text-destructive">{error}</p>}
                 <Field>
-                  <Button type="submit" disabled={loading}>
+                  <Button type="submit" variant="ticket" disabled={loading}>
                     {loading ? "Sending..." : "Send reset link"}
                   </Button>
                   <FieldDescription className="text-center">

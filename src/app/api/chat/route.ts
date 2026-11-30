@@ -23,6 +23,7 @@ import { DECK_KEYS, type InterviewPrep } from "@/lib/interview-prep/interview-pr
 import { addOwnQuestion, MAX_QUESTION_CHARS } from "@/lib/interview-prep/practice/operations";
 import { withStuckResearchFailed } from "@/lib/interview-prep/sections";
 import { supabaseInterviewPrepStore } from "@/lib/interview-prep/supabase-store";
+import { BRAND_NAME } from "@/lib/brand";
 
 // Adding a Practice card waits for its hint: one more Claude call.
 export const maxDuration = 120;
@@ -101,7 +102,7 @@ export async function POST(req: Request) {
   const company =
     userJob.custom_job_company || listing.extracted_company_name || "Unknown";
 
-  let systemPrompt = `You are a helpful job search assistant for the Laymeon app. You are helping the user with a specific job application.`;
+  let systemPrompt = `You are a helpful job search assistant for the ${BRAND_NAME} app. You are helping the user with a specific job application.`;
 
   if (resume?.parsed_markdown) {
     systemPrompt += `\n\n## User's Resume: ${describeDocument(resume)}\n${resume.parsed_markdown}`;

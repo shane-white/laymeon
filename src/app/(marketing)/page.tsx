@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Landing } from "@/components/marketing/landing";
-import { BRAND_NAME } from "@/components/marketing/wordmark";
+import { BRAND_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: `${BRAND_NAME}: your next job is already in your story`,

@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
 import { GUIDE_SECTIONS, type GuideItem } from "@/lib/resume-review/guide";
 import { CHECK_SOURCES, SOURCES, type SourceId } from "@/lib/resume-review/sources";
+import { BRAND_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "How we review resumes",
-  description: "What LayMeOn's resume review checks for, and why.",
+  description: `What ${BRAND_NAME}'s resume review checks for, and why.`,
 };
 
 /** The sources behind a group of checks, once each, in the order they're listed. */
@@ -18,7 +19,7 @@ export default function HowWeReviewPage() {
     <div className="h-full overflow-y-auto">
       <article className="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-6 sm:px-8 sm:py-10">
         <header className="flex flex-col gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">How we review resumes</h1>
+          <h1 className="font-display text-2xl">How we review resumes</h1>
           <p className="text-sm text-muted-foreground">
             The resume review looks at your resume the way screening software and recruiters do, without a
             particular job in mind. Some checks are rules that always give the same answer; others are Claude&apos;s

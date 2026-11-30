@@ -82,7 +82,7 @@ export function AddQuestionDialog({ onAdd }: { onAdd: (deck: DeckKey, question: 
               <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={!text}>
+              <Button type="submit" variant="ticket" disabled={!text}>
                 Add question
               </Button>
             </DialogFooter>

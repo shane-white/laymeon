@@ -62,7 +62,7 @@ export function AddJobDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" className="w-full gap-1.5">
+        <Button variant="ticket" size="sm" className="w-full gap-1.5">
           <Plus className="h-4 w-4" />
           Add Job
         </Button>
@@ -104,7 +104,7 @@ export function AddJobDialog() {
                 disabled={!!url || createJob.isPending}
               />
             </Field>
-            <Button type="submit" disabled={createJob.isPending}>
+            <Button type="submit" variant="ticket" disabled={createJob.isPending}>
               {createJob.isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

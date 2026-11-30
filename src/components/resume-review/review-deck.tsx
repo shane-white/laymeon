@@ -53,7 +53,7 @@ function ReviewProgress({
               style={{ flexGrow: g.count, flexBasis: 0 }}
             >
               <span
-                className="absolute inset-y-0 left-0 rounded-full bg-primary transition-[width] group-hover:opacity-80"
+                className="absolute inset-y-0 left-0 rounded-full bg-muted-foreground transition-[width] group-hover:opacity-80"
                 style={{ width: `${filled * 100}%` }}
               />
             </button>
@@ -136,7 +136,7 @@ export function ResumeReviewDeck({ resumeDocumentId, resume, onDeleted }: Resume
         <ClipboardCheck className="h-10 w-10" aria-hidden />
         <p className="text-sm">{error ? error.message : "This resume hasn't been reviewed yet."}</p>
         {!error && (
-          <Button onClick={rerun} disabled={run.isPending}>
+          <Button variant="ticket" onClick={rerun} disabled={run.isPending}>
             {run.isPending ? <Loader2 className="animate-spin" /> : <ClipboardCheck />}
             {run.isPending ? "Reviewing… about a minute" : "Review this resume"}
           </Button>
@@ -156,7 +156,7 @@ export function ResumeReviewDeck({ resumeDocumentId, resume, onDeleted }: Resume
       <header className="flex flex-col gap-3 border-b px-6 py-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="truncate text-lg font-semibold">Report: {stored.resumeName}</h1>
+            <h1 className="truncate font-display text-lg">Report: {stored.resumeName}</h1>
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {stored.review && <OverallBadge label={stored.review.overall.label} />}
               <span>Reviewed {format(new Date(stored.updatedAt), "MMM d, yyyy")}</span>
@@ -211,7 +211,7 @@ export function ResumeReviewDeck({ resumeDocumentId, resume, onDeleted }: Resume
           <Carousel
             setApi={setApi}
             opts={{ align: "start", watchDrag: true }}
-            className="min-h-0 flex-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="min-h-0 flex-1 focus-visible:-outline-offset-3"
             tabIndex={0}
             aria-label="Resume review slides. Use the left and right arrow keys to move between slides."
           >

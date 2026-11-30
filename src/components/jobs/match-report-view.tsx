@@ -5,27 +5,28 @@ import Link from "next/link";
 import { AlertTriangle, ArrowRight, BookUser, Check, Info, X } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { HIGHLIGHT, TONE, TONE_TEXT, WARNING_PANEL } from "@/components/status-colors";
 import { cn } from "@/lib/utils";
 import { countMissingConsidered, overallLabelOf } from "@/lib/match-report/label";
 import type { CareerStoryRef, MatchReport, Requirement, SearchWord } from "@/lib/match-report/schema";
 
 const OVERALL = {
-  perfect: { label: "Perfect match", className: "bg-emerald-500/20 text-emerald-800 dark:text-emerald-300" },
-  strong: { label: "Strong match", className: "bg-green-500/15 text-green-700 dark:text-green-400" },
-  partial: { label: "Partial match", className: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400" },
-  weak: { label: "Weak match", className: "bg-red-500/15 text-red-700 dark:text-red-400" },
+  perfect: { label: "Perfect match", className: TONE.goodStrong },
+  strong: { label: "Strong match", className: TONE.good },
+  partial: { label: "Partial match", className: TONE.partial },
+  weak: { label: "Weak match", className: TONE.absent },
 } as const;
 
 const MATCH: Record<Requirement["match"], { label: string; className: string }> = {
-  strong: { label: "Strong", className: "bg-green-500/15 text-green-700 dark:text-green-400" },
-  partial: { label: "Partial", className: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400" },
-  missing: { label: "Missing", className: "bg-red-500/15 text-red-700 dark:text-red-400" },
+  strong: { label: "Strong", className: TONE.good },
+  partial: { label: "Partial", className: TONE.partial },
+  missing: { label: "Missing", className: TONE.absent },
 };
 
 const SEARCH_WORD: Record<SearchWord["status"], { label: string; className: string }> = {
-  found: { label: "Found", className: "bg-green-500/15 text-green-700 dark:text-green-400" },
-  similar: { label: "Similar wording", className: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400" },
-  not_found: { label: "Not found", className: "bg-red-500/15 text-red-700 dark:text-red-400" },
+  found: { label: "Found", className: TONE.good },
+  similar: { label: "Similar wording", className: TONE.partial },
+  not_found: { label: "Not found", className: TONE.absent },
 };
 
 const SIMILARITY: Record<NonNullable<SearchWord["similarity"]>, string> = {
@@ -80,7 +81,7 @@ function YourMatch({ report }: { report: MatchReport }) {
             {style.label}
           </span>
           {missing > 0 && (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-yellow-700 dark:text-yellow-400">
+            <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-foreground", HIGHLIGHT)}>
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden />
               {missing} {missing === 1 ? "requirement" : "requirements"} may be missing
             </span>
@@ -180,12 +181,12 @@ function ScreenOutWarning({ screeners }: { screeners: MatchReport["screeners"] }
     <Alert
       className={cn(
         anyNotShown &&
-          "border-amber-500/50 bg-amber-500/10 text-amber-900 dark:text-amber-200 [&>svg]:text-amber-600 dark:[&>svg]:text-amber-400",
+          cn(WARNING_PANEL, "text-foreground [&>svg]:text-rust-ink dark:[&>svg]:text-amber"),
       )}
     >
       <AlertTriangle />
       <AlertTitle>Could screen you out</AlertTitle>
-      <AlertDescription className={cn(anyNotShown && "text-amber-900/80 dark:text-amber-200/80")}>
+      <AlertDescription>
         <p>
           Employers often check these with yes/no questions when you apply. If your resume
           doesn&apos;t show them, you may be filtered out before anyone reads it.
@@ -198,8 +199,8 @@ function ScreenOutWarning({ screeners }: { screeners: MatchReport["screeners"] }
                 className={cn(
                   "inline-flex shrink-0 items-center gap-1 text-xs font-medium",
                   s.shown
-                    ? "text-green-700 dark:text-green-400"
-                    : "text-red-700 dark:text-red-400",
+                    ? TONE_TEXT.good
+                    : TONE_TEXT.problem,
                 )}
               >
                 {s.shown ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}

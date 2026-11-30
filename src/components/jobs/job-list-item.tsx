@@ -251,7 +251,7 @@ export function JobListItem({
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={updateJob.isPending}>
+              <Button type="submit" variant="ticket" disabled={updateJob.isPending}>
                 Save
               </Button>
             </div>
@@ -285,7 +285,7 @@ export function JobListItem({
             >
               Cancel
             </Button>
-            <Button onClick={handleRefetch} disabled={refetchJob.isPending}>
+            <Button variant="ticket" onClick={handleRefetch} disabled={refetchJob.isPending}>
               {refetchJob.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
