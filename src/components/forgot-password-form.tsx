@@ -88,7 +88,7 @@ export function ForgotPasswordForm({
                 </Field>
                 {error && <p className="text-sm text-destructive">{error}</p>}
                 <Field>
-                  <Button type="submit" disabled={loading}>
+                  <Button type="submit" variant="ticket" disabled={loading}>
                     {loading ? "Sending..." : "Send reset link"}
                   </Button>
                   <FieldDescription className="text-center">

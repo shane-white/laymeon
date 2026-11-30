@@ -67,7 +67,7 @@ function RebuildButton({
 }: {
   rebuild: ReturnType<typeof useRebuild>;
   label?: string;
-  variant?: "outline" | "default";
+  variant?: "outline" | "ticket";
 }) {
   return (
     <Button variant={variant} size="sm" onClick={rebuild.run} disabled={rebuild.pending}>
@@ -130,7 +130,8 @@ function Header({
     <header className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <Title />
-        <RebuildButton rebuild={rebuild} />
+        {/* When the documents changed or the last update failed, rebuilding is the thing to do. */}
+        <RebuildButton rebuild={rebuild} variant={stale || rebuild.error ? "ticket" : "outline"} />
       </div>
 
       {rebuild.pending && (
@@ -236,7 +237,7 @@ function EmptyState({
                 matches and new documents can draw on all of it.
               </p>
             </div>
-            <RebuildButton rebuild={rebuild} label="Build my Career Story" variant="default" />
+            <RebuildButton rebuild={rebuild} label="Build my Career Story" variant="ticket" />
             {rebuild.pending && (
               <p className="text-xs text-muted-foreground">This can take a minute or two.</p>
             )}
@@ -250,7 +251,7 @@ function EmptyState({
                 get started.
               </p>
             </div>
-            <Button asChild>
+            <Button variant="ticket" asChild>
               <Link href="/documents">Go to Documents</Link>
             </Button>
           </>

@@ -32,6 +32,7 @@ export function ReviewResumeButton({
 
   return (
     <Button
+      variant="ticket"
       size="sm"
       disabled={pending}
       onClick={() =>

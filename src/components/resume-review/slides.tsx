@@ -266,7 +266,7 @@ export function NextStepsSlide({
           </Tooltip>
         </TooltipProvider>
         {canUploadRevision && (
-          <Button onClick={onUploadRevision} disabled={reviewing}>
+          <Button variant="ticket" onClick={onUploadRevision} disabled={reviewing}>
             {reviewing ? <Loader2 className="animate-spin" /> : <Upload />}
             {reviewing ? "Reviewing… about a minute" : "Upload a revision"}
           </Button>

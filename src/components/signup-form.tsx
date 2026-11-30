@@ -79,7 +79,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
         </CardHeader>
         <CardContent>
           <Link href="/login">
-            <Button className="w-full">Back to login</Button>
+            <Button variant="ticket" className="w-full">Back to login</Button>
           </Link>
         </CardContent>
       </Card>
@@ -146,7 +146,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
             </Field>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Field>
-              <Button type="submit" disabled={loading}>
+              <Button type="submit" variant="ticket" disabled={loading}>
                 {loading ? "Creating account..." : "Create Account"}
               </Button>
               <FieldDescription className="px-6 text-center">

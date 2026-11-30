@@ -166,7 +166,7 @@ export function AddProjectDialog({ children }: AddProjectDialogProps) {
                 >
                   Submit and add another
                 </Button>
-                <Button type="submit" disabled={!canSubmit}>
+                <Button type="submit" variant="ticket" disabled={!canSubmit}>
                   {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Submit
                 </Button>
@@ -221,6 +221,7 @@ export function AddProjectDialog({ children }: AddProjectDialogProps) {
                 </div>
               )}
               <Button
+                variant="ticket"
                 className="w-full"
                 onClick={handleUpload}
                 disabled={!file || busy}

@@ -126,6 +126,7 @@ function EditDocumentForm({
           Cancel
         </Button>
         <Button
+          variant="ticket"
           type="submit"
           disabled={!canSave || updateDocument.isPending}
         >

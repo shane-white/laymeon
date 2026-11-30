@@ -406,7 +406,7 @@ function ItemForm({
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" disabled={!canSave || pending}>
+        <Button type="submit" variant="ticket" disabled={!canSave || pending}>
           {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {item ? "Save" : "Add"}
         </Button>
@@ -609,7 +609,7 @@ function MergeForm({
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" disabled={selected.size === 0 || pending}>
+        <Button type="submit" variant="ticket" disabled={selected.size === 0 || pending}>
           {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Merge {selected.size > 0 && selected.size}
         </Button>

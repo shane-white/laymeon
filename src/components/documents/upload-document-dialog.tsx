@@ -179,6 +179,7 @@ export function UploadDocumentDialog({
             </>
           )}
           <Button
+            variant="ticket"
             className="w-full"
             onClick={handleUpload}
             disabled={!file || !name.trim() || uploadDocument.isPending}

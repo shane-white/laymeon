@@ -131,7 +131,7 @@ export function ReplaceFileDialog({
           <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={replace.isPending}>
             Cancel
           </Button>
-          <Button onClick={handleReplace} disabled={!file || replace.isPending}>
+          <Button variant="ticket" onClick={handleReplace} disabled={!file || replace.isPending}>
             {replace.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {replace.isPending ? "Uploading & parsing..." : submitLabel}
           </Button>

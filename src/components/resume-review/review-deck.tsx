@@ -136,7 +136,7 @@ export function ResumeReviewDeck({ resumeDocumentId, resume, onDeleted }: Resume
         <ClipboardCheck className="h-10 w-10" aria-hidden />
         <p className="text-sm">{error ? error.message : "This resume hasn't been reviewed yet."}</p>
         {!error && (
-          <Button onClick={rerun} disabled={run.isPending}>
+          <Button variant="ticket" onClick={rerun} disabled={run.isPending}>
             {run.isPending ? <Loader2 className="animate-spin" /> : <ClipboardCheck />}
             {run.isPending ? "Reviewing… about a minute" : "Review this resume"}
           </Button>

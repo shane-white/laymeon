@@ -95,7 +95,7 @@ export function LoginForm({
               </Field>
               {error && <p className="text-sm text-destructive">{error}</p>}
               <Field>
-                <Button type="submit" disabled={loading}>
+                <Button type="submit" variant="ticket" disabled={loading}>
                   {loading ? "Logging in..." : "Login"}
                 </Button>
                 <FieldDescription className="text-center">
