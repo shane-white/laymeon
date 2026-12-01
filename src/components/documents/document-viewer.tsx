@@ -56,7 +56,7 @@ export function DocumentViewer({ document, onOpenReport }: DocumentViewerProps) 
       <ScrollArea className="h-0 flex-1">
         <div className="px-6 py-4">
           {document.parsed_markdown ? (
-            <div className="prose prose-sm dark:prose-invert max-w-none">
+            <div className="prose prose-sm max-w-none">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{document.parsed_markdown}</ReactMarkdown>
             </div>
           ) : (
