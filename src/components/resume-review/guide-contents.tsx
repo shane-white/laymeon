@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /** How far below the top of the scroll area a section's heading counts as "in view". */
@@ -9,16 +9,26 @@ const ACTIVE_OFFSET = 96;
 /**
  * The section names on the "How we review resumes" page: a sticky rail on wide
  * screens, a row of chips on narrow ones. Highlights the section in view in
- * the nearest scrolling ancestor.
+ * the element with id `scrollerId`, the page's scroll area.
  */
-export function GuideContents({ sections }: { sections: { id: string; title: string }[] }) {
-  const navRef = useRef<HTMLElement>(null);
+export function GuideContents({
+  sections,
+  scrollerId,
+}: {
+  sections: { id: string; title: string }[];
+  scrollerId: string;
+}) {
   const [activeId, setActiveId] = useState<string | undefined>(sections[0]?.id);
 
   useEffect(() => {
-    const scroller = navRef.current?.closest<HTMLElement>("[data-guide-scroll]");
-    if (!scroller) return;
-    // Eight getBoundingClientRect calls per scroll event are cheap enough to skip throttling.
+    const scroller = document.getElementById(scrollerId);
+    if (!scroller) {
+      if (process.env.NODE_ENV !== "production") {
+        throw new Error(`GuideContents: no scroll area with id "${scrollerId}"`);
+      }
+      return;
+    }
+    // One getBoundingClientRect per section per scroll event: cheap enough to skip throttling.
     const update = () => {
       const top = scroller.getBoundingClientRect().top + ACTIVE_OFFSET;
       const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
@@ -32,10 +42,10 @@ export function GuideContents({ sections }: { sections: { id: string; title: str
     update();
     scroller.addEventListener("scroll", update, { passive: true });
     return () => scroller.removeEventListener("scroll", update);
-  }, [sections]);
+  }, [sections, scrollerId]);
 
   return (
-    <nav ref={navRef} aria-label="Sections" className="lg:sticky lg:top-10 lg:self-start">
+    <nav aria-label="Sections" className="lg:sticky lg:top-10 lg:self-start">
       <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-0.5">
         {sections.map((s) => {
           const active = s.id === activeId;

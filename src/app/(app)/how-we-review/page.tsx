@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   description: `What ${BRAND_NAME}'s resume review checks for, and why.`,
 };
 
+/** The page's scroll area, which the contents rail watches to highlight the section in view. */
+const SCROLLER_ID = "guide-scroll";
+
 /** The sources behind a group of checks, once each, in the order they're listed. */
 function sourcesFor(items: GuideItem[]): SourceId[] {
   return [...new Set(items.flatMap((i) => i.checks.flatMap((c) => CHECK_SOURCES[c] ?? [])))];
@@ -21,7 +24,7 @@ export default function HowWeReviewPage() {
     // "opens in a new tab" text) inside this scroll area. Without it they're
     // placed against the viewport and stretch the document, giving the page a
     // second scroll bar.
-    <div data-guide-scroll className="relative h-full overflow-y-auto">
+    <div id={SCROLLER_ID} className="relative h-full overflow-y-auto">
       <article className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-6 sm:px-8 sm:py-10">
         <header className="flex max-w-3xl flex-col gap-3">
           <h1 className="font-display text-2xl">How we review resumes</h1>
@@ -37,7 +40,10 @@ export default function HowWeReviewPage() {
         </header>
 
         <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
-          <GuideContents sections={GUIDE_SECTIONS.map(({ id, title }) => ({ id, title }))} />
+          <GuideContents
+            sections={GUIDE_SECTIONS.map(({ id, title }) => ({ id, title }))}
+            scrollerId={SCROLLER_ID}
+          />
 
           <div className="flex flex-col gap-6">
             {GUIDE_SECTIONS.map((section) => {
@@ -47,7 +53,7 @@ export default function HowWeReviewPage() {
                   key={section.id}
                   id={section.id}
                   aria-labelledby={`${section.id}-title`}
-                  className="flex scroll-mt-6 flex-col gap-5 rounded-xl border bg-card p-5 text-card-foreground sm:p-7"
+                  className="flex scroll-mt-6 flex-col gap-5 rounded-2xl border-[1.5px] bg-card p-5 text-card-foreground sm:p-7"
                 >
                   <div className="flex flex-col gap-2">
                     <h2 id={`${section.id}-title`} className="text-lg font-bold">
@@ -65,7 +71,7 @@ export default function HowWeReviewPage() {
                   </dl>
                   {sources.length > 0 && (
                     <div className="flex flex-col gap-3 rounded-md bg-muted p-4">
-                      <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                      <p className="text-xs font-semibold tracking-[0.04em] text-muted-foreground uppercase">
                         Read further
                       </p>
                       <ul className="flex flex-col gap-3">
