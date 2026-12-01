@@ -14,8 +14,9 @@ const buttonVariants = cva(
           "bg-ink text-paper hover:bg-ink/85 dark:bg-paper dark:text-ink dark:hover:bg-paper-2",
         // Ticket Amber: the one primary action in a view (DESIGN.md, The One Ticket Rule).
         ticket: "bg-amber font-bold text-ink hover:bg-amber-hover",
+        // Outlined in both themes so it never competes with the one amber action.
         destructive:
-          "bg-destructive text-white hover:bg-destructive/90 dark:bg-destructive/60",
+          "border-2 border-destructive bg-transparent text-destructive hover:bg-destructive/8 dark:hover:bg-destructive/15",
         outline:
           "border-2 border-ink bg-transparent hover:bg-paper-2 aria-pressed:bg-ink aria-pressed:text-paper dark:border-mist dark:hover:bg-line dark:aria-pressed:border-paper dark:aria-pressed:bg-paper dark:aria-pressed:text-ink",
         secondary:

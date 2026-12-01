@@ -42,11 +42,15 @@ export function OverviewSlide({ slide }: { slide: SlideOf<"overview"> }) {
       <ul className="flex flex-wrap gap-2" aria-label="Checks by result">
         {(["fix", "could_improve", "good", "info"] as const)
           .filter((l) => counts[l] > 0)
-          .map((l) => (
-            <li key={l} className={cn("rounded-md px-2 py-1 text-xs font-medium", CHECK_LABELS[l].className)}>
-              {counts[l]} {CHECK_LABELS[l].label}
-            </li>
-          ))}
+          .map((l) => {
+            const { icon: Icon, label, className } = CHECK_LABELS[l];
+            return (
+              <li key={l} className={cn("flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium", className)}>
+                <Icon className="size-3 shrink-0" aria-hidden />
+                {counts[l]} {label}
+              </li>
+            );
+          })}
       </ul>
       {overall.topFixes.length > 0 ? (
         <div className="flex flex-col gap-2">

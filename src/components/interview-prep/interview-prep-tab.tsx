@@ -48,7 +48,7 @@ function LegacySuggestions({ text, onPrepare }: { text: string; onPrepare?: () =
           </Button>
         )}
       </div>
-      <div className="prose prose-sm dark:prose-invert max-w-none px-6 py-4">
+      <div className="prose prose-sm max-w-none px-6 py-4">
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
       </div>
     </div>

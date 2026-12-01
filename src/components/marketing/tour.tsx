@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { Check, FileText, PenLine, RotateCcw, Sparkles } from "lucide-react";
 import styles from "./landing.module.css";
 import { BRAND_NAME } from "@/lib/brand";
+import { RatingDot } from "@/components/rating-dot";
+import { MATCH_RATING } from "@/components/status-badge";
+import type { Requirement } from "@/lib/match-report/schema";
 
 type Stop = {
   id: string;
@@ -74,30 +77,29 @@ function StoryDemo() {
   );
 }
 
+type MatchDemoRow = { req: string; match: Requirement["match"]; quote: string | null; from: string | null };
+
 function MatchDemo() {
-  const rows = [
+  const rows: MatchDemoRow[] = [
     {
       req: "5+ years designing digital products",
-      rating: "Strong",
-      kind: "strong",
+      match: "strong",
       quote: "“Product designer since 2017, most recently leading patient checkout.”",
       from: "Resume",
     },
     {
       req: "Experience building a design system",
-      rating: "Partial",
-      kind: "partial",
+      match: "partial",
       quote: "“Documented the checkout components for two product teams.”",
       from: "Example Work",
     },
     {
       req: "Healthcare compliance (HIPAA)",
-      rating: "Missing",
-      kind: "missing",
+      match: "missing",
       quote: null,
       from: null,
     },
-  ] as const;
+  ];
   return (
     <Sample>
       <p className={styles.matchJob}>Lead Product Designer · Acme Clinics</p>
@@ -106,9 +108,9 @@ function MatchDemo() {
           <li key={r.req} className={styles.matchRow}>
             <div className={styles.matchHead}>
               <span className={styles.matchReq}>{r.req}</span>
-              <span className={`${styles.rating} ${styles[`rating_${r.kind}`]}`}>
-                <span className={styles.ratingShape} aria-hidden />
-                {r.rating}
+              <span className={`${styles.rating} ${styles[`rating_${r.match}`]}`}>
+                <RatingDot fill={MATCH_RATING[r.match].fill} />
+                {MATCH_RATING[r.match].label}
               </span>
             </div>
             {r.quote ? (

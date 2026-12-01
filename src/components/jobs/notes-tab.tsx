@@ -49,7 +49,7 @@ export function NotesTab({ userJobId, content }: NotesTabProps) {
   return (
     <div className="flex h-full flex-col">
       <ScrollArea className="h-0 flex-1">
-        <div className="prose prose-sm dark:prose-invert max-w-none px-6 py-4">
+        <div className="prose prose-sm max-w-none px-6 py-4">
           <EditorContent editor={editor} />
         </div>
       </ScrollArea>

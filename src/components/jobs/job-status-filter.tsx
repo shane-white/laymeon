@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useJobListView } from "@/hooks/use-job-list-view";
-import { JOB_STATUSES, statusDotColors, type JobStatus } from "@/lib/jobs/statuses";
+import { JOB_STATUSES, statusTextColors, type JobStatus } from "@/lib/jobs/statuses";
 import { isDefaultStatusFilter } from "@/lib/jobs/status-filter";
 import { cn } from "@/lib/utils";
 import { ListFilter } from "lucide-react";
@@ -63,10 +63,7 @@ export function JobStatusFilter({ counts }: JobStatusFilterProps) {
               onSelect={(e) => e.preventDefault()}
               onCheckedChange={() => toggle(s.value)}
             >
-              <span
-                aria-hidden
-                className={cn("h-2 w-2 rounded-full", statusDotColors[s.value])}
-              />
+              <s.icon aria-hidden className={cn("size-3.5", statusTextColors[s.value])} />
               <span>{s.label}</span>
               <span className="ml-auto text-xs tabular-nums text-muted-foreground">
                 {counts[s.value]}

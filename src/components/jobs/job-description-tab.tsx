@@ -13,7 +13,7 @@ export function JobDescriptionTab({ description }: JobDescriptionTabProps) {
     <ScrollArea className="h-0 flex-1">
       <div className="px-6 py-4">
         {description ? (
-          <div className="prose prose-sm dark:prose-invert max-w-none">
+          <div className="prose prose-sm max-w-none">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{description}</ReactMarkdown>
           </div>
         ) : (

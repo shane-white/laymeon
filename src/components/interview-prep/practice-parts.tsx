@@ -7,7 +7,7 @@
  * above them; `PracticeView` has one.
  */
 import type { ReactNode } from "react";
-import { Check, Loader2, RotateCcw } from "lucide-react";
+import { AlertTriangle, Check, Loader2, RotateCcw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -136,6 +136,7 @@ export function CardBack({ card, onRetry }: { card: PracticeCard; onRetry?: () =
                 <span>{e.text}</span>
                 {e.onResume === false && (
                   <Badge variant="outline" className={cn("text-[10px]", TONE_TEXT.partial)}>
+                    <AlertTriangle aria-hidden />
                     not on your resume
                   </Badge>
                 )}

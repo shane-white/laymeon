@@ -4,43 +4,30 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, BookUser, Check, Info, X } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
+import { RatingDot } from "@/components/rating-dot";
+import { MATCH_RATING, StatusBadge, type RatingStyle } from "@/components/status-badge";
 import { HIGHLIGHT, TONE, TONE_TEXT, WARNING_PANEL } from "@/components/status-colors";
 import { cn } from "@/lib/utils";
 import { countMissingConsidered, overallLabelOf } from "@/lib/match-report/label";
-import type { CareerStoryRef, MatchReport, Requirement, SearchWord } from "@/lib/match-report/schema";
+import type { CareerStoryRef, MatchReport, OverallLabel, Requirement, SearchWord } from "@/lib/match-report/schema";
 
-const OVERALL = {
-  perfect: { label: "Perfect match", className: TONE.goodStrong },
-  strong: { label: "Strong match", className: TONE.good },
-  partial: { label: "Partial match", className: TONE.partial },
-  weak: { label: "Weak match", className: TONE.absent },
-} as const;
-
-const MATCH: Record<Requirement["match"], { label: string; className: string }> = {
-  strong: { label: "Strong", className: TONE.good },
-  partial: { label: "Partial", className: TONE.partial },
-  missing: { label: "Missing", className: TONE.absent },
+const OVERALL: Record<OverallLabel, RatingStyle> = {
+  perfect: { label: "Perfect match", className: TONE.goodStrong, fill: "perfect" },
+  strong: { label: "Strong match", className: TONE.good, fill: "full" },
+  partial: { label: "Partial match", className: TONE.partial, fill: "half" },
+  weak: { label: "Weak match", className: TONE.absent, fill: "empty" },
 };
 
-const SEARCH_WORD: Record<SearchWord["status"], { label: string; className: string }> = {
-  found: { label: "Found", className: TONE.good },
-  similar: { label: "Similar wording", className: TONE.partial },
-  not_found: { label: "Not found", className: TONE.absent },
+const SEARCH_WORD: Record<SearchWord["status"], RatingStyle> = {
+  found: { label: "Found", className: TONE.good, fill: "full" },
+  similar: { label: "Similar wording", className: TONE.partial, fill: "half" },
+  not_found: { label: "Not found", className: TONE.absent, fill: "empty" },
 };
 
 const SIMILARITY: Record<NonNullable<SearchWord["similarity"]>, string> = {
   same_meaning: "Same thing, different wording",
   related: "Related, but not the same",
 };
-
-function StatusBadge({ label, className }: { label: string; className: string }) {
-  return (
-    <Badge variant="outline" className={cn("border-none", className)}>
-      {label}
-    </Badge>
-  );
-}
 
 function Section({
   title,
@@ -74,10 +61,11 @@ function YourMatch({ report }: { report: MatchReport }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
             className={cn(
-              "w-fit rounded-full px-3 py-1 text-base font-semibold",
+              "inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-base font-semibold",
               style.className,
             )}
           >
+            <RatingDot fill={style.fill} />
             {style.label}
           </span>
           {missing > 0 && (
@@ -235,7 +223,7 @@ function RequirementsChecklist({ requirements }: { requirements: Requirement[] }
                       : "bg-muted text-muted-foreground"
                   }
                 />
-                <StatusBadge {...MATCH[r.match]} />
+                <StatusBadge {...MATCH_RATING[r.match]} />
               </div>
             </div>
             {r.evidence ? (
