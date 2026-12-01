@@ -179,7 +179,7 @@ function JobChatPanel({ jobId }: { jobId: string }) {
                       {message.role === "user" ? (
                         part.text
                       ) : (
-                        <div className="prose prose-sm dark:prose-invert max-w-none">
+                        <div className="prose prose-sm max-w-none">
                           <ReactMarkdown remarkPlugins={[remarkGfm]}>
                             {part.text}
                           </ReactMarkdown>
