@@ -699,27 +699,12 @@
   font-weight: 700;
 }
 
-.ratingShape {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 2.5px solid currentColor;
-}
-
 .rating_strong {
   color: var(--sage-ink);
 }
 
-.rating_strong .ratingShape {
-  background: currentColor;
-}
-
 .rating_partial {
   color: var(--rust-ink);
-}
-
-.rating_partial .ratingShape {
-  background: linear-gradient(to right, currentColor 50%, transparent 50%);
 }
 
 .rating_missing {

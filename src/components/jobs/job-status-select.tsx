@@ -14,6 +14,7 @@ import {
   isJobStatus,
   statusColors,
   statusLabel,
+  statusTextColors,
 } from "@/lib/jobs/statuses";
 import { matchesStatusFilter } from "@/lib/jobs/status-filter";
 import { INTERVIEW_PREP_OFFER, shouldOfferInterviewPrep } from "@/lib/interview-prep/offer";
@@ -73,7 +74,7 @@ export function JobStatusSelect({
   return (
     <Select value={currentStatus} onValueChange={handleChange}>
       <SelectTrigger
-        className={`h-6 w-auto gap-1 rounded-full border-none px-2 text-xs ${statusColors[currentStatus] ?? ""}`}
+        className={`h-6 w-auto gap-1 rounded-full *:data-[slot=select-value]:gap-1 border-none px-2 text-xs ${statusColors[currentStatus] ?? ""}`}
         onClick={(e) => e.stopPropagation()}
       >
         <SelectValue />
@@ -81,6 +82,8 @@ export function JobStatusSelect({
       <SelectContent>
         {JOB_STATUSES.map((s) => (
           <SelectItem key={s.value} value={s.value}>
+            {/* Also shown in the trigger, which renders the selected item's content. */}
+            <s.icon className={`size-3 ${statusTextColors[s.value]}`} aria-hidden />
             {s.label}
           </SelectItem>
         ))}

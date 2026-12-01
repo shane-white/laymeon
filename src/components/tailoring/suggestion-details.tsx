@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Ban, BookUser, Check, FileText, Lightbulb, Pencil, SkipForward, Undo2, X } from "lucide-react";
 import { HIGHLIGHT, TONE, TONE_FILL } from "@/components/status-colors";
 import { Badge } from "@/components/ui/badge";
+import { RatingDot, type RatingFill } from "@/components/rating-dot";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -28,9 +29,10 @@ const STATUS_LABEL: Record<Decision["status"], string> = {
   not_had: "You don't have this",
 };
 
-function StatusBadge({ label, className }: { label: string; className?: string }) {
+function StatusBadge({ label, className, fill }: { label: string; className?: string; fill?: RatingFill }) {
   return (
     <Badge variant="outline" className={cn("border-none", className)}>
+      {fill && <RatingDot fill={fill} />}
       {label}
     </Badge>
   );
@@ -44,6 +46,7 @@ function TargetBadges({ target }: { target: TailoringTarget }) {
       <StatusBadge
         label={target.match === "missing" ? "Missing" : "Partial"}
         className={target.match === "missing" ? TONE.absent : TONE.partial}
+        fill={target.match === "missing" ? "empty" : "half"}
       />
     </>
   );

@@ -28,7 +28,7 @@ import { useAnalyzeJob, type UserJob } from "@/hooks/use-jobs";
 import { getInitialTabs, parseStoredTabs, type TabKey } from "@/lib/job-tabs";
 import { useDocuments } from "@/hooks/use-documents";
 import { useJobTabRequest } from "@/hooks/use-job-tab-request";
-import { statusColors } from "@/lib/jobs/statuses";
+import { statusColors, statusIcon, statusLabel } from "@/lib/jobs/statuses";
 import { JobDescriptionTab } from "@/components/jobs/job-description-tab";
 import { AnalysisTab } from "@/components/jobs/analysis-tab";
 import { NotesTab } from "@/components/jobs/notes-tab";
@@ -98,6 +98,7 @@ function JobDetailContent({ job }: { job: UserJob }) {
   const hasResume = uploadedDocuments.some((d) => d.document_type === "resume");
 
   const listing = job.job_listing;
+  const StatusIcon = statusIcon(job.status);
   const displayTitle = job.custom_job_title || listing.extracted_job_title;
   const displayCompany =
     job.custom_job_company || listing.extracted_company_name;
@@ -168,7 +169,8 @@ function JobDetailContent({ job }: { job: UserJob }) {
             variant="outline"
             className={`shrink-0 border-none ${statusColors[job.status] ?? ""}`}
           >
-            {job.status}
+            {StatusIcon && <StatusIcon aria-hidden />}
+            {statusLabel(job.status)}
           </Badge>
         </div>
         {listing.url && (

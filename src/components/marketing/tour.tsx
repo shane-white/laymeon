@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, FileText, PenLine, RotateCcw, Sparkles } from "lucide-react";
 import styles from "./landing.module.css";
 import { BRAND_NAME } from "@/lib/brand";
+import { RatingDot, type RatingFill } from "@/components/rating-dot";
 
 type Stop = {
   id: string;
@@ -74,6 +75,12 @@ function StoryDemo() {
   );
 }
 
+const FILL: Record<"strong" | "partial" | "missing", RatingFill> = {
+  strong: "full",
+  partial: "half",
+  missing: "empty",
+};
+
 function MatchDemo() {
   const rows = [
     {
@@ -107,7 +114,7 @@ function MatchDemo() {
             <div className={styles.matchHead}>
               <span className={styles.matchReq}>{r.req}</span>
               <span className={`${styles.rating} ${styles[`rating_${r.kind}`]}`}>
-                <span className={styles.ratingShape} aria-hidden />
+                <RatingDot fill={FILL[r.kind]} />
                 {r.rating}
               </span>
             </div>
