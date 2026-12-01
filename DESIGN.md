@@ -217,9 +217,12 @@ The app maps the palette onto its existing shadcn tokens (`src/app/globals.css`)
 | primary / primary-foreground | amber / ink | ink / paper |
 | ring | amber | amber |
 | destructive (text) | error-on-sky | rust-ink |
+| destructive button / badge | outlined: error-on-sky border and text, faint tint | outlined: rust-ink border and text, faint tint |
 | sidebar / sidebar-accent / sidebar-border | sky / plaza / line | sky / plaza / line |
 
 Status and rating colors follow the Match Report: on parchment use sage-ink (strong), rust-ink (partial) and ink-2 (missing); on navy use sage (strong), amber (partial) and mist (missing). Information uses cyan-ink on parchment and cyan on navy; highlights and warnings get a faint amber fill and keep the foreground text color. Absence is not a problem: something that simply isn't there (Missing, Not found, Weak match) stays neutral in ink-2 or mist, and only a problem the user should act on (Fix this, a failed check) takes rust-ink on parchment or Error on Sky on navy. Pair every color with a symbol and a word; the symbol sits before the word in the label's color and is hidden from screen readers, since the word carries the meaning. The shared classes live in `src/components/status-colors.ts`.
+
+The destructive button and badge are outlined in both themes, never filled, so they never compete with the one amber action: a `--destructive` border (2px on the button) and `--destructive` text over a faint destructive tint (the button stays transparent until hover).
 
 - **Match Report ratings** use one rating dot (`src/components/rating-dot.tsx`, also on the landing page): a 12px circle with a 2.5px rim, fuller for a better fit. Filled with an outer ring for Perfect match; filled for Strong, Strong match and Found; left half filled for Partial, Partial match and Similar wording; an empty ring for Missing, Weak match and Not found.
 - **Resume review results** use circled icons by tone, not the dot, because an empty dot reads as absent and these are problems to act on: CircleCheck for Good and Ready to send, CircleArrowUp for Could improve and A few fixes, CircleAlert for Fix this and Needs work, and Info for Information.
