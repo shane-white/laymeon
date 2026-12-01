@@ -223,6 +223,7 @@ Status and rating colors follow the Match Report: on parchment use sage-ink (str
 
 - **Match Report ratings** use one rating dot (`src/components/rating-dot.tsx`, also on the landing page): a 12px circle with a 2.5px rim, fuller for a better fit. Filled with an outer ring for Perfect match; filled for Strong, Strong match and Found; left half filled for Partial, Partial match and Similar wording; an empty ring for Missing, Weak match and Not found.
 - **Resume review results** use circled icons by tone, not the dot, because an empty dot reads as absent and these are problems to act on: CircleCheck for Good and Ready to send, CircleArrowUp for Could improve and A few fixes, CircleAlert for Fix this and Needs work, and Info for Information.
+- **Screeners and notes** use plain line icons, never the dot: Check for Shown, X for Not shown and Screener not shown, and AlertTriangle for a warning such as "not on your resume" or an out-of-date report.
 
 Job statuses have their own mapping (`src/lib/jobs/statuses.ts`), separate from the rating tones, walking the line colors from cool to warm as a job moves along: Interested takes cyan (cyan-ink on parchment), Applied takes sage (sage-ink), Interviewing takes amber (rust-ink text on parchment, amber on navy), and Closed steps back to neutral (ink-2 or mist on the muted fill). Each sits on a faint fill of its own color and always shows its label after an icon for what happened, never the rating dot: Bookmark for Interested, Send for Applied, MessagesSquare for Interviewing and Archive for Closed. The icon sits before the label in the status badge and the status select, and in its status color in the status filter menu.
 
@@ -336,7 +337,7 @@ Evidence is a Worn Parchment inset (10px radius) quoting the user's Document wor
 - **Do** run the four line colors together, in order (rust, amber, sage, cyan), flush, 7px each on marketing pages.
 - **Do** set headings and signs in Michroma 400 and everything people read in Archivo.
 - **Do** put parchment panels on navy for content that needs reading, with the single soft panel drop.
-- **Do** use the ink tones (sage-ink, rust-ink, cyan-ink) for colored text on parchment and pair every status color with a shape or word.
+- **Do** use the ink tones (sage-ink, rust-ink, cyan-ink) for colored text on parchment and pair every status color with a symbol and a word.
 - **Do** label every piece of sample content as a sample.
 - **Do** give every interactive element the 3px amber focus ring. The one exception: items inside a scrolling or clipped container (menu and select items, the scroll-area viewport, the review carousel) draw the ring inside at a -3px offset, because an outside ring would be clipped.
 - **Do** keep the app flat and quiet: palette, type and shapes only, no ribbon, grain or contours.

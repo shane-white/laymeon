@@ -1,7 +1,8 @@
 /**
  * Status colors from DESIGN.md. Each tone pairs the parchment (light theme) ink
  * color with the navy (dark theme) color, so callers don't repeat the pair.
- * Pair every tone with a word or shape; color is never the only signal.
+ * Pair every tone with a symbol and a word: the symbol (aria-hidden) sits
+ * before the word, which carries the meaning. Color is never the only signal.
  *
  * These are rating and check tones. Job statuses have their own mapping in
  * src/lib/jobs/statuses.ts.
