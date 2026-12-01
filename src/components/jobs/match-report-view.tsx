@@ -4,26 +4,18 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, BookUser, Check, Info, X } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { RatingDot, type RatingFill } from "@/components/rating-dot";
+import { RatingDot } from "@/components/rating-dot";
+import { MATCH_RATING, StatusBadge, type RatingStyle } from "@/components/status-badge";
 import { HIGHLIGHT, TONE, TONE_TEXT, WARNING_PANEL } from "@/components/status-colors";
 import { cn } from "@/lib/utils";
 import { countMissingConsidered, overallLabelOf } from "@/lib/match-report/label";
 import type { CareerStoryRef, MatchReport, OverallLabel, Requirement, SearchWord } from "@/lib/match-report/schema";
-
-type RatingStyle = { label: string; className: string; fill: RatingFill };
 
 const OVERALL: Record<OverallLabel, RatingStyle> = {
   perfect: { label: "Perfect match", className: TONE.goodStrong, fill: "perfect" },
   strong: { label: "Strong match", className: TONE.good, fill: "full" },
   partial: { label: "Partial match", className: TONE.partial, fill: "half" },
   weak: { label: "Weak match", className: TONE.absent, fill: "empty" },
-};
-
-const MATCH: Record<Requirement["match"], RatingStyle> = {
-  strong: { label: "Strong", className: TONE.good, fill: "full" },
-  partial: { label: "Partial", className: TONE.partial, fill: "half" },
-  missing: { label: "Missing", className: TONE.absent, fill: "empty" },
 };
 
 const SEARCH_WORD: Record<SearchWord["status"], RatingStyle> = {
@@ -36,15 +28,6 @@ const SIMILARITY: Record<NonNullable<SearchWord["similarity"]>, string> = {
   same_meaning: "Same thing, different wording",
   related: "Related, but not the same",
 };
-
-function StatusBadge({ label, className, fill }: { label: string; className: string; fill?: RatingFill }) {
-  return (
-    <Badge variant="outline" className={cn("border-none", className)}>
-      {fill && <RatingDot fill={fill} />}
-      {label}
-    </Badge>
-  );
-}
 
 function Section({
   title,
@@ -240,7 +223,7 @@ function RequirementsChecklist({ requirements }: { requirements: Requirement[] }
                       : "bg-muted text-muted-foreground"
                   }
                 />
-                <StatusBadge {...MATCH[r.match]} />
+                <StatusBadge {...MATCH_RATING[r.match]} />
               </div>
             </div>
             {r.evidence ? (
