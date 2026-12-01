@@ -16,8 +16,14 @@ describe("statusIcon", () => {
 });
 
 describe("statusLabel", () => {
-  it("falls back to the raw value for an unknown status", () => {
+  it("gives each status its word", () => {
+    expect(statusLabel("interested")).toBe("Interested");
     expect(statusLabel("applied")).toBe("Applied");
+    expect(statusLabel("interviewing")).toBe("Interviewing");
+    expect(statusLabel("closed")).toBe("Closed");
+  });
+
+  it("falls back to the raw value for an unknown status", () => {
     expect(statusLabel("hired")).toBe("hired");
   });
 });

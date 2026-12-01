@@ -19,13 +19,18 @@ export function isJobStatus(value: unknown): value is JobStatus {
   return typeof value === "string" && statusValues.includes(value);
 }
 
+/** The status's entry in JOB_STATUSES, or undefined for a value that isn't a Job status. */
+function findStatus(status: string): (typeof JOB_STATUSES)[number] | undefined {
+  return JOB_STATUSES.find((s) => s.value === status);
+}
+
 export function statusLabel(status: string): string {
-  return JOB_STATUSES.find((s) => s.value === status)?.label ?? status;
+  return findStatus(status)?.label ?? status;
 }
 
 /** The status's icon, or undefined for a value that isn't a Job status. */
 export function statusIcon(status: string): LucideIcon | undefined {
-  return JOB_STATUSES.find((s) => s.value === status)?.icon;
+  return findStatus(status)?.icon;
 }
 
 /**
