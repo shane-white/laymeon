@@ -230,6 +230,8 @@ The destructive button and badge are outlined in both themes, never filled, so t
 
 Job statuses have their own mapping (`src/lib/jobs/statuses.ts`), separate from the rating tones, walking the line colors from cool to warm as a job moves along: Interested takes cyan (cyan-ink on parchment), Applied takes sage (sage-ink), Interviewing takes amber (rust-ink text on parchment, amber on navy), and Closed steps back to neutral (ink-2 or mist on the muted fill). Each sits on a faint fill of its own color and always shows its label after an icon for what happened, never the rating dot: Bookmark for Interested, Send for Applied, MessagesSquare for Interviewing and Archive for Closed. The icon sits before the label in the status badge and the status select, and in its status color in the status filter menu.
 
+`impeccable shot` can't sign in, so it only captures public pages (the landing page, `/login`, `/signup`). Capture signed-in screens with the `browse-app` skill as the `default` persona.
+
 ### Named Rules
 
 **The One Ticket Rule.** Amber is the single action color: at most one amber button in a view, and amber never fills a large area. Active filters and sorts, selected items, drop zones and progress bars step down to the muted fill, mist or the foreground color instead.
