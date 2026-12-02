@@ -56,11 +56,7 @@ The three starter specs are worked examples:
 
 A persona is a named test account with a fixed baseline: its Documents, Jobs and Career Story. Each persona's email is `E2E_EMAIL` with a plus tag ending in `e2e-<persona>`, such as `you+e2e-default@example.com`. The test helpers refuse to touch any other account.
 
-The `default` persona (`personas/default/fixture.ts`) has:
-
-- one Resume, "Priya Raman Resume", which is the Default document;
-- a Career Story built from it;
-- two Jobs: "Data Engineer" at Fleetwise (Interested) and "Senior Analytics Engineer" at Lumen Grocers (Applied). Neither has a Match Report.
+The `default` persona's baseline is in [`personas/default/fixture.ts`](personas/default/fixture.ts).
 
 To run a test as another persona, add `test.use({ persona: "<name>" })` at the top of the spec.
 

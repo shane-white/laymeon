@@ -1,11 +1,10 @@
-import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+import { LOCAL_URL, loadEnvLocal } from "./e2e/support/env";
 
 // E2E_* values live in .env.local alongside the app's own secrets.
 // Next loads that file for the dev server, but Playwright doesn't, so load it here.
-if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+loadEnvLocal();
 
-const LOCAL_URL = "http://localhost:3000";
 // Points the suite at an already-running app, such as a Vercel preview.
 const externalUrl = process.env.E2E_BASE_URL || undefined;
 

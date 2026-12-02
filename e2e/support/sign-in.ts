@@ -8,6 +8,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
+import { readSavedSession, type SavedSession } from "../../src/lib/e2e/saved-session";
 import type { PersonaName } from "../personas";
 import { emailOf } from "./admin";
 import { authStatePath, baseUrl, requireEnv } from "./env";
@@ -63,39 +65,47 @@ export async function signInPersona(persona: PersonaName): Promise<string> {
   return file;
 }
 
-/**
- * When the session saved for the persona expires (Unix seconds), or null if
- * there's no state file or it's for another host.
- */
-export function savedSessionExpiry(persona: PersonaName): number | null {
-  let state: { cookies: StateCookie[] };
+/** The session saved for the persona, or null if there's no state file or it's for another host. */
+function savedSession(persona: PersonaName): SavedSession | null {
+  let state: unknown;
   try {
     state = JSON.parse(readFileSync(authStatePath(persona), "utf8"));
   } catch {
     return null;
   }
-  const host = new URL(baseUrl()).hostname;
-  // Supabase splits a long session cookie into sb-<ref>-auth-token.0, .1, ...
-  const parts = state.cookies
-    .filter((c) => c.domain === host && /^sb-.+-auth-token(\.\d+)?$/.test(c.name))
-    .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
-  if (parts.length === 0) return null;
-  try {
-    const encoded = parts.map((c) => c.value).join("").replace(/^base64-/, "");
-    const session = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
-    return typeof session.expires_at === "number" ? session.expires_at : null;
-  } catch {
-    return null;
-  }
+  return readSavedSession(state, new URL(baseUrl()).hostname);
+}
+
+/** A Supabase client that keeps no session of its own. */
+function anonClient() {
+  return createClient(requireEnv("NEXT_PUBLIC_SUPABASE_URL"), requireEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 }
 
 /**
  * Signs the persona in again unless its saved session has at least five
- * minutes left. Returns true if it signed in.
+ * minutes left and the auth server still accepts it. Returns true if it
+ * signed in.
  */
 export async function ensureSignedIn(persona: PersonaName): Promise<boolean> {
-  const expiry = savedSessionExpiry(persona);
-  if (expiry !== null && expiry - 300 > Date.now() / 1000) return false;
+  const session = savedSession(persona);
+  if (session && session.expiresAt - 300 > Date.now() / 1000) {
+    const { error } = await anonClient().auth.getUser(session.accessToken);
+    if (!error) return false;
+  }
   await signInPersona(persona);
+  return true;
+}
+
+/**
+ * True if the persona's account accepts E2E_PASSWORD. Signs in with a
+ * throwaway session and ends only that one, so saved sessions stay valid.
+ */
+export async function passwordWorks(persona: PersonaName): Promise<boolean> {
+  const client = anonClient();
+  const { error } = await client.auth.signInWithPassword({ email: emailOf(persona), password: requireEnv("E2E_PASSWORD") });
+  if (error) return false;
+  await client.auth.signOut({ scope: "local" });
   return true;
 }

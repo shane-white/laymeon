@@ -3,20 +3,24 @@
  * title or name with E2E_MARK; this removes those rows for one persona.
  */
 import { UPLOAD_BUCKET } from "../../src/lib/documents/files";
-import { adminClient, assertPersonaUser } from "./admin";
+import { adminClient, assertPersonaUser, fail } from "./admin";
 
 export const E2E_MARK = "[e2e]";
 
 /** LIKE pattern for "starts with [e2e]". Brackets aren't special in LIKE. */
-const MARKED = `${E2E_MARK}%`;
+const MARKED_LIKE_PATTERN = `${E2E_MARK}%`;
+
+/** A Job with its listing's title, as cleanup reads it. */
+interface JobRow {
+  id: string;
+  job_listing_id: string | null;
+  custom_job_title: string | null;
+  job_listing: { extracted_job_title: string | null } | null;
+}
 
 export interface CleanupResult {
   jobs: number;
   documents: number;
-}
-
-function fail(what: string, error: { message: string } | null): void {
-  if (error) throw new Error(`Cleanup failed to ${what}: ${error.message}`);
 }
 
 /**
@@ -31,12 +35,12 @@ export async function cleanupE2eRows(userId: string): Promise<CleanupResult> {
   const { data: jobs, error: jobsError } = await db
     .from("user_job_listings")
     .select("id, job_listing_id, custom_job_title, job_listing:job_listings(extracted_job_title)")
-    .eq("user_id", userId);
+    .eq("user_id", userId)
+    .returns<JobRow[]>();
   fail("read Jobs", jobsError);
-  const marked = (jobs ?? []).filter((job) => {
-    const listing = job.job_listing as unknown as { extracted_job_title: string | null } | null;
-    return job.custom_job_title?.startsWith(E2E_MARK) || listing?.extracted_job_title?.startsWith(E2E_MARK);
-  });
+  const marked = (jobs ?? []).filter(
+    (job) => job.custom_job_title?.startsWith(E2E_MARK) || job.job_listing?.extracted_job_title?.startsWith(E2E_MARK),
+  );
   await deleteJobs(
     userId,
     marked.map((j) => j.id),
@@ -47,7 +51,7 @@ export async function cleanupE2eRows(userId: string): Promise<CleanupResult> {
     .from("documents")
     .select("id, storage_path")
     .eq("user_id", userId)
-    .like("display_name", MARKED);
+    .like("display_name", MARKED_LIKE_PATTERN);
   fail("read Documents", docsError);
   await deleteDocuments(userId, documents ?? []);
 

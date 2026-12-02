@@ -29,12 +29,12 @@ npx playwright-cli -s=default state-load e2e/.auth/default.json
 npx playwright-cli -s=default goto http://localhost:3000/jobs
 ```
 
-- `e2e:auth` writes `e2e/.auth/<persona>.json`, signing in again only when the saved session is missing or has under five minutes left.
+- `e2e:auth` writes `e2e/.auth/<persona>.json`, signing in again only when the saved session is missing, has under five minutes left, or the auth server no longer accepts it.
 - `PLAYWRIGHT_MCP_OUTPUT_DIR` must be set on the `open` command: the browser keeps it for the whole session, and it sends the snapshots and console logs the CLI writes on its own into the scratchpad instead of `.playwright-cli/` in the repo.
 - `-s=<persona>` names the session; put it on every command.
 - If `open` reports a missing browser, run `npx playwright-cli install-browser chromium` once.
 
-The session is good when `goto`'s output shows `Page URL` on the page you asked for. If it shows `/login?redirectedFrom=...`, the saved session was ended elsewhere (a test run or `e2e:seed` signs the persona in again). Delete `e2e/.auth/<persona>.json`, run `e2e:auth` again, then repeat `state-load` and `goto`.
+The session is good when `goto`'s output shows `Page URL` on the page you asked for. Browsing and test runs share the persona, so a test run or `e2e:seed` resets its data to the fixture while you browse. If `goto` lands on `/login?redirectedFrom=...`, run `e2e:auth` again, then repeat `state-load` and `goto`.
 
 ## 3. Look
 
@@ -74,7 +74,7 @@ These screens read and write the production database.
 
 - Sign in only as a persona, through `e2e:auth`.
 - Give anything you create a name starting with `[e2e]` (a Job's title, a Document's name), and delete it before you finish, in the app or with `npm run e2e:seed -- <persona>`, which resets the account to its fixture.
-- AI actions (Match Report, Resume review, Interview prep, Career Story rebuild, adding a Job from a link) spend real API tokens: run them only when the task is about them.
+- AI actions (Match Report, Resume Review, Interview Prep, Career Story Rebuild, adding a Job from a link) spend real API tokens: run them only when the task is about them.
 
 ## 6. Finish
 

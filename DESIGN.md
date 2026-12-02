@@ -178,6 +178,8 @@ The owner rejected the original saturated palette as too high-contrast and garis
 - Flat, toned surfaces; depth comes from parchment against navy, not from stacked shadows.
 - Sample content is always labeled as a sample.
 
+To capture screens for review, `impeccable shot` covers public pages only (it can't sign in); use the `browse-app` skill for signed-in screens.
+
 ## Colors
 
 A low-chroma dusk palette: one cool dark, one warm light, and four sun-faded line colors that never shout.
@@ -229,8 +231,6 @@ The destructive button and badge are outlined in both themes, never filled, so t
 - **Screeners and notes** use plain line icons, never the dot: Check for Shown, X for Not shown and Screener not shown, and AlertTriangle for a warning such as "not on your resume" or an out-of-date report.
 
 Job statuses have their own mapping (`src/lib/jobs/statuses.ts`), separate from the rating tones, walking the line colors from cool to warm as a job moves along: Interested takes cyan (cyan-ink on parchment), Applied takes sage (sage-ink), Interviewing takes amber (rust-ink text on parchment, amber on navy), and Closed steps back to neutral (ink-2 or mist on the muted fill). Each sits on a faint fill of its own color and always shows its label after an icon for what happened, never the rating dot: Bookmark for Interested, Send for Applied, MessagesSquare for Interviewing and Archive for Closed. The icon sits before the label in the status badge and the status select, and in its status color in the status filter menu.
-
-`impeccable shot` can't sign in, so it only captures public pages (the landing page, `/login`, `/signup`). Capture signed-in screens with the `browse-app` skill as the `default` persona.
 
 ### Named Rules
 

@@ -31,8 +31,7 @@ Work for this repo is tracked in Linear in the **LayMeOn** team (key `LAY`). Use
 
 ### When to use the workflow skills
 
-- Use `tdd` for logic in `src/lib`. Make copy, styling and layout changes directly and check them in the running app.
-- Use `browse-app` to check copy, styling and layout changes in the running app.
+- Use `tdd` for logic in `src/lib`. Make copy, styling and layout changes directly and check them in the running app with `browse-app`.
 - Run `mp-code-review` once per parent PR, on the parent's branch, rather than once per sub-issue.
 
 ### Domain docs

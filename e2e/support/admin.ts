@@ -17,6 +17,11 @@ export function adminClient(): SupabaseClient {
   return client;
 }
 
+/** Throws if a Supabase call returned an error, saying what it was doing. */
+export function fail(what: string, error: { message: string } | null): void {
+  if (error) throw new Error(`Failed to ${what}: ${error.message}`);
+}
+
 export function emailOf(persona: PersonaName): string {
   return personaEmail(requireEnv("E2E_EMAIL"), persona);
 }

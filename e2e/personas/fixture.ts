@@ -4,9 +4,9 @@
  * readable by every account.
  */
 import type { z } from "zod";
+import type { SeniorityLevel, WorkArrangement } from "../../src/lib/jobs/details";
+import type { JobStatus } from "../../src/lib/jobs/statuses";
 import type { careerProfileSchema } from "../../src/lib/profile/schema";
-
-export type JobStatus = "interested" | "applied" | "interviewing" | "closed";
 
 export interface FixtureDocument {
   /** Stable within the persona: the Document's ID is derived from it. Don't rename it. */
@@ -31,8 +31,8 @@ export interface FixtureJob {
   url: string | null;
   location: string | null;
   salary: string | null;
-  workArrangement: "on_site" | "hybrid" | "remote" | null;
-  seniorityLevel: "intern" | "junior" | "mid" | "senior" | "staff" | "principal" | "lead" | "manager" | "director" | "vp" | "executive" | null;
+  workArrangement: WorkArrangement | null;
+  seniorityLevel: SeniorityLevel | null;
   /** The job description, in markdown. */
   description: string;
 }

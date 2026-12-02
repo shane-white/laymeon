@@ -8,9 +8,10 @@ import { readFileSync } from "node:fs";
 import { UPLOAD_BUCKET } from "../../src/lib/documents/files";
 import { careerProfileSchema, PROFILE_VERSION } from "../../src/lib/profile/schema";
 import { PERSONAS, type PersonaName } from "../personas";
-import { adminClient, assertPersonaUser, emailOf, findPersonaUser } from "./admin";
+import { adminClient, assertPersonaUser, emailOf, fail, findPersonaUser } from "./admin";
 import { deleteDocuments, deleteJobs } from "./cleanup";
 import { requireEnv } from "./env";
+import { passwordWorks } from "./sign-in";
 
 /** When the baseline Documents were added, and when the Career Story was built from them. */
 const DOCUMENTS_ADDED_AT = "2026-11-01T00:00:00.000Z";
@@ -36,20 +37,22 @@ function stableId(userId: string, key: string): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-function fail(what: string, error: { message: string } | null): void {
-  if (error) throw new Error(`Seed failed to ${what}: ${error.message}`);
-}
-
-/** The persona's account, created with a confirmed email if it's missing. Returns its user ID. */
+/**
+ * The persona's account, created with a confirmed email if it's missing.
+ * Returns its user ID.
+ */
 async function ensureAccount(persona: PersonaName): Promise<string> {
   const admin = adminClient().auth.admin;
   const password = requireEnv("E2E_PASSWORD");
   const existing = await findPersonaUser(persona);
   if (existing) {
     await assertPersonaUser(existing.id);
-    // Keeps the account's password in step with E2E_PASSWORD.
-    const { error } = await admin.updateUserById(existing.id, { password });
-    fail("update the account", error);
+    // Sets the password only when E2E_PASSWORD has changed: setting it ends
+    // the persona's sessions, such as a browser session in use elsewhere.
+    if (!(await passwordWorks(persona))) {
+      const { error } = await admin.updateUserById(existing.id, { password });
+      fail("set the account's password", error);
+    }
     return existing.id;
   }
   const { data, error } = await admin.createUser({ email: emailOf(persona), password, email_confirm: true });
