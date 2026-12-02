@@ -178,6 +178,8 @@ The owner rejected the original saturated palette as too high-contrast and garis
 - Flat, toned surfaces; depth comes from parchment against navy, not from stacked shadows.
 - Sample content is always labeled as a sample.
 
+To capture screens for review, `impeccable shot` covers public pages only (it can't sign in); use the `browse-app` skill for signed-in screens.
+
 ## Colors
 
 A low-chroma dusk palette: one cool dark, one warm light, and four sun-faded line colors that never shout.
