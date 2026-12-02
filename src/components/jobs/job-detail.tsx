@@ -215,6 +215,7 @@ function JobDetailContent({ job }: { job: UserJob }) {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label="Add tab"
                   className="ml-1 h-7 w-7 shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5" />
