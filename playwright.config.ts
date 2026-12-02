@@ -11,6 +11,8 @@ const externalUrl = process.env.E2E_BASE_URL || undefined;
 
 export default defineConfig({
   testDir: "./e2e",
+  // Resets each test persona to its fixture and signs it in: see e2e/fixtures.ts.
+  globalSetup: "./e2e/global-setup.ts",
   // Tests share persona accounts in the production database, so run them one
   // at a time until each test owns its own data.
   fullyParallel: false,
