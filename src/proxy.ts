@@ -38,9 +38,11 @@ export async function proxy(request: NextRequest) {
   const isApiRoute = pathname.startsWith("/api/");
   // The landing page is for signed-out visitors; signed-in users go to their Jobs.
   const isLanding = pathname === "/";
+  // The feature tour deck is embedded on other sites, so anyone can open it.
+  const isTour = pathname === "/tour";
 
   // Let API routes handle their own auth
-  if (isApiRoute) return supabaseResponse;
+  if (isApiRoute || isTour) return supabaseResponse;
 
   // Redirect unauthenticated users to login
   if (!user && !isAuthRoute && !isLanding) {

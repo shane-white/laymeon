@@ -1,0 +1,509 @@
+/*
+ * The feature tour deck (/tour): one pavilion per slide, made to sit in an iframe.
+ * Colors come from the shared palette in src/app/globals.css; the look follows
+ * the landing page (landing.module.css).
+ */
+
+.deck {
+  --gutter: clamp(16px, 4vw, 48px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --grain-on-sky: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .89 0 0 0 0 .82 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100svh;
+  min-height: 420px;
+  overflow: hidden;
+  background: var(--grain-on-sky), var(--sky);
+  color: var(--paper);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  user-select: none;
+}
+
+/* Survey contours, faint behind everything. */
+.deck::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/marketing/topo-survey.svg") 0 0 / 1200px 1200px repeat;
+  opacity: 0.6;
+}
+
+.deck ::selection {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+.deck :focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+/* Header */
+
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(20px, 4.5vh, 36px) var(--gutter) 0;
+}
+
+/* The logo's four lines, drawn out of its sides (HeaderLines). */
+.headerLines {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.brand {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  border-radius: 6px;
+}
+
+.logo {
+  display: block;
+  height: clamp(26px, 4vh, 36px);
+  width: auto;
+}
+
+.counter {
+  position: relative;
+  margin: 0;
+  color: var(--mist);
+  font-family: var(--font-michroma), sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+}
+
+/* Slide */
+
+.slide {
+  min-height: 0;
+  padding: clamp(12px, 3vh, 32px) var(--gutter);
+  animation: enter 420ms var(--ease-out) both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    animation: none;
+  }
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* The one amber action on a slide. */
+.ticket {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  margin-top: clamp(20px, 4vh, 36px);
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.ticket:hover {
+  background: var(--amber-hover);
+}
+
+.ticket:active {
+  transform: translateY(1px);
+}
+
+/* Intro and close: text slides, centered in the stage. */
+
+.intro,
+.close {
+  height: 100%;
+  max-width: 820px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.kicker {
+  margin: 0 0 20px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--sky-deep);
+  font-family: var(--font-michroma), sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.introTitle,
+.closeTitle {
+  margin: 0;
+  font-family: var(--font-michroma), sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.75rem, 0.8rem + 3.6vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.introLede,
+.closeLede {
+  margin: clamp(16px, 3vh, 24px) 0 0;
+  max-width: 56ch;
+  color: var(--mist);
+  font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+  line-height: 1.6;
+}
+
+.rules {
+  margin: clamp(16px, 3vh, 28px) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  max-width: 60ch;
+}
+
+.rules li {
+  position: relative;
+  padding-left: 22px;
+  color: var(--mist);
+}
+
+.rules li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+
+.rules strong {
+  color: var(--paper);
+  font-stretch: 108%;
+}
+
+/* Feature: copy beside the recording. */
+
+.feature {
+  height: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+}
+
+.sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 16px;
+  border: 2px solid var(--stop);
+  border-radius: 12px;
+  font-family: var(--font-michroma), sans-serif;
+  font-weight: 400;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sign::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--stop);
+}
+
+.statement {
+  margin: clamp(16px, 3.5vh, 28px) 0 0;
+  font-weight: 700;
+  font-stretch: 112%;
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.detail {
+  margin: 16px 0 0;
+  max-width: 44ch;
+  color: var(--mist);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/* The recording fills the space it has at 16:9, never cropped. */
+.stage {
+  height: 100%;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.screen {
+  width: min(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  padding: clamp(6px, 1vw, 10px);
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: 0 28px 56px -28px rgb(0 0 0 / 0.65);
+}
+
+.media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--paper-2);
+}
+
+.placeholder {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: clamp(12px, 3vw, 32px);
+  border: 2px dashed var(--paper-line);
+  border-radius: 12px;
+  background: var(--paper-2);
+  color: var(--ink);
+  text-align: center;
+  user-select: text;
+}
+
+.placeholderIcon {
+  width: 28px;
+  height: 28px;
+  color: var(--ink-2);
+}
+
+.placeholderTitle {
+  margin: 0;
+  font-family: var(--font-michroma), sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.placeholderNote {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.placeholderPath {
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+/* Controls: back, the stops on the line, next. */
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 28px);
+  padding: 0 var(--gutter) clamp(14px, 3vh, 24px);
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--paper);
+  cursor: pointer;
+  transition:
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+
+.step:hover:not(:disabled) {
+  border-color: var(--mist);
+  background: var(--plaza);
+}
+
+.step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.rail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2.2vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The line the stops sit on. */
+.rail::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.rail li {
+  position: relative;
+  display: grid;
+}
+
+.stop {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 3px solid var(--paper);
+  border-radius: 50%;
+  background: var(--sky);
+  color: var(--paper);
+  font-family: var(--font-michroma), sans-serif;
+  font-size: 0.6875rem;
+  cursor: pointer;
+  transition:
+    transform 200ms var(--ease-out),
+    background-color 200ms var(--ease-out),
+    color 200ms var(--ease-out);
+}
+
+/* Intro and close are smaller end caps. */
+.rail li:first-child .stop,
+.rail li:last-child .stop {
+  width: 16px;
+  height: 16px;
+}
+
+.stop:hover {
+  transform: scale(1.08);
+}
+
+.stop[aria-current="step"] {
+  background: var(--stop);
+  color: var(--ink);
+  transform: scale(1.16);
+}
+
+/* Narrow or short embeds: stack the recording over the copy. */
+
+@media (max-width: 760px) {
+  .feature {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .stage {
+    order: -1;
+  }
+
+  .statement {
+    margin-top: 12px;
+    font-size: 1.375rem;
+  }
+
+  .detail {
+    margin-top: 8px;
+    font-size: 0.9375rem;
+  }
+
+  .sign {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+  }
+
+  .step {
+    width: 38px;
+    height: 38px;
+  }
+
+  .stop {
+    width: 24px;
+    height: 24px;
+    border-width: 2px;
+    font-size: 0.625rem;
+  }
+}
+
+/* Phones: tighten the line so every stop and both arrows fit. */
+@media (max-width: 480px) {
+  .controls {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .rail {
+    gap: 5px;
+  }
+
+  .stop {
+    width: 22px;
+    height: 22px;
+  }
+
+  .rail li:first-child .stop,
+  .rail li:last-child .stop {
+    width: 12px;
+    height: 12px;
+  }
+}
