@@ -26,6 +26,11 @@ export interface UserJob {
   custom_job_company: string | null;
   match_analysis: string | null;
   match_report: MatchReport | null;
+  /**
+   * When the Match Report's arrival panel was seen; a rerun after this hasn't
+   * been. Null if it hasn't been seen.
+   */
+  match_report_seen_at: string | null;
   cover_letter_suggestions: string | null;
   /** The older free-text Interview Suggestions, shown read-only until the Job has an Interview Prep. */
   interview_suggestions: string | null;
@@ -105,6 +110,33 @@ export function useUpdateJobStatus() {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["jobs"] });
     },
+  });
+}
+
+/**
+ * Records that the Match Report run made at `generatedAt` had its arrival
+ * panel shown, so it doesn't play again on any device. Quiet: a failure only
+ * means it plays once more.
+ */
+export function useMarkMatchReportSeen() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, generatedAt }: { id: string; generatedAt: string }) => {
+      const res = await fetch(`/api/jobs/${id}/match-report-seen`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ generatedAt }),
+      });
+      if (!res.ok) throw new Error("Couldn't save that the Match Report was seen.");
+      return (await res.json()) as { match_report_seen_at: string };
+    },
+    onSuccess: ({ match_report_seen_at }, { id }) => {
+      queryClient.setQueryData<UserJob[]>(["jobs"], (old) =>
+        old?.map((job) => (job.id === id ? { ...job, match_report_seen_at } : job)),
+      );
+    },
+    onError: (err) => console.error(err),
   });
 }
 

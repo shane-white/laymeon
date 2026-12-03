@@ -13,6 +13,9 @@ import {
   type Decision,
   type ExampleWorkInput,
   type Failure,
+  type JobMatchReport,
+  type MatchReportFreshness,
+  type ResumeVersion,
   type StartBlocker,
   type Tailoring,
   type TailoringDeps,
@@ -32,16 +35,30 @@ const BLOCKER_MESSAGES: Record<StartBlocker, string> = {
 const STEP_FAILED_MESSAGE = "Couldn't prepare your Resume for tailoring. Please try again.";
 const SUGGESTIONS_FAILED_MESSAGE = "Couldn't write Suggestions for your Resume. Please try again.";
 
+/** What `matchReportFreshness` compares. */
+export interface FreshnessInput {
+  resume: ResumeVersion | null;
+  matchReport: Pick<JobMatchReport, "resumeId" | "resumeContentHash" | "generatedAt"> | null;
+}
+
 /**
- * Whether the Match Report was made from the Job's Resume as it is now. A
- * report saved before its Resume's Source material was recorded counts if the
+ * How the Job's Match Report stands against the Job's Resume now. A report
+ * saved before its Resume's Source material was recorded is current if the
  * Resume hasn't changed since it was made.
  */
+export function matchReportFreshness({ resume, matchReport }: FreshnessInput): MatchReportFreshness {
+  if (!resume || !matchReport) return "none";
+  if (matchReport.resumeId !== resume.id) return "other_resume";
+  const current =
+    matchReport.resumeContentHash !== null
+      ? matchReport.resumeContentHash === resume.contentHash
+      : Date.parse(resume.updatedAt) <= Date.parse(matchReport.generatedAt);
+  return current ? "current" : "earlier_version";
+}
+
+/** Whether the Match Report was made from the Job's Resume as it is now. */
 function matchReportIsCurrent(job: TailoringJob): boolean {
-  const { resume, matchReport } = job;
-  if (!resume || !matchReport || matchReport.resumeId !== resume.id) return false;
-  if (matchReport.resumeContentHash !== null) return matchReport.resumeContentHash === resume.contentHash;
-  return Date.parse(resume.updatedAt) <= Date.parse(matchReport.generatedAt);
+  return matchReportFreshness(job) === "current";
 }
 
 /** Why a Tailoring can't be started for the Job now, or null if it can. */
@@ -69,6 +86,7 @@ function state(job: TailoringJob, tailoring: Tailoring | null): TailoringState {
     tailoring,
     earlierVersion: tailoring ? isEarlierVersion(tailoring, job) : false,
     startBlocker: startBlocker(job),
+    matchReportFreshness: matchReportFreshness(job),
     resumeName: job.resume?.name ?? null,
     company: job.company,
   };
@@ -235,6 +253,29 @@ export async function startOver(deps: TailoringDeps, jobId: string): Promise<Tai
   const job = await findJob(deps, jobId);
   if (isFailure(job)) return job;
   return makeTailoring(deps, job);
+}
+
+/**
+ * Records that the user took an output (Copy prompt or Download Markdown)
+ * with at least one edit from the Job's Tailoring for its current Resume. It
+ * keeps the Suggestions Stop finished; the first time is kept. Starting over
+ * forgets it.
+ */
+export async function takeOutput(deps: TailoringDeps, jobId: string): Promise<TailoringResult> {
+  const job = await findJob(deps, jobId);
+  if (isFailure(job)) return job;
+  const tailoring = await findTailoring(deps, job);
+  if (isFailure(tailoring)) return tailoring;
+  if (!tailoring) return failure("not_found", "This Job has no Tailoring.");
+  if (tailoring.outputTakenAt) return state(job, tailoring);
+  let saved: Tailoring | null;
+  try {
+    saved = await deps.store.markOutputTaken(tailoring.id);
+  } catch (err) {
+    console.error("Couldn't record that a Tailoring's output was taken", err);
+    return failure("save_failed", "Couldn't save that you took this output.");
+  }
+  return saved ? state(job, saved) : failure("not_found", "This Job has no Tailoring.");
 }
 
 /** The decision as it's saved, or why it can't be made on the item. */

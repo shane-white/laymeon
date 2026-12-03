@@ -12,3 +12,8 @@ export interface AnalysisDocumentsEntry {
   cover_letter_name: string | null;
   generated_at: string;
 }
+
+/** What the Job's Match Report was made from and when, if it was recorded. */
+export function matchReportEntry<E>(job: { analysis_documents?: { match_analysis?: E } | null }): E | undefined {
+  return job.analysis_documents?.match_analysis;
+}

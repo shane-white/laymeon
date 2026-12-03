@@ -8,6 +8,15 @@
 import type { CareerStoryRef, MatchReport, Requirement } from "@/lib/match-report/schema";
 import type { CareerProfile } from "@/lib/profile/schema";
 
+/**
+ * How the Job's Match Report stands against the Job's Resume now:
+ * - `current`: made from the Job's Resume as it is now.
+ * - `earlier_version`: made from the Job's Resume before it last changed.
+ * - `other_resume`: made from another Resume than the one the Job uses now.
+ * - `none`: the Job has no Match Report, or no Resume.
+ */
+export type MatchReportFreshness = "current" | "earlier_version" | "other_resume" | "none";
+
 /** Bump when the stored shape of a Tailoring changes. */
 export const TAILORING_VERSION = 1;
 
@@ -121,12 +130,17 @@ export interface Tailoring {
   matchReportGeneratedAt: string;
   /** The Resume's Source material it was made from (`resumeContentHash`). */
   resumeContentHash: string;
+  /**
+   * When the user first took an output (Copy prompt or Download Markdown)
+   * with at least one edit, or null. Starting over clears it.
+   */
+  outputTakenAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
 /** A Tailoring to save. The store fills in its ID and timestamps. */
-export type NewTailoring = Omit<Tailoring, "id" | "createdAt" | "updatedAt">;
+export type NewTailoring = Omit<Tailoring, "id" | "createdAt" | "updatedAt" | "outputTakenAt">;
 
 /** The Job's Resume as it is now. */
 export interface TailoringResume {
@@ -138,6 +152,9 @@ export interface TailoringResume {
   contentHash: string;
   updatedAt: string;
 }
+
+/** Which version of which Resume: enough to tell how a Match Report stands against it. */
+export type ResumeVersion = Pick<TailoringResume, "id" | "contentHash" | "updatedAt">;
 
 /** The Job's current Match Report and what it was made from. */
 export interface JobMatchReport {
@@ -178,6 +195,11 @@ export interface TailoringStore {
    * that ID.
    */
   saveItems(tailoringId: string, items: TailoringItem[], readAt: string): Promise<Tailoring | null>;
+  /**
+   * Records that an output was taken from a saved Tailoring, now, unless one
+   * was already taken. Null if there's no Tailoring with that ID.
+   */
+  markOutputTaken(tailoringId: string): Promise<Tailoring | null>;
 }
 
 /** The signed-in user's Career Story. */
@@ -276,6 +298,8 @@ export interface TailoringState {
   earlierVersion: boolean;
   /** Why starting (or starting over) would fail, or null if it can start. */
   startBlocker: StartBlocker | null;
+  /** How the Job's Match Report stands against the Job's Resume now (see `matchReportFreshness`). */
+  matchReportFreshness: MatchReportFreshness;
   /** The Job's current Resume's name, or null if it has none. For naming the download. */
   resumeName: string | null;
   /** The Job's company, or null if it's unknown. */

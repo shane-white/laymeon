@@ -213,7 +213,7 @@ ${listing.description || "No description available."}`;
 
     update_analysis: tool({
       description:
-        "Update or replace an analysis section for the current job. Use when the user asks to edit, regenerate, or modify cover letter suggestions. Interview preparation lives in the Interview Prep, not here. Resume changes for this job are made one suggestion at a time in the Resume Suggestions tab, not here. The match report can't be edited here; to refresh it, tell the user to click Re-analyze on the Resume Match Analysis tab.",
+        "Update or replace an analysis section for the current job. Use when the user asks to edit, regenerate, or modify cover letter suggestions. Interview preparation lives in the Interview Prep, not here. Resume changes for this job are made one Suggestion at a time in the Tailoring tab, not here. The match report can't be edited here; to refresh it, tell the user to click Re-analyze on the Resume Match tab.",
       inputSchema: z.object({
         type: z
           .enum(["cover_letter_suggestions"])
