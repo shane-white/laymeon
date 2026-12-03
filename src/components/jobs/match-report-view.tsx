@@ -112,7 +112,8 @@ function YourMatch({ report, madeFrom }: { report: MatchReport; madeFrom?: MadeF
           first thing a recruiter checks.
         </p>
       </div>
-      {overall.topFixes.length > 0 && (
+      {/* A Perfect match has nothing to fix: its next step heads the Match Stop instead. */}
+      {label !== "perfect" && overall.topFixes.length > 0 && (
         <div>
           <h3 className="text-sm font-medium">Top things to fix</h3>
           <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm">
@@ -203,8 +204,8 @@ function ScreenOutWarning({ screeners }: { screeners: MatchReport["screeners"] }
           cn(WARNING_PANEL, "text-foreground [&>svg]:text-rust-ink dark:[&>svg]:text-amber"),
       )}
     >
-      <AlertTriangle />
-      <AlertTitle>Could screen you out</AlertTitle>
+      {anyNotShown ? <AlertTriangle /> : <Check className={TONE_TEXT.good} />}
+      <AlertTitle>{anyNotShown ? "Could screen you out" : "Screening questions: all shown"}</AlertTitle>
       <AlertDescription>
         <p>
           Employers often check these with yes/no questions when you apply. If your resume

@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { MatchReportView, type MadeFrom } from "@/components/jobs/match-report-view";
 import { MatchReportNotice } from "@/components/jobs/match-report-notice";
 import type { UserJob } from "@/hooks/use-jobs";
@@ -30,6 +31,8 @@ interface AnalysisTabProps {
    * which Resume, and a notice flags one that no longer matches the Job's Resume.
    */
   job?: UserJob;
+  /** Heads a Match Report: the arrival panel, or the calm Ready header after it. */
+  header?: ReactNode;
 }
 
 /** When the Job's Match Report was made and from which Resume, if recorded. */
@@ -51,6 +54,7 @@ export function AnalysisTab({
   description,
   generatedWith,
   job,
+  header,
 }: AnalysisTabProps) {
   if (isPending) {
     return (
@@ -87,6 +91,7 @@ export function AnalysisTab({
       <ScrollArea className="h-0 flex-1">
         {report ? (
           <div className="flex flex-col gap-4 px-4 py-4 sm:px-6">
+            {header}
             {job && <MatchReportNotice job={job} onAnalyze={onAnalyze} hasResume={hasResume} />}
             <MatchReportView report={report} madeFrom={madeFromOf(job)} />
           </div>

@@ -208,3 +208,43 @@
     @apply bg-background font-sans text-foreground;
   }
 }
+
+/*
+  The Match Stop's arrival (LAY-173), played once per report run: a line
+  draws into the ① marker, the panel rises, and its check is drawn. Ease-out
+  curve from DESIGN.md. Under reduced motion the panel just appears.
+*/
+@keyframes route-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes arrival-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes arrival-check {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@utility animate-route-draw {
+  transform-origin: left center;
+  animation: route-draw 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@utility animate-arrival-rise {
+  animation: arrival-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+@utility animate-arrival-check {
+  stroke-dasharray: 1;
+  animation: arrival-check 420ms cubic-bezier(0.16, 1, 0.3, 1) 560ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-route-draw,
+  .animate-arrival-rise,
+  .animate-arrival-check {
+    animation: none;
+  }
+}

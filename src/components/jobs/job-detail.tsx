@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Banknote, BarChart3, ExternalLink, FileText, MapPin } from "lucide-react";
 import { formatLocation, formatSeniorityLevel } from "@/lib/jobs/details";
-import { useAnalyzeJob, type UserJob } from "@/hooks/use-jobs";
+import { useAnalyzeJob, useMarkMatchReportSeen, useUpdateJobStatus, type UserJob } from "@/hooks/use-jobs";
 import {
   getInitialTabs,
   getOpeningTab,
@@ -17,8 +17,10 @@ import {
   withTabClosed,
   type ExtraTabKey,
   type MatchRun,
+  type NextStep,
   type TabKey,
 } from "@/lib/job-tabs";
+import { firstSentence } from "@/lib/match-report/sentence";
 import { useDocuments } from "@/hooks/use-documents";
 import { useJobTabRequest } from "@/hooks/use-job-tab-request";
 import { statusColors, statusIcon, statusLabel } from "@/lib/jobs/statuses";
@@ -28,6 +30,9 @@ import { NotesTab } from "@/components/jobs/notes-tab";
 import { JobDocumentSelect } from "@/components/jobs/job-document-select";
 import { RouteStrip } from "@/components/jobs/route-strip";
 import { useJobRoute } from "@/components/jobs/use-job-route";
+import { MatchArrival, MatchReady, NextStepButton } from "@/components/jobs/match-arrival";
+import { useJobTailoring, useStartTailoring } from "@/components/tailoring/use-tailoring";
+import { usePrepareSection } from "@/components/interview-prep/use-interview-prep";
 import { TailoringTab } from "@/components/tailoring/tailoring-tab";
 import { InterviewPrepTab } from "@/components/interview-prep/interview-prep-tab";
 import { toast } from "sonner";
@@ -130,6 +135,66 @@ function JobDetailContent({ job }: { job: UserJob }) {
         : "idle";
   const route = useJobRoute(job, matchRun);
 
+  const markSeen = useMarkMatchReportSeen();
+  const updateStatus = useUpdateJobStatus();
+  const startTailoring = useStartTailoring(job.id);
+  const { prepareAll } = usePrepareSection(job.id);
+  // Until the Tailoring loads, the next step isn't known (Start tailoring or Work through).
+  const nextStep = useJobTailoring(job).isPending ? null : route.nextStep;
+
+  // The report run whose arrival is playing in this view. It plays once per
+  // run, the first time Match is open while the run's arrival is unseen, and
+  // stays for this view after it's recorded as seen.
+  const generatedAt = job.analysis_documents?.match_analysis?.generated_at ?? null;
+  const [arrivalRun, setArrivalRun] = useState<string | null>(null);
+  const arriving = arrivalRun !== null && arrivalRun === generatedAt;
+  useEffect(() => {
+    if (activeTab !== "match_analysis" || !route.playArrival || !generatedAt || arrivalRun === generatedAt) return;
+    setArrivalRun(generatedAt);
+    markSeen.mutate({ id: job.id, generatedAt });
+  }, [activeTab, route.playArrival, generatedAt, arrivalRun, job.id, markSeen]);
+
+  /** Takes the next step the Match Stop offers. */
+  function takeNextStep(step: NextStep) {
+    switch (step.kind) {
+      case "start_tailoring":
+        startTailoring.mutate({ runMatchReport: false, startOver: false });
+        selectTab("resume_suggestions");
+        return;
+      case "work_through_suggestions":
+        selectTab("resume_suggestions");
+        return;
+      case "mark_as_applied":
+        updateStatus.mutate({ id: job.id, status: "applied" }, { onError: () => toast.error("Couldn't mark this Job as applied.") });
+        return;
+      case "prepare_for_interview":
+        if (route.interviewPrep.state.kind === "not_started") prepareAll();
+        selectTab("interview_prep");
+        return;
+      case "preparing_suggestions":
+        return;
+    }
+  }
+
+  // Perfect and Strong reports made from the Job's Resume now head the Match Stop.
+  const highPoint =
+    route.match.state.kind === "rated" && (route.match.state.label === "perfect" || route.match.state.label === "strong")
+      ? route.match.state.label
+      : null;
+  const matchHeader =
+    highPoint && job.match_report ? (
+      arriving ? (
+        <MatchArrival
+          label={highPoint}
+          sentence={firstSentence(job.match_report.overall.reason)}
+          nextStep={nextStep}
+          onTake={takeNextStep}
+        />
+      ) : (
+        <MatchReady nextStep={nextStep} onTake={takeNextStep} />
+      )
+    ) : null;
+
   const uploadedDocuments =
     documents?.filter((d) => d.source === "uploaded") ?? [];
   const hasResume = uploadedDocuments.some((d) => d.document_type === "resume");
@@ -149,6 +214,8 @@ function JobDetailContent({ job }: { job: UserJob }) {
 
   function selectTab(key: TabKey) {
     setActiveTab(key);
+    // Leaving Match settles its arrival: it shows the Ready header from then on.
+    if (key !== "match_analysis") setArrivalRun(null);
     tabStorage.write(lastTabKey(job.id), key);
   }
 
@@ -250,14 +317,24 @@ function JobDetailContent({ job }: { job: UserJob }) {
         onValueChange={(v) => selectTab(v as TabKey)}
         className="flex min-h-0 flex-1 flex-col gap-0"
       >
-        <RouteStrip route={route} extraTabs={openTabs.filter(isClosable)} onAdd={showTab} onClose={closeTab} />
+        <RouteStrip
+          route={route}
+          extraTabs={openTabs.filter(isClosable)}
+          onAdd={showTab}
+          onClose={closeTab}
+          arriving={arriving && activeTab === "match_analysis"}
+        />
 
         <TabsContent value="description" className="flex min-h-0 flex-1 flex-col">
           <JobDescriptionTab description={listing.description} />
         </TabsContent>
 
         <TabsContent value="resume_suggestions" className="flex min-h-0 flex-1 flex-col">
-          <TailoringTab job={job} />
+          <TailoringTab
+            job={job}
+            nothingToTailor={route.suggestions.state.kind === "nothing_to_tailor"}
+            nextStep={nextStep && <NextStepButton step={nextStep} onTake={takeNextStep} surface="theme" />}
+          />
         </TabsContent>
 
         <TabsContent value="interview_prep" className="flex min-h-0 flex-1 flex-col">
@@ -273,6 +350,7 @@ function JobDetailContent({ job }: { job: UserJob }) {
                 {...(type === "match_analysis" && {
                   report: job.match_report,
                   job,
+                  header: matchHeader,
                   legacyNotice:
                     "This is an older analysis. Re-analyze to get the new match report with a requirements checklist and search words.",
                 })}

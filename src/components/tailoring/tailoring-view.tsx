@@ -246,22 +246,25 @@ export function TailoringView({ tailoring, notice, outputs, onDecide, gapPrompt 
 
   return (
     <div className="@container flex h-full flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-2 sm:px-6">
-        <span className="text-sm" aria-live="polite">
-          <span className="font-medium">
-            {accepted} of {total}
-          </span>{" "}
-          accepted
-        </span>
-        {outputs({
-          side: "bottom",
-          children: (
-            <Button size="sm" variant={accepted > 0 ? "default" : "outline"}>
-              Use your edits <ChevronDown />
-            </Button>
-          ),
-        })}
-      </div>
+      {/* With nothing to tailor there's nothing to count or take away. */}
+      {items.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-2 sm:px-6">
+          <span className="text-sm" aria-live="polite">
+            <span className="font-medium">
+              {accepted} of {total}
+            </span>{" "}
+            accepted
+          </span>
+          {outputs({
+            side: "bottom",
+            children: (
+              <Button size="sm" variant={accepted > 0 ? "default" : "outline"}>
+                Use your edits <ChevronDown />
+              </Button>
+            ),
+          })}
+        </div>
+      )}
       {notice}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto @2xl:flex-row @2xl:overflow-hidden">
         <div ref={resumeRef} className="px-4 py-4 sm:px-6 @2xl:min-h-0 @2xl:flex-1 @2xl:overflow-y-auto">

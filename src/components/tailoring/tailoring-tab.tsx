@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
+import { AlertTriangle, Check, Loader2, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -91,6 +91,32 @@ function StartState({ blocker, onStart }: { blocker: StartBlocker | null; onStar
   );
 }
 
+/**
+ * Nothing to tailor: the Resume already covers the Job (a Perfect match, or a
+ * Tailoring with no Suggestions). Offers the same next step as the Match Stop.
+ */
+function NothingToTailor({ nextStep, onTailorAnyway }: { nextStep?: ReactNode; onTailorAnyway?: () => void }) {
+  return (
+    <Centered>
+      <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-sage text-ink">
+        <Check className="size-5" strokeWidth={3} />
+      </span>
+      <div className="flex max-w-md flex-col gap-1">
+        <h2 className="text-base font-semibold">Nothing to tailor</h2>
+        <p className="text-sm text-muted-foreground">
+          Your Resume already covers this Job&rsquo;s Requirements and Screeners.
+        </p>
+      </div>
+      {nextStep}
+      {onTailorAnyway && (
+        <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={onTailorAnyway}>
+          Tailor anyway
+        </Button>
+      )}
+    </Centered>
+  );
+}
+
 function EarlierVersionNotice({
   blocker,
   onStart,
@@ -135,7 +161,17 @@ function EarlierVersionNotice({
  * The Resume Suggestions tab: the Job's Tailoring, or what's needed to start
  * one. Starting runs the Match Report first when the Job needs one.
  */
-export function TailoringTab({ job }: { job: UserJob }) {
+export function TailoringTab({
+  job,
+  nothingToTailor = false,
+  nextStep,
+}: {
+  job: UserJob;
+  /** The Suggestions Stop has nothing to tailor (see `getRoute`). */
+  nothingToTailor?: boolean;
+  /** The Match Stop's next step, offered when there's nothing to tailor. */
+  nextStep?: ReactNode;
+}) {
   const queryClient = useQueryClient();
   const query = useJobTailoring(job);
   const start = useStartTailoring(job.id);
@@ -169,6 +205,15 @@ export function TailoringTab({ job }: { job: UserJob }) {
 
   const { tailoring, earlierVersion, startBlocker, resumeName, company } = query.data;
   const onStart = (variables: StartVariables) => start.mutate(variables);
+
+  if (nothingToTailor && (!tailoring || tailoring.items.length === 0)) {
+    return (
+      <NothingToTailor
+        nextStep={nextStep}
+        onTailorAnyway={tailoring ? undefined : () => onStart({ runMatchReport: false, startOver: false })}
+      />
+    );
+  }
 
   if (!tailoring) return <StartState blocker={startBlocker} onStart={onStart} />;
 

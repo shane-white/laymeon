@@ -212,7 +212,7 @@ function StatusText({ status }: { status: StopStatus }) {
 }
 
 /** A stretch of the line between two points of the Route: sage once both ends are finished. */
-function Segment({ filled }: { filled: boolean }) {
+function Segment({ filled, draw = false }: { filled: boolean; draw?: boolean }) {
   return (
     <span
       aria-hidden
@@ -220,6 +220,7 @@ function Segment({ filled }: { filled: boolean }) {
       className={cn(
         "h-0.5 min-w-2 flex-1 rounded-full transition-colors duration-500 @2xl/route:min-w-4",
         filled ? "bg-sage" : "bg-mist/40",
+        draw && "animate-route-draw",
       )}
     />
   );
@@ -231,6 +232,8 @@ interface RouteStripProps {
   extraTabs: ExtraTabKey[];
   onAdd: (tab: ExtraTabKey) => void;
   onClose: (tab: ExtraTabKey) => void;
+  /** A new Perfect or Strong report is arriving: the line draws into the ① marker. */
+  arriving?: boolean;
 }
 
 /**
@@ -238,7 +241,7 @@ interface RouteStripProps {
  * three numbered Stops joined by a line that fills in between finished
  * Stops, then the extra tabs and the Add tab menu. Goes inside `Tabs`.
  */
-export function RouteStrip({ route, extraTabs, onAdd, onClose }: RouteStripProps) {
+export function RouteStrip({ route, extraTabs, onAdd, onClose, arriving = false }: RouteStripProps) {
   const stops = stopStatuses(route);
   const addable = (Object.keys(EXTRA_TAB_INFO) as ExtraTabKey[]).filter((t) => !extraTabs.includes(t));
 
@@ -252,7 +255,10 @@ export function RouteStrip({ route, extraTabs, onAdd, onClose }: RouteStripProps
           {stops.map(({ key, status, finished }, i) => (
             <Fragment key={key}>
               {/* Description is the start: the line fills up to a Stop once every Stop before it is finished too. */}
-              <Segment filled={finished && stops.slice(0, i).every((s) => s.finished)} />
+              <Segment
+                filled={finished && stops.slice(0, i).every((s) => s.finished)}
+                draw={arriving && key === "match"}
+              />
               <StopTab number={i + 1} label={STOP_LABEL[key]} value={STOP_TAB[key]} status={status} finished={finished} />
             </Fragment>
           ))}
