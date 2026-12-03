@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useDocuments } from "@/hooks/use-documents";
+import type { UserJob } from "@/hooks/use-jobs";
 import type { TailoringResponse } from "@/lib/tailoring/http";
 import type { Decision } from "@/lib/tailoring/tailoring";
 import { withDecision } from "./view";
@@ -22,6 +24,31 @@ export function useTailoring(jobId: string) {
     queryKey: tailoringKey(jobId),
     queryFn: async () => readResponse(await fetch(`/api/jobs/${jobId}/tailoring`), "Couldn't load this Job's Tailoring."),
   });
+}
+
+/**
+ * The Job's Tailoring, reloaded when what it follows changes: which Resume
+ * the Job uses, its Match Report, or a Resume's Source material. The answer
+ * also says how the Match Report stands against the Job's Resume now.
+ */
+export function useJobTailoring(job: Pick<UserJob, "id" | "resume_document_id" | "analysis_documents">) {
+  const queryClient = useQueryClient();
+  const query = useTailoring(job.id);
+  const { data: documents } = useDocuments();
+  const resumes = documents
+    ?.filter((d) => d.document_type === "resume")
+    .map((d) => `${d.id}:${d.updated_at}`)
+    .join(",");
+  const sources = `${job.resume_document_id}|${job.analysis_documents?.match_analysis?.generated_at}|${resumes ?? ""}`;
+  const last = useRef({ sources, documentsLoaded: resumes !== undefined });
+  useEffect(() => {
+    const before = last.current;
+    last.current = { sources, documentsLoaded: resumes !== undefined };
+    // The Documents finishing their first load isn't a change.
+    if (before.sources === sources || !before.documentsLoaded) return;
+    void queryClient.invalidateQueries({ queryKey: tailoringKey(job.id) });
+  }, [sources, resumes, job.id, queryClient]);
+  return query;
 }
 
 /**

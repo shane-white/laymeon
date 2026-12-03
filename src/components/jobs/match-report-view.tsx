@@ -49,7 +49,37 @@ function Section({
   );
 }
 
-function YourMatch({ report }: { report: MatchReport }) {
+/** What a Match Report was made from: when, and which Resume. */
+export interface MadeFrom {
+  /** When the report was made (ISO). */
+  generatedAt: string;
+  /** The Resume's name then. */
+  resumeName: string;
+}
+
+function madeOn(iso: string): string | null {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+/** "Made Dec 3, 2026 from PM Resume", or as much of it as is known. */
+function MadeFromLine({ madeFrom }: { madeFrom: MadeFrom }) {
+  const date = madeOn(madeFrom.generatedAt);
+  return (
+    <p className="text-xs text-muted-foreground">
+      Made{" "}
+      {date && (
+        <>
+          <time dateTime={madeFrom.generatedAt}>{date}</time>{" "}
+        </>
+      )}
+      from <span className="font-medium text-foreground">{madeFrom.resumeName}</span>
+    </p>
+  );
+}
+
+function YourMatch({ report, madeFrom }: { report: MatchReport; madeFrom?: MadeFrom }) {
   const { overall } = report;
   const label = overallLabelOf(report);
   const style = OVERALL[label];
@@ -75,6 +105,7 @@ function YourMatch({ report }: { report: MatchReport }) {
             </span>
           )}
         </div>
+        {madeFrom && <MadeFromLine madeFrom={madeFrom} />}
         <p className="text-sm">{overall.reason}</p>
         <p className="text-xs text-muted-foreground">
           Based on how well your resume covers the posting&apos;s must-have requirements, the
@@ -284,10 +315,10 @@ function SearchWords({ words }: { words: SearchWord[] }) {
   );
 }
 
-export function MatchReportView({ report }: { report: MatchReport }) {
+export function MatchReportView({ report, madeFrom }: { report: MatchReport; madeFrom?: MadeFrom }) {
   return (
     <div className="flex flex-col gap-6">
-      <YourMatch report={report} />
+      <YourMatch report={report} madeFrom={madeFrom} />
 
       <ScreenOutWarning screeners={report.screeners} />
 

@@ -6,7 +6,9 @@ import { Loader2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import Link from "next/link";
-import { MatchReportView } from "@/components/jobs/match-report-view";
+import { MatchReportView, type MadeFrom } from "@/components/jobs/match-report-view";
+import { MatchReportNotice } from "@/components/jobs/match-report-notice";
+import type { UserJob } from "@/hooks/use-jobs";
 import type { MatchReport } from "@/lib/match-report/schema";
 
 interface AnalysisTabProps {
@@ -23,6 +25,18 @@ interface AnalysisTabProps {
   description: string;
   /** Name of the resume the saved analysis was generated with, if recorded. */
   generatedWith?: string;
+  /**
+   * The Job, for a Match Report: its header says when it was made and from
+   * which Resume, and a notice flags one that no longer matches the Job's Resume.
+   */
+  job?: UserJob;
+}
+
+/** When the Job's Match Report was made and from which Resume, if recorded. */
+function madeFromOf(job: UserJob | undefined): MadeFrom | undefined {
+  const made = job?.analysis_documents?.match_analysis;
+  if (!made?.resume_name) return undefined;
+  return { generatedAt: made.generated_at ?? "", resumeName: made.resume_name };
 }
 
 export function AnalysisTab({
@@ -36,6 +50,7 @@ export function AnalysisTab({
   reanalyzeLabel,
   description,
   generatedWith,
+  job,
 }: AnalysisTabProps) {
   if (isPending) {
     return (
@@ -71,8 +86,9 @@ export function AnalysisTab({
     <div className="flex h-full flex-col">
       <ScrollArea className="h-0 flex-1">
         {report ? (
-          <div className="px-4 py-4 sm:px-6">
-            <MatchReportView report={report} />
+          <div className="flex flex-col gap-4 px-4 py-4 sm:px-6">
+            {job && <MatchReportNotice job={job} onAnalyze={onAnalyze} hasResume={hasResume} />}
+            <MatchReportView report={report} madeFrom={madeFromOf(job)} />
           </div>
         ) : (
           <>
@@ -94,7 +110,8 @@ export function AnalysisTab({
         <Button variant="outline" size="sm" onClick={onAnalyze} disabled={!hasResume}>
           {reanalyzeLabel}
         </Button>
-        {generatedWith && (
+        {/* A Match Report says what it was made from in its header. */}
+        {generatedWith && !report && (
           <span className="min-w-0 truncate text-xs text-muted-foreground" title={`Generated with ${generatedWith}`}>
             Generated with {generatedWith}
           </span>
