@@ -60,6 +60,7 @@ describe("/api/jobs/[id]/tailoring", () => {
       tailoring: null,
       earlierVersion: false,
       startBlocker: null,
+      matchReportFreshness: "current",
       resumeName: "PM Resume",
       company: "Acme",
     });

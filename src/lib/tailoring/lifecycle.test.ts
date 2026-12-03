@@ -17,9 +17,22 @@ describe("getTailoring", () => {
       tailoring: null,
       earlierVersion: false,
       startBlocker: null,
+      matchReportFreshness: "current",
       resumeName: "PM Resume",
       company: "Acme",
     });
+  });
+
+  it("says when the Match Report was made from another Resume than the Job uses now", async () => {
+    const other = { id: "resume-2", name: "Data Resume", text: "Data", contentHash: "hash-9", updatedAt: "2026-11-01T00:00:00.000Z" };
+    const { deps } = setup(tailoringJob({ resume: other }));
+    expect(await getTailoring(deps, "job-1")).toMatchObject({ matchReportFreshness: "other_resume", resumeName: "Data Resume" });
+  });
+
+  it("says when the Match Report was made from an Earlier version of the Job's Resume", async () => {
+    const job = tailoringJob();
+    const { deps } = setup({ ...job, resume: { ...job.resume!, contentHash: "hash-2" } });
+    expect(await getTailoring(deps, "job-1")).toMatchObject({ matchReportFreshness: "earlier_version" });
   });
 
   it("has no Resume name when the Job has no Resume", async () => {

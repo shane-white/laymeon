@@ -255,6 +255,7 @@ function JobDetailContent({ job }: { job: UserJob }) {
                 content={job[type]}
                 {...(type === "match_analysis" && {
                   report: job.match_report,
+                  job,
                   legacyNotice:
                     "This is an older analysis. Re-analyze to get the new match report with a requirements checklist and search words.",
                 })}

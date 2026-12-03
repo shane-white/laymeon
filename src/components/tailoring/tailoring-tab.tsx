@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
@@ -17,7 +17,7 @@ import {
   useDecide,
   usePendingStart,
   useStartTailoring,
-  useTailoring,
+  useJobTailoring,
   type StartVariables,
 } from "./use-tailoring";
 import { BRAND_NAME } from "@/lib/brand";
@@ -137,19 +137,10 @@ function EarlierVersionNotice({
  */
 export function TailoringTab({ job }: { job: UserJob }) {
   const queryClient = useQueryClient();
-  const query = useTailoring(job.id);
+  const query = useJobTailoring(job);
   const start = useStartTailoring(job.id);
   const pending = usePendingStart(job.id);
   const decide = useDecide(job.id);
-
-  // The Tailoring follows the Job's Resume and Match Report: reload it when either changes.
-  const sources = `${job.resume_document_id}|${job.analysis_documents?.match_analysis?.generated_at}`;
-  const lastSources = useRef(sources);
-  useEffect(() => {
-    if (lastSources.current === sources) return;
-    lastSources.current = sources;
-    void queryClient.invalidateQueries({ queryKey: tailoringKey(job.id) });
-  }, [sources, job.id, queryClient]);
 
   if (pending) return <Preparing runMatchReport={pending.runMatchReport} />;
 
