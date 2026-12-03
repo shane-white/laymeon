@@ -69,3 +69,27 @@ export function parseStoredTabs(stored: string | null): TabKey[] | null {
     .map((tab) => (typeof tab === "string" ? (RENAMED_TABS[tab] ?? tab) : null))
     .filter((tab): tab is TabKey => (TAB_KEYS as readonly unknown[]).includes(tab));
 }
+
+/** The tab saved in this browser as the one last open on a Job, or null if there's none or it's unknown. */
+export function parseStoredTab(stored: string | null): TabKey | null {
+  if (!stored) return null;
+  const tab = RENAMED_TABS[stored] ?? stored;
+  return (TAB_KEYS as readonly string[]).includes(tab) ? (tab as TabKey) : null;
+}
+
+/**
+ * The tab a Job opens on: a tab asked for from elsewhere (such as Prepare on
+ * the Jobs list), then the tab last open on this Job in this browser, then
+ * Match if the Job has a Match Report, otherwise Description.
+ */
+export function getOpeningTab({
+  requested,
+  last,
+  hasMatchReport,
+}: {
+  requested: TabKey | null;
+  last: TabKey | null;
+  hasMatchReport: boolean;
+}): TabKey {
+  return requested ?? last ?? (hasMatchReport ? "match_analysis" : "description");
+}

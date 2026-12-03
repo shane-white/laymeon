@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getInitialTabs, getTabsWithContent, parseStoredTabs } from "./tabs";
+import { getInitialTabs, getOpeningTab, getTabsWithContent, parseStoredTab, parseStoredTabs } from "./tabs";
 import type { MatchReport } from "@/lib/match-report/schema";
 
 const emptyJob = {
@@ -101,5 +101,38 @@ describe("parseStoredTabs", () => {
     expect(parseStoredTabs("{not json")).toBeNull();
     expect(parseStoredTabs('["notes"]')).toBeNull();
     expect(parseStoredTabs('["description","gone"]')).toEqual(["description"]);
+  });
+});
+
+describe("getOpeningTab", () => {
+  it("opens the tab asked for from elsewhere first", () => {
+    expect(getOpeningTab({ requested: "interview_prep", last: "notes", hasMatchReport: true })).toBe("interview_prep");
+  });
+
+  it("then the tab last open on this Job", () => {
+    expect(getOpeningTab({ requested: null, last: "notes", hasMatchReport: true })).toBe("notes");
+  });
+
+  it("then Match when the Job has a Match Report", () => {
+    expect(getOpeningTab({ requested: null, last: null, hasMatchReport: true })).toBe("match_analysis");
+  });
+
+  it("otherwise Description", () => {
+    expect(getOpeningTab({ requested: null, last: null, hasMatchReport: false })).toBe("description");
+  });
+});
+
+describe("parseStoredTab", () => {
+  it("reads a saved tab", () => {
+    expect(parseStoredTab("notes")).toBe("notes");
+  });
+
+  it("opens a tab saved under an older key as the tab it is now", () => {
+    expect(parseStoredTab("interview_suggestions")).toBe("interview_prep");
+  });
+
+  it("is null for nothing saved or an unknown tab", () => {
+    expect(parseStoredTab(null)).toBeNull();
+    expect(parseStoredTab("unknown")).toBeNull();
   });
 });

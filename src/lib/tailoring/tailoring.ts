@@ -121,12 +121,18 @@ export interface Tailoring {
   matchReportGeneratedAt: string;
   /** The Resume's Source material it was made from (`resumeContentHash`). */
   resumeContentHash: string;
+  /**
+   * When the user first took an output (Copy prompt or Download Markdown)
+   * with at least one edit, or null. Missing until the `job_route_state`
+   * migration is applied and the store reads it.
+   */
+  outputTakenAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
 /** A Tailoring to save. The store fills in its ID and timestamps. */
-export type NewTailoring = Omit<Tailoring, "id" | "createdAt" | "updatedAt">;
+export type NewTailoring = Omit<Tailoring, "id" | "createdAt" | "updatedAt" | "outputTakenAt">;
 
 /** The Job's Resume as it is now. */
 export interface TailoringResume {
