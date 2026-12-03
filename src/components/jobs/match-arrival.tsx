@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowRight, Check, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CheckCircle } from "@/components/check-circle";
 import type { NextStep } from "@/lib/job-tabs";
 import { cn, plural } from "@/lib/utils";
 
@@ -96,11 +97,7 @@ export function MatchArrival({ label, sentence, nextStep, onTake }: MatchArrival
       className="animate-arrival-rise rounded-2xl border border-paper-line bg-paper p-5 text-ink sm:p-7 dark:border-transparent dark:shadow-[0_28px_56px_-28px_rgb(0_0_0/0.65)]"
     >
       <div className="flex items-start gap-4 sm:gap-5">
-        <span aria-hidden className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-sage text-ink sm:size-12">
-          <svg viewBox="0 0 24 24" className="size-5 sm:size-6" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} className="animate-arrival-check" />
-          </svg>
-        </span>
+        <CheckCircle size="lg" draw className="mt-0.5" />
         <div className="flex min-w-0 flex-col gap-3">
           <h2 id="match-arrival-title" className="font-display text-[clamp(1.375rem,1rem+1.2vw,1.875rem)] leading-[1.15] text-balance">
             {HEADLINE[label]}
@@ -125,9 +122,7 @@ export function MatchReady({ nextStep, onTake }: { nextStep: NextStep | null; on
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border px-4 py-2.5">
       <p className="flex items-center gap-2">
-        <span aria-hidden className="flex size-5 items-center justify-center rounded-full bg-sage text-ink">
-          <Check className="size-3" strokeWidth={3} />
-        </span>
+        <CheckCircle size="sm" />
         <span className="font-display text-sm tracking-[0.06em]">Ready</span>
       </p>
       {nextStep && <NextStepButton step={nextStep} onTake={onTake} surface="theme" size="sm" />}

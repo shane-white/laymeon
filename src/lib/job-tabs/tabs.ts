@@ -74,17 +74,20 @@ export function withTabAdded(closed: ExtraTabKey[], tab: TabKey): ExtraTabKey[] 
   return closed.filter((t) => t !== tab);
 }
 
+/** A list saved in localStorage as JSON, or null when there's none or it can't be read. */
+function parseStoredList(stored: string | null): unknown[] | null {
+  if (!stored) return null;
+  try {
+    const parsed: unknown = JSON.parse(stored);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The extra tabs closed on this device (as stored in localStorage). Anything unreadable counts as none. */
 export function parseClosedTabs(stored: string | null): ExtraTabKey[] {
-  if (!stored) return [];
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(stored);
-  } catch {
-    return [];
-  }
-  if (!Array.isArray(parsed)) return [];
-  return parsed.filter((tab): tab is ExtraTabKey => typeof tab === "string" && isClosable(tab as TabKey));
+  return (parseStoredList(stored) ?? []).filter((tab): tab is ExtraTabKey => typeof tab === "string" && isClosable(tab as TabKey));
 }
 
 /**
@@ -93,17 +96,9 @@ export function parseClosedTabs(stored: string | null): ExtraTabKey[] {
  * key opens as the tab it is now; unknown tabs are dropped.
  */
 export function parseStoredTabs(stored: string | null): TabKey[] | null {
-  if (!stored) return null;
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(stored);
-  } catch {
-    return null;
-  }
-  if (!Array.isArray(parsed) || !parsed.includes("description")) return null;
-  return parsed
-    .map((tab) => (typeof tab === "string" ? (RENAMED_TABS[tab] ?? tab) : null))
-    .filter((tab): tab is TabKey => (TAB_KEYS as readonly unknown[]).includes(tab));
+  const parsed = parseStoredList(stored);
+  if (!parsed?.includes("description")) return null;
+  return parsed.map((tab) => (typeof tab === "string" ? parseStoredTab(tab) : null)).filter((tab) => tab !== null);
 }
 
 /** The tab saved in this browser as the one last open on a Job, or null if there's none or it's unknown. */

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useDocuments } from "@/hooks/use-documents";
 import { useUpdateJob, type UserJob } from "@/hooks/use-jobs";
 import { useJobTailoring } from "@/components/tailoring/use-tailoring";
+import { matchReportEntry } from "@/lib/jobs/analysis-documents";
 
 interface MatchReportNoticeProps {
   job: UserJob;
@@ -30,7 +31,7 @@ export function MatchReportNotice({ job, onAnalyze, hasResume }: MatchReportNoti
   const freshness = data?.matchReportFreshness;
   if (freshness !== "earlier_version" && freshness !== "other_resume") return null;
 
-  const made = job.analysis_documents?.match_analysis;
+  const made = matchReportEntry(job);
   const resumeName = data?.resumeName ?? "this Job's Resume";
 
   if (freshness === "earlier_version") {

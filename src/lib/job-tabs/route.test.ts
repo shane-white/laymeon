@@ -3,8 +3,6 @@ import { getRoute, type RouteInput, type RouteMatchReport, type RouteTailoring }
 import { requirement } from "@/lib/tailoring/testing";
 import type { OverallLabel } from "@/lib/match-report/schema";
 
-const resume = { id: "resume-1", contentHash: "hash-1", updatedAt: "2026-11-01T00:00:00.000Z" };
-
 /** A Match Report made from the Job's Resume as it is now, already seen. */
 function report(label: OverallLabel, overrides: Partial<RouteMatchReport> = {}): RouteMatchReport {
   return {
@@ -17,8 +15,6 @@ function report(label: OverallLabel, overrides: Partial<RouteMatchReport> = {}):
       ],
     },
     generatedAt: "2026-11-02T00:00:00.000Z",
-    resumeId: "resume-1",
-    resumeContentHash: "hash-1",
     seenAt: "2026-11-02T00:05:00.000Z",
     ...overrides,
   };
@@ -28,7 +24,7 @@ function report(label: OverallLabel, overrides: Partial<RouteMatchReport> = {}):
 function input(overrides: Partial<RouteInput> = {}): RouteInput {
   return {
     jobStatus: "interested",
-    resume,
+    matchReportFreshness: "current",
     matchReport: null,
     hasOlderAnalysis: false,
     matchRun: "idle",
@@ -47,7 +43,9 @@ describe("getRoute", () => {
       interviewPrep: { state: { kind: "not_started" }, finished: false },
       nextStop: "match",
       nextStep: null,
+      highPoint: null,
       playArrival: false,
+      line: { match: false, suggestions: false, interview_prep: false },
     });
   });
 });
@@ -60,17 +58,21 @@ describe("the Match Stop", () => {
   });
 
   it("is an Earlier version, not finished, once the Resume has changed", () => {
-    expect(match({ matchReport: report("strong"), resume: { ...resume, contentHash: "hash-2" } })).toEqual({
+    expect(match({ matchReport: report("strong"), matchReportFreshness: "earlier_version" })).toEqual({
       state: { kind: "earlier_version", label: "strong" },
       finished: false,
     });
   });
 
   it("is made from another Resume, not finished, once the Job uses a different Resume", () => {
-    expect(match({ matchReport: report("weak"), resume: { ...resume, id: "resume-2" } })).toEqual({
+    expect(match({ matchReport: report("weak"), matchReportFreshness: "other_resume" })).toEqual({
       state: { kind: "other_resume", label: "weak" },
       finished: false,
     });
+  });
+
+  it("isn't finished while it isn't known whether the report is current", () => {
+    expect(match({ matchReport: report("strong"), matchReportFreshness: "unknown" }).finished).toBe(false);
   });
 
   it("is an older analysis for a Job with only the free-text analysis", () => {
@@ -119,6 +121,12 @@ describe("the Suggestions Stop", () => {
     });
   });
 
+  it("is preparing while a new Tailoring is started over an Earlier version", () => {
+    expect(
+      suggestions({ matchReport: report("strong"), tailoring: tailoring(["accepted"], { earlierVersion: true }), tailoringPreparing: true }),
+    ).toEqual({ state: { kind: "preparing" }, finished: false });
+  });
+
   it("counts the Suggestions left to decide", () => {
     expect(suggestions({ matchReport: report("strong"), tailoring: tailoring(["undecided", "accepted", "undecided"]) })).toEqual({
       state: { kind: "to_decide", count: 2 },
@@ -153,11 +161,11 @@ describe("the Suggestions Stop", () => {
   });
 
   it("follows Match when the report is an Earlier version or made from another Resume", () => {
-    expect(suggestions({ matchReport: report("strong"), resume: { ...resume, contentHash: "hash-2" } })).toEqual({
+    expect(suggestions({ matchReport: report("strong"), matchReportFreshness: "earlier_version" })).toEqual({
       state: { kind: "earlier_version" },
       finished: false,
     });
-    expect(suggestions({ matchReport: report("perfect"), resume: { ...resume, id: "resume-2" } })).toEqual({
+    expect(suggestions({ matchReport: report("perfect"), matchReportFreshness: "other_resume" })).toEqual({
       state: { kind: "other_resume" },
       finished: false,
     });
@@ -170,35 +178,47 @@ describe("the Interview Prep Stop", () => {
   const never = { status: "not_started" as const, researchedAt: null };
 
   it("is not started before the first Prepare", () => {
-    expect(interviewPrep({ sections: [never, never, never], hintsOutOfDate: false })).toEqual({
+    expect(interviewPrep({ sections: [never, never, never], hintsEarlierVersion: false })).toEqual({
       state: { kind: "not_started" },
       finished: false,
     });
   });
 
-  it("is researching while any section is", () => {
+  it("is researching while the first research runs", () => {
     const researching = { status: "researching" as const, researchedAt: null };
-    expect(interviewPrep({ sections: [researched, researching, never], hintsOutOfDate: false })).toEqual({
+    expect(interviewPrep({ sections: [researching, researching, never], hintsEarlierVersion: false })).toEqual({
       state: { kind: "researching" },
       finished: false,
     });
   });
 
   it("is ready, and finished, once research is ready", () => {
-    expect(interviewPrep({ sections: [researched, researched, never], hintsOutOfDate: false })).toEqual({
+    expect(interviewPrep({ sections: [researched, researched, never], hintsEarlierVersion: false })).toEqual({
       state: { kind: "ready" },
+      finished: true,
+    });
+  });
+
+  it("stays ready, and finished, while one section is researched again", () => {
+    const researching = { status: "researching" as const, researchedAt: "2026-11-10T00:00:00.000Z" };
+    expect(interviewPrep({ sections: [researched, researching, never], hintsEarlierVersion: false })).toEqual({
+      state: { kind: "ready" },
+      finished: true,
+    });
+    expect(interviewPrep({ sections: [researching], hintsEarlierVersion: true })).toEqual({
+      state: { kind: "hints_earlier_version" },
       finished: true,
     });
   });
 
   it("keeps a failed refresh's earlier research ready", () => {
     const failedRefresh = { status: "failed" as const, researchedAt: "2026-11-10T00:00:00.000Z" };
-    expect(interviewPrep({ sections: [failedRefresh, never, never], hintsOutOfDate: false }).finished).toBe(true);
+    expect(interviewPrep({ sections: [failedRefresh, never, never], hintsEarlierVersion: false }).finished).toBe(true);
   });
 
-  it("stays finished when hints are out of date", () => {
-    expect(interviewPrep({ sections: [researched], hintsOutOfDate: true })).toEqual({
-      state: { kind: "hints_out_of_date" },
+  it("stays finished when hints are an Earlier version", () => {
+    expect(interviewPrep({ sections: [researched], hintsEarlierVersion: true })).toEqual({
+      state: { kind: "hints_earlier_version" },
       finished: true,
     });
   });
@@ -206,7 +226,7 @@ describe("the Interview Prep Stop", () => {
 
 describe("the next Stop", () => {
   const nextStop = (overrides: Partial<RouteInput>) => getRoute(input(overrides)).nextStop;
-  const ready = { sections: [{ status: "ready" as const, researchedAt: "2026-11-10T00:00:00.000Z" }], hintsOutOfDate: false };
+  const ready = { sections: [{ status: "ready" as const, researchedAt: "2026-11-10T00:00:00.000Z" }], hintsEarlierVersion: false };
 
   it("is Suggestions once Match is finished", () => {
     expect(nextStop({ matchReport: report("strong") })).toBe("suggestions");
@@ -217,7 +237,7 @@ describe("the next Stop", () => {
   });
 
   it("goes back to the first unfinished Stop", () => {
-    expect(nextStop({ matchReport: report("strong"), resume: { ...resume, contentHash: "hash-2" }, interviewPrep: ready })).toBe(
+    expect(nextStop({ matchReport: report("strong"), matchReportFreshness: "earlier_version", interviewPrep: ready })).toBe(
       "match",
     );
   });
@@ -243,13 +263,13 @@ describe("the arrival panel", () => {
     expect(plays({ matchReport: report("strong", { generatedAt: "2026-11-09T00:00:00.000Z" }) })).toBe(true);
   });
 
-  it("doesn't play when it isn't known whether it was seen", () => {
-    expect(plays({ matchReport: report("strong", { seenAt: undefined }) })).toBe(false);
+  it("doesn't play while it isn't known whether the report is current", () => {
+    expect(plays({ matchReport: report("strong", { seenAt: null }), matchReportFreshness: "unknown" })).toBe(false);
   });
 
   it("doesn't play for a Partial or Weak match, an Earlier version, or while running", () => {
     expect(plays({ matchReport: report("partial", { seenAt: null }) })).toBe(false);
-    expect(plays({ matchReport: report("strong", { seenAt: null }), resume: { ...resume, contentHash: "hash-2" } })).toBe(false);
+    expect(plays({ matchReport: report("strong", { seenAt: null }), matchReportFreshness: "earlier_version" })).toBe(false);
     expect(plays({ matchReport: report("strong", { seenAt: null }), matchRun: "running" })).toBe(false);
   });
 });
@@ -289,10 +309,50 @@ describe("the next step", () => {
 
   it("offers nothing on a closed Job", () => {
     expect(nextStep({ matchReport: report("perfect"), jobStatus: "closed" })).toBeNull();
+    expect(nextStep({ matchReport: report("strong"), jobStatus: "closed" })).toBeNull();
+    expect(nextStep({ matchReport: report("strong"), tailoring: tailoring(["undecided"]), jobStatus: "closed" })).toBeNull();
+  });
+
+  it("offers nothing while it isn't known whether the report is current", () => {
+    expect(nextStep({ matchReport: report("strong"), matchReportFreshness: "unknown" })).toBeNull();
   });
 
   it("offers nothing for a Partial match or an Earlier version", () => {
     expect(nextStep({ matchReport: report("partial") })).toBeNull();
-    expect(nextStep({ matchReport: report("strong"), resume: { ...resume, id: "resume-2" } })).toBeNull();
+    expect(nextStep({ matchReport: report("strong"), matchReportFreshness: "other_resume" })).toBeNull();
+  });
+});
+
+describe("the high point", () => {
+  const highPoint = (overrides: Partial<RouteInput>) => getRoute(input(overrides)).highPoint;
+
+  it("is the label of a Perfect or Strong match made from the Job's Resume now", () => {
+    expect(highPoint({ matchReport: report("perfect") })).toBe("perfect");
+    expect(highPoint({ matchReport: report("strong") })).toBe("strong");
+  });
+
+  it("is null for a Partial match, an Earlier version, or while currency is unknown", () => {
+    expect(highPoint({ matchReport: report("partial") })).toBeNull();
+    expect(highPoint({ matchReport: report("strong"), matchReportFreshness: "earlier_version" })).toBeNull();
+    expect(highPoint({ matchReport: report("strong"), matchReportFreshness: "unknown" })).toBeNull();
+  });
+});
+
+describe("the line between Stops", () => {
+  const line = (overrides: Partial<RouteInput>) => getRoute(input(overrides)).line;
+  const ready = { sections: [{ status: "ready" as const, researchedAt: "2026-11-10T00:00:00.000Z" }], hintsEarlierVersion: false };
+
+  it("fills up to Match once Match is finished", () => {
+    expect(line({ matchReport: report("strong") })).toEqual({ match: true, suggestions: false, interview_prep: false });
+  });
+
+  it("fills between Suggestions and Interview Prep when both are finished, even if Match isn't", () => {
+    expect(
+      line({ matchReport: report("strong"), tailoring: tailoring(["accepted"], { outputTaken: true }), interviewPrep: ready, matchRun: "running" }),
+    ).toEqual({ match: false, suggestions: false, interview_prep: true });
+  });
+
+  it("fills all the way once every Stop is finished", () => {
+    expect(line({ matchReport: report("perfect"), interviewPrep: ready })).toEqual({ match: true, suggestions: true, interview_prep: true });
   });
 });

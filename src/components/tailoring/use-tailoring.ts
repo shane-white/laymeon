@@ -5,6 +5,7 @@ import { useMutation, useMutationState, useQuery, useQueryClient } from "@tansta
 import { toast } from "sonner";
 import { useDocuments } from "@/hooks/use-documents";
 import type { UserJob } from "@/hooks/use-jobs";
+import { matchReportEntry } from "@/lib/jobs/analysis-documents";
 import type { TailoringResponse } from "@/lib/tailoring/http";
 import type { Decision } from "@/lib/tailoring/tailoring";
 import { withDecision } from "./view";
@@ -39,7 +40,7 @@ export function useJobTailoring(job: Pick<UserJob, "id" | "resume_document_id" |
     ?.filter((d) => d.document_type === "resume")
     .map((d) => `${d.id}:${d.updated_at}`)
     .join(",");
-  const sources = `${job.resume_document_id}|${job.analysis_documents?.match_analysis?.generated_at}|${resumes ?? ""}`;
+  const sources = `${job.resume_document_id}|${matchReportEntry(job)?.generated_at}|${resumes ?? ""}`;
   const last = useRef({ sources, documentsLoaded: resumes !== undefined });
   useEffect(() => {
     const before = last.current;

@@ -20,7 +20,6 @@ describe("getTailoring", () => {
       matchReportFreshness: "current",
       resumeName: "PM Resume",
       company: "Acme",
-      resume: { id: "resume-1", contentHash: "hash-1", updatedAt: "2026-11-01T00:00:00.000Z" },
     });
   });
 
@@ -38,7 +37,7 @@ describe("getTailoring", () => {
 
   it("has no Resume name when the Job has no Resume", async () => {
     const { deps } = setup(tailoringJob({ resume: null }));
-    expect(await getTailoring(deps, "job-1")).toMatchObject({ ok: true, resumeName: null, company: "Acme", resume: null });
+    expect(await getTailoring(deps, "job-1")).toMatchObject({ ok: true, resumeName: null, company: "Acme" });
   });
 
   it("says why a Tailoring can't be started", async () => {

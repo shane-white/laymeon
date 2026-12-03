@@ -1,7 +1,7 @@
 /** The signed-in user's Jobs in production, as a Tailoring needs them. */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { pickDocument, type JobDocument } from "@/lib/documents/resolve-job-documents";
-import type { AnalysisDocumentsEntry } from "@/lib/jobs/analysis-documents";
+import { matchReportEntry, type AnalysisDocumentsEntry } from "@/lib/jobs/analysis-documents";
 import { matchReportSchema } from "@/lib/match-report/schema";
 import { resumeContentHash } from "@/lib/resume-review/content-hash";
 import type { JobMatchReport, TailoringJob, TailoringJobs } from "./tailoring";
@@ -27,7 +27,7 @@ type ResumeRow = JobDocument & { updated_at: string };
 function matchReportOf(row: JobRow): JobMatchReport | null {
   const parsed = matchReportSchema.safeParse(row.match_report);
   if (!parsed.success) return null;
-  const entry = row.analysis_documents?.match_analysis;
+  const entry = matchReportEntry(row);
   return {
     report: parsed.data,
     generatedAt: entry?.generated_at ?? "",

@@ -7,7 +7,15 @@
  */
 import type { CareerStoryRef, MatchReport, Requirement } from "@/lib/match-report/schema";
 import type { CareerProfile } from "@/lib/profile/schema";
-import type { MatchReportFreshness } from "./lifecycle";
+
+/**
+ * How the Job's Match Report stands against the Job's Resume now:
+ * - `current`: made from the Job's Resume as it is now.
+ * - `earlier_version`: made from the Job's Resume before it last changed.
+ * - `other_resume`: made from another Resume than the one the Job uses now.
+ * - `none`: the Job has no Match Report, or no Resume.
+ */
+export type MatchReportFreshness = "current" | "earlier_version" | "other_resume" | "none";
 
 /** Bump when the stored shape of a Tailoring changes. */
 export const TAILORING_VERSION = 1;
@@ -144,6 +152,9 @@ export interface TailoringResume {
   contentHash: string;
   updatedAt: string;
 }
+
+/** Which version of which Resume: enough to tell how a Match Report stands against it. */
+export type ResumeVersion = Pick<TailoringResume, "id" | "contentHash" | "updatedAt">;
 
 /** The Job's current Match Report and what it was made from. */
 export interface JobMatchReport {
@@ -293,8 +304,6 @@ export interface TailoringState {
   resumeName: string | null;
   /** The Job's company, or null if it's unknown. */
   company: string | null;
-  /** Which version of which Resume the Job uses now, to tell how its Match Report stands against it. */
-  resume: Pick<TailoringResume, "id" | "contentHash" | "updatedAt"> | null;
 }
 
 export type TailoringResult = TailoringState | Failure;

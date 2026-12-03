@@ -14,13 +14,14 @@ import {
   type ExampleWorkInput,
   type Failure,
   type JobMatchReport,
+  type MatchReportFreshness,
+  type ResumeVersion,
   type StartBlocker,
   type Tailoring,
   type TailoringDeps,
   type TailoringItem,
   type TailoringJob,
   type TailoringResult,
-  type TailoringResume,
   type TailoringState,
 } from "./tailoring";
 
@@ -34,18 +35,9 @@ const BLOCKER_MESSAGES: Record<StartBlocker, string> = {
 const STEP_FAILED_MESSAGE = "Couldn't prepare your Resume for tailoring. Please try again.";
 const SUGGESTIONS_FAILED_MESSAGE = "Couldn't write Suggestions for your Resume. Please try again.";
 
-/**
- * How the Job's Match Report stands against the Job's Resume now:
- * - `current`: made from the Job's Resume as it is now.
- * - `earlier_version`: made from the Job's Resume before it last changed.
- * - `other_resume`: made from another Resume than the one the Job uses now.
- * - `none`: the Job has no Match Report, or no Resume.
- */
-export type MatchReportFreshness = "current" | "earlier_version" | "other_resume" | "none";
-
 /** What `matchReportFreshness` compares. */
 export interface FreshnessInput {
-  resume: Pick<TailoringResume, "id" | "contentHash" | "updatedAt"> | null;
+  resume: ResumeVersion | null;
   matchReport: Pick<JobMatchReport, "resumeId" | "resumeContentHash" | "generatedAt"> | null;
 }
 
@@ -97,7 +89,6 @@ function state(job: TailoringJob, tailoring: Tailoring | null): TailoringState {
     matchReportFreshness: matchReportFreshness(job),
     resumeName: job.resume?.name ?? null,
     company: job.company,
-    resume: job.resume && { id: job.resume.id, contentHash: job.resume.contentHash, updatedAt: job.resume.updatedAt },
   };
 }
 

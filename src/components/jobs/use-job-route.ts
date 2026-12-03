@@ -4,6 +4,8 @@ import type { UserJob } from "@/hooks/use-jobs";
 import { getRoute, type MatchRun, type Route, type RouteInput } from "@/lib/job-tabs";
 import { SECTION_KEYS } from "@/lib/interview-prep/interview-prep";
 import { hasEarlierHint } from "@/lib/interview-prep/practice/cards";
+import { matchReportEntry } from "@/lib/jobs/analysis-documents";
+import { isJobStatus } from "@/lib/jobs/statuses";
 import { overallLabelOf } from "@/lib/match-report/label";
 import { useJobTailoring, usePendingStart } from "@/components/tailoring/use-tailoring";
 import { useInterviewPrep } from "@/components/interview-prep/use-interview-prep";
@@ -12,13 +14,9 @@ import { useInterviewPrep } from "@/components/interview-prep/use-interview-prep
 function routeMatchReport(job: UserJob): RouteInput["matchReport"] {
   const report = job.match_report;
   if (!report) return null;
-  const entry = job.analysis_documents?.match_analysis;
   return {
     report: { overall: { ...report.overall, label: overallLabelOf(report) }, requirements: report.requirements },
-    generatedAt: entry?.generated_at ?? "",
-    // A report without a record of its Resume can't be shown to be current (as on the server).
-    resumeId: entry?.resume_id ?? "",
-    resumeContentHash: entry?.resume_content_hash ?? null,
+    generatedAt: matchReportEntry(job)?.generated_at ?? "",
     seenAt: job.match_report_seen_at,
   };
 }
@@ -39,9 +37,9 @@ export function useJobRoute(job: UserJob, matchRun: MatchRun): Route {
   const sections = prep?.prep?.sections;
 
   return getRoute({
-    jobStatus: job.status,
-    // Until the Tailoring loads, the report counts as made from the Job's Resume now.
-    resume: tailoring?.resume ?? null,
+    jobStatus: isJobStatus(job.status) ? job.status : "interested",
+    // The same freshness the Match Report's notice reads. Unknown until the Tailoring loads.
+    matchReportFreshness: tailoring?.matchReportFreshness ?? "unknown",
     matchReport: routeMatchReport(job),
     hasOlderAnalysis: !!job.match_analysis?.trim(),
     matchRun: pendingStart?.runMatchReport ? "running" : matchRun,
@@ -56,7 +54,7 @@ export function useJobRoute(job: UserJob, matchRun: MatchRun): Route {
     interviewPrep: sections
       ? {
           sections: SECTION_KEYS.map((key) => sections[key]),
-          hintsOutOfDate: !!sections.practice.data?.cards.some((card) => hasEarlierHint(card, careerStoryHash)),
+          hintsEarlierVersion: !!sections.practice.data?.cards.some((card) => hasEarlierHint(card, careerStoryHash)),
         }
       : null,
   });

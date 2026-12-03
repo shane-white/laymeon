@@ -43,7 +43,7 @@ export function tailoringResponse(result: TailoringResult): NextResponse {
   if (!result.ok) {
     return NextResponse.json({ error: result.message, kind: result.kind }, { status: STATUS[result.kind] });
   }
-  const { tailoring, earlierVersion, startBlocker, matchReportFreshness, resumeName, company, resume } = result;
+  const { tailoring, earlierVersion, startBlocker, matchReportFreshness, resumeName, company } = result;
   return NextResponse.json({
     tailoring,
     earlierVersion,
@@ -51,6 +51,5 @@ export function tailoringResponse(result: TailoringResult): NextResponse {
     matchReportFreshness,
     resumeName,
     company,
-    resume,
   } satisfies TailoringResponse);
 }

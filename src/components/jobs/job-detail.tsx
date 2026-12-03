@@ -21,6 +21,8 @@ import {
   type TabKey,
 } from "@/lib/job-tabs";
 import { firstSentence } from "@/lib/match-report/sentence";
+import { matchReportEntry } from "@/lib/jobs/analysis-documents";
+import type { MadeFrom } from "@/components/jobs/match-report-view";
 import { useDocuments } from "@/hooks/use-documents";
 import { useJobTabRequest } from "@/hooks/use-job-tab-request";
 import { statusColors, statusIcon, statusLabel } from "@/lib/jobs/statuses";
@@ -139,13 +141,14 @@ function JobDetailContent({ job }: { job: UserJob }) {
   const updateStatus = useUpdateJobStatus();
   const startTailoring = useStartTailoring(job.id);
   const { prepareAll } = usePrepareSection(job.id);
-  // Until the Tailoring loads, the next step isn't known (Start tailoring or Work through).
-  const nextStep = useJobTailoring(job).isPending ? null : route.nextStep;
+  const { nextStep, highPoint } = route;
+  const jobResumeName = useJobTailoring(job).data?.resumeName ?? null;
 
   // The report run whose arrival is playing in this view. It plays once per
   // run, the first time Match is open while the run's arrival is unseen, and
   // stays for this view after it's recorded as seen.
-  const generatedAt = job.analysis_documents?.match_analysis?.generated_at ?? null;
+  const made = matchReportEntry(job);
+  const generatedAt = made?.generated_at ?? null;
   const [arrivalRun, setArrivalRun] = useState<string | null>(null);
   const arriving = arrivalRun !== null && arrivalRun === generatedAt;
   useEffect(() => {
@@ -177,10 +180,6 @@ function JobDetailContent({ job }: { job: UserJob }) {
   }
 
   // Perfect and Strong reports made from the Job's Resume now head the Match Stop.
-  const highPoint =
-    route.match.state.kind === "rated" && (route.match.state.label === "perfect" || route.match.state.label === "strong")
-      ? route.match.state.label
-      : null;
   const matchHeader =
     highPoint && job.match_report ? (
       arriving ? (
@@ -198,6 +197,17 @@ function JobDetailContent({ job }: { job: UserJob }) {
   const uploadedDocuments =
     documents?.filter((d) => d.source === "uploaded") ?? [];
   const hasResume = uploadedDocuments.some((d) => d.document_type === "resume");
+
+  // The Match Report always says what it was made from. A report saved without
+  // its Resume's name takes the name of that Resume now, else the Job's Resume.
+  const madeFrom: MadeFrom = {
+    generatedAt: generatedAt ?? "",
+    resumeName:
+      made?.resume_name ||
+      documents?.find((d) => d.id === made?.resume_id)?.display_name ||
+      jobResumeName ||
+      "your Resume",
+  };
 
   const listing = job.job_listing;
   const StatusIcon = statusIcon(job.status);
@@ -350,7 +360,9 @@ function JobDetailContent({ job }: { job: UserJob }) {
                 {...(type === "match_analysis" && {
                   report: job.match_report,
                   job,
+                  madeFrom,
                   header: matchHeader,
+                  failed: matchRun === "failed",
                   legacyNotice:
                     "This is an older analysis. Re-analyze to get the new match report with a requirements checklist and search words.",
                 })}

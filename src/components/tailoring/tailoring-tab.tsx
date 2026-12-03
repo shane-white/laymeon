@@ -3,9 +3,10 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Check, Loader2, RefreshCw } from "lucide-react";
+import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { CheckCircle } from "@/components/check-circle";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { UserJob } from "@/hooks/use-jobs";
 import type { StartBlocker } from "@/lib/tailoring/tailoring";
@@ -98,9 +99,7 @@ function StartState({ blocker, onStart }: { blocker: StartBlocker | null; onStar
 function NothingToTailor({ nextStep, onTailorAnyway }: { nextStep?: ReactNode; onTailorAnyway?: () => void }) {
   return (
     <Centered>
-      <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-sage text-ink">
-        <Check className="size-5" strokeWidth={3} />
-      </span>
+      <CheckCircle size="md" />
       <div className="flex max-w-md flex-col gap-1">
         <h2 className="text-base font-semibold">Nothing to tailor</h2>
         <p className="text-sm text-muted-foreground">

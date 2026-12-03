@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, type ReactNode } from "react";
-import { AlertTriangle, Check, Loader2, Plus, X } from "lucide-react";
+import { AlertTriangle, Loader2, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -11,6 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { CheckCircle } from "@/components/check-circle";
 import { RatingDot, type RatingFill } from "@/components/rating-dot";
 import { TONE_TEXT, type Tone } from "@/components/status-colors";
 import type { ExtraTabKey, Route, StopKey, TabKey } from "@/lib/job-tabs";
@@ -42,7 +43,7 @@ export const EXTRA_TAB_INFO: Record<ExtraTabKey, { label: string; description: s
 
 /**
  * How a Stop's state reads: its word, the tone of its symbol, and what the
- * marker shows. `busy` spins; `attention` is out of date or failed.
+ * marker shows. `busy` spins; `attention` is an Earlier version, another Resume, or failed.
  */
 interface StopStatus {
   text: string;
@@ -60,6 +61,14 @@ const RATING: Record<OverallLabel, { text: string; tone: Tone; fill: RatingFill 
   weak: { text: "Weak", tone: "absent", fill: "empty" },
 };
 
+/**
+ * A Match Report or Suggestions that no longer match the Job's Resume: an
+ * Earlier version, or made from another Resume. `detail` says what changed.
+ */
+function freshnessStatus(kind: "earlier_version" | "other_resume", detail: string): StopStatus {
+  return { text: kind === "earlier_version" ? "Earlier version" : "Other Resume", detail, tone: "partial", marker: "attention" };
+}
+
 function matchStatus(state: MatchState): StopStatus {
   switch (state.kind) {
     case "not_run":
@@ -75,19 +84,9 @@ function matchStatus(state: MatchState): StopStatus {
       return { text: r.text, detail: `${r.text} match`, tone: r.tone, dot: r.fill, marker: "done" };
     }
     case "earlier_version":
-      return {
-        text: "Earlier version",
-        detail: "Your Resume has changed since this report was made.",
-        tone: "partial",
-        marker: "attention",
-      };
+      return freshnessStatus(state.kind, "Your Resume has changed since this report was made.");
     case "other_resume":
-      return {
-        text: "Other Resume",
-        detail: "Made from another Resume than the one this Job uses now.",
-        tone: "partial",
-        marker: "attention",
-      };
+      return freshnessStatus(state.kind, "Made from another Resume than the one this Job uses now.");
   }
 }
 
@@ -112,19 +111,9 @@ function suggestionsStatus(state: SuggestionsState): StopStatus {
     case "nothing_to_tailor":
       return { text: "Nothing to tailor", tone: "good", marker: "done" };
     case "earlier_version":
-      return {
-        text: "Earlier version",
-        detail: "The Match Report or Resume has changed since these Suggestions were made.",
-        tone: "partial",
-        marker: "attention",
-      };
+      return freshnessStatus(state.kind, "The Match Report or Resume has changed since these Suggestions were made.");
     case "other_resume":
-      return {
-        text: "Other Resume",
-        detail: "The Match Report was made from another Resume than the one this Job uses now.",
-        tone: "partial",
-        marker: "attention",
-      };
+      return freshnessStatus(state.kind, "The Match Report was made from another Resume than the one this Job uses now.");
   }
 }
 
@@ -136,9 +125,9 @@ function interviewPrepStatus(state: InterviewPrepStopState): StopStatus {
       return { text: "Researching…", tone: null, marker: "busy" };
     case "ready":
       return { text: "Ready", tone: "good", marker: "done" };
-    case "hints_out_of_date":
+    case "hints_earlier_version":
       return {
-        text: "Hints out of date",
+        text: "Hints: Earlier version",
         detail: "Your Career Story has changed since some Practice hints were written.",
         tone: "partial",
         marker: "done",
@@ -169,13 +158,7 @@ function Marker({ number, status, finished }: { number: number; status: StopStat
       </span>
     );
   }
-  if (finished) {
-    return (
-      <span aria-hidden className={cn(base, "bg-sage text-ink")}>
-        <Check className="size-3" strokeWidth={3} />
-      </span>
-    );
-  }
+  if (finished) return <CheckCircle size="sm" />;
   if (status.marker === "attention") {
     return (
       <span aria-hidden className={cn(base, "border-[1.5px] border-current", TONE_TEXT[status.tone ?? "partial"])}>
@@ -254,11 +237,7 @@ export function RouteStrip({ route, extraTabs, onAdd, onClose, arriving = false 
           </TabsTrigger>
           {stops.map(({ key, status, finished }, i) => (
             <Fragment key={key}>
-              {/* Description is the start: the line fills up to a Stop once every Stop before it is finished too. */}
-              <Segment
-                filled={finished && stops.slice(0, i).every((s) => s.finished)}
-                draw={arriving && key === "match"}
-              />
+              <Segment filled={route.line[key]} draw={arriving && key === "match"} />
               <StopTab number={i + 1} label={STOP_LABEL[key]} value={STOP_TAB[key]} status={status} finished={finished} />
             </Fragment>
           ))}

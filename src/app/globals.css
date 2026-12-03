@@ -219,9 +219,10 @@
     transform: scaleX(0);
   }
 }
+/* Starts already readable (craft floor, Motion): it settles in rather than fading in. */
 @keyframes arrival-rise {
   from {
-    opacity: 0;
+    opacity: 0.7;
     transform: translateY(12px);
   }
 }
