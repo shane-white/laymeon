@@ -1,14 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import type { UserJob } from "@/hooks/use-jobs";
-import { useDocuments } from "@/hooks/use-documents";
 import { getRoute, type MatchRun, type Route, type RouteInput } from "@/lib/job-tabs";
 import { SECTION_KEYS } from "@/lib/interview-prep/interview-prep";
 import { hasEarlierHint } from "@/lib/interview-prep/practice/cards";
 import { overallLabelOf } from "@/lib/match-report/label";
-import { tailoringKey, usePendingStart, useTailoring } from "@/components/tailoring/use-tailoring";
+import { useJobTailoring, usePendingStart } from "@/components/tailoring/use-tailoring";
 import { useInterviewPrep } from "@/components/interview-prep/use-interview-prep";
 
 /** The Job's structured Match Report as the Route reads it, with its label worked out as the report shows it. */
@@ -33,25 +30,10 @@ function routeMatchReport(job: UserJob): RouteInput["matchReport"] {
  * running. `matchRun` is the Match Report run in the open page.
  */
 export function useJobRoute(job: UserJob, matchRun: MatchRun): Route {
-  const queryClient = useQueryClient();
-  const tailoring = useTailoring(job.id).data;
+  // Reloaded when the Job's Resume or Match Report changes.
+  const tailoring = useJobTailoring(job).data;
   const pendingStart = usePendingStart(job.id);
   const prep = useInterviewPrep(job.id).data;
-  const { data: documents } = useDocuments();
-
-  // The Tailoring (and how the Match Report stands against the Job's Resume)
-  // follows the Job's Resume and Match Report: reload it when either changes.
-  const resumeVersions = (documents ?? [])
-    .filter((d) => d.document_type === "resume")
-    .map((d) => `${d.id}@${d.updated_at}`)
-    .join(",");
-  const sources = `${job.resume_document_id}|${job.analysis_documents?.match_analysis?.generated_at}|${resumeVersions}`;
-  const lastSources = useRef(sources);
-  useEffect(() => {
-    if (lastSources.current === sources) return;
-    lastSources.current = sources;
-    void queryClient.invalidateQueries({ queryKey: tailoringKey(job.id) });
-  }, [sources, job.id, queryClient]);
 
   const careerStoryHash = prep?.careerStoryHash ?? null;
   const sections = prep?.prep?.sections;

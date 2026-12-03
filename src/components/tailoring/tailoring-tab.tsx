@@ -17,7 +17,7 @@ import {
   useDecide,
   usePendingStart,
   useStartTailoring,
-  useTailoring,
+  useJobTailoring,
   type StartVariables,
 } from "./use-tailoring";
 import { BRAND_NAME } from "@/lib/brand";
@@ -137,7 +137,7 @@ function EarlierVersionNotice({
  */
 export function TailoringTab({ job }: { job: UserJob }) {
   const queryClient = useQueryClient();
-  const query = useTailoring(job.id);
+  const query = useJobTailoring(job);
   const start = useStartTailoring(job.id);
   const pending = usePendingStart(job.id);
   const decide = useDecide(job.id);

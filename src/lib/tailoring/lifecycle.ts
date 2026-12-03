@@ -94,6 +94,7 @@ function state(job: TailoringJob, tailoring: Tailoring | null): TailoringState {
     tailoring,
     earlierVersion: tailoring ? isEarlierVersion(tailoring, job) : false,
     startBlocker: startBlocker(job),
+    matchReportFreshness: matchReportFreshness(job),
     resumeName: job.resume?.name ?? null,
     company: job.company,
     resume: job.resume && { id: job.resume.id, contentHash: job.resume.contentHash, updatedAt: job.resume.updatedAt },

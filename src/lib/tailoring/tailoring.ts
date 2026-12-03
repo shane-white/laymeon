@@ -7,6 +7,7 @@
  */
 import type { CareerStoryRef, MatchReport, Requirement } from "@/lib/match-report/schema";
 import type { CareerProfile } from "@/lib/profile/schema";
+import type { MatchReportFreshness } from "./lifecycle";
 
 /** Bump when the stored shape of a Tailoring changes. */
 export const TAILORING_VERSION = 1;
@@ -286,6 +287,8 @@ export interface TailoringState {
   earlierVersion: boolean;
   /** Why starting (or starting over) would fail, or null if it can start. */
   startBlocker: StartBlocker | null;
+  /** How the Job's Match Report stands against the Job's Resume now (see `matchReportFreshness`). */
+  matchReportFreshness: MatchReportFreshness;
   /** The Job's current Resume's name, or null if it has none. For naming the download. */
   resumeName: string | null;
   /** The Job's company, or null if it's unknown. */
