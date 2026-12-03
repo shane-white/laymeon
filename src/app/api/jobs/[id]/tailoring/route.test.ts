@@ -15,6 +15,7 @@ import {
 } from "@/lib/tailoring/testing";
 import type { TailoringDeps } from "@/lib/tailoring/tailoring";
 import { GET, PATCH, POST } from "./route";
+import { POST as TAKE_OUTPUT } from "./output-taken/route";
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
 vi.mock("@/lib/tailoring/deps", () => ({ tailoringDeps: vi.fn() }));
@@ -62,6 +63,7 @@ describe("/api/jobs/[id]/tailoring", () => {
       startBlocker: null,
       resumeName: "PM Resume",
       company: "Acme",
+      resume: { id: "resume-1", contentHash: "hash-1", updatedAt: "2026-11-01T00:00:00.000Z" },
     });
   });
 
@@ -143,5 +145,23 @@ describe("/api/jobs/[id]/tailoring", () => {
       expect(response.status).toBe(400);
       expect(await response.json()).toMatchObject({ kind: "invalid_decision" });
     });
+  });
+});
+
+describe("/api/jobs/[id]/tailoring/output-taken", () => {
+  it("needs a signed-in user", async () => {
+    signIn(null);
+    expect((await TAKE_OUTPUT(post(), params())).status).toBe(401);
+  });
+
+  it("records that an output was taken from the Job's Tailoring", async () => {
+    await POST(post(), params());
+    const response = await TAKE_OUTPUT(post(), params());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ tailoring: { outputTakenAt: expect.any(String) } });
+  });
+
+  it("is not found before a Tailoring is started", async () => {
+    expect((await TAKE_OUTPUT(post(), params())).status).toBe(404);
   });
 });

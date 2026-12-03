@@ -39,16 +39,52 @@ export function getTabsWithContent(job: JobContent): TabKey[] {
   return tabs;
 }
 
+/** Description, then the three Stops of the Route, in order. They show on every Job and can't be closed. */
+export const ROUTE_TABS = ["description", "match_analysis", "resume_suggestions", "interview_prep"] as const satisfies readonly TabKey[];
+
+/** Tabs added with +. They can be closed; closing one only hides it on this device. */
+export const EXTRA_TABS = ["cover_letter_suggestions", "notes"] as const satisfies readonly TabKey[];
+export type ExtraTabKey = (typeof EXTRA_TABS)[number];
+
+export function isClosable(tab: TabKey): tab is ExtraTabKey {
+  return (EXTRA_TABS as readonly TabKey[]).includes(tab);
+}
+
 /**
- * Open tabs for a job: Description first, then the tabs remembered in this
- * browser (in their stored order), then any tab with saved content not already open.
+ * Open tabs for a job: Description and the three Stops, then the extra tabs
+ * remembered in this browser (in their stored order), then any extra tab
+ * with saved content that wasn't closed on this device.
  */
-export function getInitialTabs(job: JobContent, storedTabs: TabKey[] | null): TabKey[] {
-  const tabs: TabKey[] = ["description"];
-  for (const tab of [...(storedTabs ?? []), ...getTabsWithContent(job)]) {
-    if (!tabs.includes(tab)) tabs.push(tab);
+export function getInitialTabs(job: JobContent, storedTabs: TabKey[] | null, closedTabs: ExtraTabKey[]): TabKey[] {
+  const tabs: TabKey[] = [...ROUTE_TABS];
+  const withContent = getTabsWithContent(job).filter((tab) => !closedTabs.includes(tab as ExtraTabKey));
+  for (const tab of [...(storedTabs ?? []), ...withContent]) {
+    if (isClosable(tab) && !tabs.includes(tab)) tabs.push(tab);
   }
   return tabs;
+}
+
+/** The extra tabs closed on this device, with `tab` added once. */
+export function withTabClosed(closed: ExtraTabKey[], tab: ExtraTabKey): ExtraTabKey[] {
+  return closed.includes(tab) ? closed : [...closed, tab];
+}
+
+/** The extra tabs closed on this device, without `tab`, which was added again. */
+export function withTabAdded(closed: ExtraTabKey[], tab: TabKey): ExtraTabKey[] {
+  return closed.filter((t) => t !== tab);
+}
+
+/** The extra tabs closed on this device (as stored in localStorage). Anything unreadable counts as none. */
+export function parseClosedTabs(stored: string | null): ExtraTabKey[] {
+  if (!stored) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stored);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) return [];
+  return parsed.filter((tab): tab is ExtraTabKey => typeof tab === "string" && isClosable(tab as TabKey));
 }
 
 /**

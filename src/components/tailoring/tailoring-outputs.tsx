@@ -13,6 +13,7 @@ import {
 import { copyPrompt, downloadName, outputEditCounts, tailoredMarkdown } from "@/lib/tailoring/outputs";
 import type { Tailoring } from "@/lib/tailoring/tailoring";
 import { plural } from "@/lib/utils";
+import { useTakeOutput } from "./use-tailoring";
 import { acceptedCount } from "./view";
 
 /** What the view gives the outputs menu: the button that opens it, and the side it opens on. */
@@ -67,10 +68,12 @@ function Output({ icon, title, description, onSelect }: OutputProps) {
 export function TailoringOutputs({ tailoring, resumeName, company, side, children }: TailoringOutputsProps) {
   const { accepted } = acceptedCount(tailoring.items);
   const { promptEdits, downloadEdits } = outputEditCounts(tailoring);
+  const takeOutput = useTakeOutput(tailoring.jobId);
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(copyPrompt(tailoring));
+      if (promptEdits > 0) takeOutput(tailoring);
       toast.success(
         promptEdits === 0
           ? "Prompt copied, but it has no edits yet. Accept a Suggestion to add one."
@@ -83,6 +86,7 @@ export function TailoringOutputs({ tailoring, resumeName, company, side, childre
 
   function download() {
     saveFile(downloadName(resumeName, company), tailoredMarkdown(tailoring), "text/markdown;charset=utf-8");
+    if (downloadEdits > 0) takeOutput(tailoring);
   }
 
   return (

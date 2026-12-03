@@ -96,6 +96,7 @@ function state(job: TailoringJob, tailoring: Tailoring | null): TailoringState {
     startBlocker: startBlocker(job),
     resumeName: job.resume?.name ?? null,
     company: job.company,
+    resume: job.resume && { id: job.resume.id, contentHash: job.resume.contentHash, updatedAt: job.resume.updatedAt },
   };
 }
 
@@ -260,6 +261,29 @@ export async function startOver(deps: TailoringDeps, jobId: string): Promise<Tai
   const job = await findJob(deps, jobId);
   if (isFailure(job)) return job;
   return makeTailoring(deps, job);
+}
+
+/**
+ * Records that the user took an output (Copy prompt or Download Markdown)
+ * with at least one edit from the Job's Tailoring for its current Resume. It
+ * keeps the Suggestions Stop finished; the first time is kept. Starting over
+ * forgets it.
+ */
+export async function takeOutput(deps: TailoringDeps, jobId: string): Promise<TailoringResult> {
+  const job = await findJob(deps, jobId);
+  if (isFailure(job)) return job;
+  const tailoring = await findTailoring(deps, job);
+  if (isFailure(tailoring)) return tailoring;
+  if (!tailoring) return failure("not_found", "This Job has no Tailoring.");
+  if (tailoring.outputTakenAt) return state(job, tailoring);
+  let saved: Tailoring | null;
+  try {
+    saved = await deps.store.markOutputTaken(tailoring.id);
+  } catch (err) {
+    console.error("Couldn't record that a Tailoring's output was taken", err);
+    return failure("save_failed", "Couldn't save that you took this output.");
+  }
+  return saved ? state(job, saved) : failure("not_found", "This Job has no Tailoring.");
 }
 
 /** The decision as it's saved, or why it can't be made on the item. */

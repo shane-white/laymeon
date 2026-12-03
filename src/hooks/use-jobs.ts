@@ -28,9 +28,9 @@ export interface UserJob {
   match_report: MatchReport | null;
   /**
    * When the Match Report's arrival panel was seen; a rerun after this hasn't
-   * been. Missing until the `job_route_state` migration is applied.
+   * been. Null if it hasn't been seen.
    */
-  match_report_seen_at?: string | null;
+  match_report_seen_at: string | null;
   cover_letter_suggestions: string | null;
   /** The older free-text Interview Suggestions, shown read-only until the Job has an Interview Prep. */
   interview_suggestions: string | null;

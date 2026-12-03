@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { getInitialTabs, getOpeningTab, getTabsWithContent, parseStoredTab, parseStoredTabs } from "./tabs";
+import {
+  getInitialTabs,
+  getOpeningTab,
+  getTabsWithContent,
+  isClosable,
+  parseClosedTabs,
+  parseStoredTab,
+  parseStoredTabs,
+  withTabAdded,
+  withTabClosed,
+  type TabKey,
+} from "./tabs";
 import type { MatchReport } from "@/lib/match-report/schema";
 
 const emptyJob = {
@@ -49,41 +60,69 @@ describe("getTabsWithContent", () => {
   });
 });
 
+const STOPS = ["description", "match_analysis", "resume_suggestions", "interview_prep"];
+
 describe("getInitialTabs", () => {
-  it("defaults to Description only", () => {
-    expect(getInitialTabs(emptyJob, null)).toEqual(["description"]);
+  it("shows Description and the three Stops on every Job", () => {
+    expect(getInitialTabs(emptyJob, null, [])).toEqual(STOPS);
   });
 
-  it("adds tabs with content when nothing is stored", () => {
-    expect(getInitialTabs({ ...emptyJob, match_analysis: "a", notes: "n" }, null)).toEqual([
-      "description",
-      "match_analysis",
+  it("adds extra tabs with content when nothing is stored", () => {
+    expect(getInitialTabs({ ...emptyJob, cover_letter_suggestions: "c", notes: "n" }, null, [])).toEqual([
+      ...STOPS,
+      "cover_letter_suggestions",
       "notes",
     ]);
   });
 
-  it("keeps stored tabs in their order and appends missing content tabs", () => {
+  it("keeps stored extra tabs in their order and appends extra tabs with content", () => {
     expect(
-      getInitialTabs({ ...emptyJob, match_analysis: "a", notes: "n" }, [
-        "description",
-        "notes",
-        "interview_prep",
-      ]),
-    ).toEqual(["description", "notes", "interview_prep", "match_analysis"]);
+      getInitialTabs({ ...emptyJob, cover_letter_suggestions: "c" }, ["description", "notes", "interview_prep"], []),
+    ).toEqual([...STOPS, "notes", "cover_letter_suggestions"]);
   });
 
-  it("keeps a stored Resume Suggestions tab", () => {
-    expect(getInitialTabs(emptyJob, ["description", "resume_suggestions"])).toEqual([
-      "description",
-      "resume_suggestions",
-    ]);
-  });
-
-  it("always puts Description first and drops duplicates", () => {
-    expect(getInitialTabs(emptyJob, ["notes", "description", "notes"])).toEqual([
-      "description",
+  it("keeps the Stops in Route order whatever order they were stored in", () => {
+    expect(getInitialTabs(emptyJob, ["description", "interview_prep", "notes", "match_analysis"], [])).toEqual([
+      ...STOPS,
       "notes",
     ]);
+  });
+
+  it("doesn't reopen an extra tab with content that was closed on this device", () => {
+    expect(getInitialTabs({ ...emptyJob, notes: "n", cover_letter_suggestions: "c" }, null, ["notes"])).toEqual([
+      ...STOPS,
+      "cover_letter_suggestions",
+    ]);
+  });
+});
+
+describe("closing and adding extra tabs", () => {
+  it("remembers a closed extra tab, once", () => {
+    expect(withTabClosed(["notes"], "cover_letter_suggestions")).toEqual(["notes", "cover_letter_suggestions"]);
+    expect(withTabClosed(["notes"], "notes")).toEqual(["notes"]);
+  });
+
+  it("forgets it was closed when it's added again", () => {
+    expect(withTabAdded(["notes", "cover_letter_suggestions"], "notes")).toEqual(["cover_letter_suggestions"]);
+  });
+
+  it("only closes extra tabs: Description and the Stops can't be closed", () => {
+    expect(isClosable("notes")).toBe(true);
+    expect(isClosable("cover_letter_suggestions")).toBe(true);
+    for (const tab of STOPS) expect(isClosable(tab as TabKey)).toBe(false);
+  });
+});
+
+describe("parseClosedTabs", () => {
+  it("reads the extra tabs closed on this device", () => {
+    expect(parseClosedTabs('["notes"]')).toEqual(["notes"]);
+  });
+
+  it("ignores nothing saved, a broken value, and tabs that can't be closed", () => {
+    expect(parseClosedTabs(null)).toEqual([]);
+    expect(parseClosedTabs("{not json")).toEqual([]);
+    expect(parseClosedTabs('"notes"')).toEqual([]);
+    expect(parseClosedTabs('["notes","match_analysis","gone"]')).toEqual(["notes"]);
   });
 });
 
