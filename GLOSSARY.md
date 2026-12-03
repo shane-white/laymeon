@@ -72,7 +72,7 @@ A job posting the user has saved and is tracking, with its status: interested, a
 _Avoid_: Listing, application, posting
 
 **Match Report**:
-A structured comparison of one Resume against one Job, rated strong, partial or weak. Shown as "Resume Match Analysis".
+A structured comparison of one Resume against one Job, rated Perfect, Strong, Partial or Weak. Perfect means the Resume strongly meets every must-have Requirement. Shown as "Resume Match Analysis".
 _Avoid_: Job match, analysis
 
 **Requirement**:
@@ -102,6 +102,13 @@ What the user chooses for one item in a Tailoring: Accept, Edit, Reject, Skip or
 **Not had**:
 A Decision that the user lacks a missing Requirement or a Screener the Resume doesn't show, made with "I don't have this". It closes the item for this Tailoring, and nothing goes on the Resume.
 _Avoid_: Rejected, skipped, N/A
+
+**Route**:
+The steps the user takes for each Job, in order: the Match Report, then the Tailoring, then Interview Prep.
+_Avoid_: Workflow, pipeline, funnel
+
+**Stop**:
+One step on the Route. Each Stop has a state, and it's finished when the user has nothing left to do there.
 
 **Analyses**:
 The older free-text suggestions on a Job for the cover letter. Its free-text suggestions for the resume were retired: the Tailoring replaces them, and those for the interview were replaced by Interview Prep.
