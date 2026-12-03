@@ -1,5 +1,5 @@
 /**
- * Mocked AI: run Resume Match Analysis on a baseline Job with the AI route
+ * Mocked AI: run a Match Report on a baseline Job with the AI route
  * stubbed, and check the fixed Match Report renders. No Claude call.
  *
  * The UI ignores the analyze response: it refetches `GET /api/jobs` and renders
@@ -28,7 +28,7 @@ const REPORT: MatchReport = matchReportSchema.parse({
   nextSteps: [{ text: "Add a Terraform bullet if true.", relatesTo: "Terraform" }],
 });
 
-test("Resume Match Analysis renders a mocked Match Report", async ({ page }) => {
+test("The Resume Match tab renders a mocked Match Report", async ({ page }) => {
   // Set by the analyze mock: the user Job ID from its URL.
   let analyzedJobId: string | null = null;
 
@@ -53,9 +53,10 @@ test("Resume Match Analysis renders a mocked Match Report", async ({ page }) => 
   await page.getByRole("button").filter({ hasText: "Fleetwise" }).click();
   await expect(page.getByRole("heading", { name: "Data Engineer", level: 1 })).toBeVisible();
 
-  await page.getByRole("button", { name: "Add tab" }).click();
-  await page.getByRole("menuitem", { name: "Resume Match Analysis" }).click();
-  await expect(page.getByRole("tab", { name: "Resume Match Analysis" })).toHaveAttribute("aria-selected", "true");
+  // The tab's name carries its status too ("Resume Match, Not run").
+  const matchTab = page.getByRole("tab", { name: /^Resume Match/ });
+  await matchTab.click();
+  await expect(matchTab).toHaveAttribute("aria-selected", "true");
 
   // Disabled until the Documents load and show the persona has a Resume.
   const analyze = page.getByRole("button", { name: "Analyze", exact: true });

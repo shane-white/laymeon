@@ -27,15 +27,15 @@ const STOP_TAB: Record<StopKey, TabKey> = {
 };
 
 const STOP_LABEL: Record<StopKey, string> = {
-  match: "Match",
-  suggestions: "Suggestions",
+  match: "Resume Match",
+  suggestions: "Tailoring",
   interview_prep: "Interview Prep",
 };
 
 /** The extra tabs, as the Add tab menu describes them. */
 export const EXTRA_TAB_INFO: Record<ExtraTabKey, { label: string; description: string }> = {
   cover_letter_suggestions: {
-    label: "Cover Letter Suggestions",
+    label: "Cover Letter",
     description: "Ideas for a cover letter for this Job, from your Resume.",
   },
   notes: { label: "Notes", description: "Your own notes on this Job: contacts, dates, what you heard." },
@@ -173,17 +173,20 @@ function Marker({ number, status, finished }: { number: number; status: StopStat
   );
 }
 
-/** The Stop's status word, with its symbol. Visible on wide panes; read out with the tab's name always. */
+/**
+ * The Stop's status word, with its symbol, under the Stop's name. Shown once
+ * the pane has room for all three; read out with the tab's name always.
+ */
 function StatusText({ status }: { status: StopStatus }) {
   const icon = status.dot ? (
     <RatingDot fill={status.dot} className="size-2.5 border-2" />
   ) : status.marker === "attention" ? (
-    <AlertTriangle aria-hidden className="size-3.5" />
+    <AlertTriangle aria-hidden className="size-3" />
   ) : null;
   return (
     <span
       className={cn(
-        "sr-only items-center gap-1 text-xs font-normal @2xl/route:not-sr-only @2xl/route:inline-flex",
+        "sr-only items-center gap-1 text-xs leading-4 font-normal @lg/route:not-sr-only @lg/route:inline-flex",
         status.tone ? TONE_TEXT[status.tone] : "text-muted-foreground",
       )}
     >
@@ -209,6 +212,13 @@ function Segment({ filled, draw = false }: { filled: boolean; draw?: boolean }) 
   );
 }
 
+/**
+ * Every tab in the strip fills the strip's height and draws its underline on
+ * the strip's bottom edge, with its focus ring inset, so nothing pokes out of
+ * the scrolling row.
+ */
+const TRIGGER = "h-full flex-none focus-visible:-outline-offset-3 group-data-[orientation=horizontal]/tabs:after:bottom-0";
+
 interface RouteStripProps {
   route: Route;
   /** The extra tabs open on this device, in order. */
@@ -231,8 +241,8 @@ export function RouteStrip({ route, extraTabs, onAdd, onClose, arriving = false 
   return (
     <TooltipProvider delayDuration={400}>
       <div className="@container/route flex min-w-0 items-center gap-1 overflow-x-auto border-b px-1.5">
-        <TabsList variant="line" className="h-10 min-w-max flex-1 justify-start gap-0">
-          <TabsTrigger value="description" className="flex-none px-1.5">
+        <TabsList variant="line" className="min-w-max flex-1 justify-start gap-0 py-0 group-data-[orientation=horizontal]/tabs:h-12">
+          <TabsTrigger value="description" className={cn(TRIGGER, "px-1.5")}>
             Description
           </TabsTrigger>
           {stops.map(({ key, status, finished }, i) => (
@@ -268,10 +278,12 @@ function StopTab({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <TabsTrigger value={value} className="flex-none gap-1.5 px-1.5" data-finished={finished}>
+        <TabsTrigger value={value} className={cn(TRIGGER, "gap-2 px-1.5")} data-finished={finished}>
           <Marker number={number} status={status} finished={finished} />
-          <span>{label}</span>
-          <StatusText status={status} />
+          <span className="flex flex-col items-start leading-5">
+            <span>{label}</span>
+            <StatusText status={status} />
+          </span>
         </TabsTrigger>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6}>
@@ -288,7 +300,7 @@ function ExtraTab({ tab, onClose }: { tab: ExtraTabKey; onClose: () => void }) {
     <span className="group/extra relative inline-flex h-full flex-none items-center">
       <TabsTrigger
         value={tab}
-        className="flex-none pr-6 pl-1.5"
+        className={cn(TRIGGER, "pr-6 pl-1.5")}
         onKeyDown={(e) => {
           if (e.key === "Delete" || e.key === "Backspace") {
             e.preventDefault();

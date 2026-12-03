@@ -157,7 +157,7 @@ function EarlierVersionNotice({
 }
 
 /**
- * The Resume Suggestions tab: the Job's Tailoring, or what's needed to start
+ * The Tailoring tab: the Job's Tailoring, or what's needed to start
  * one. Starting runs the Match Report first when the Job needs one.
  */
 export function TailoringTab({

@@ -1,5 +1,5 @@
 /**
- * The Job's Route: the state of each Stop (Match, Suggestions, Interview
+ * The Job's Route: the state of each Stop (Resume Match, Tailoring, Interview
  * Prep), which Stop is next, and the next step the Match Stop offers. Pure:
  * the caller loads the Job's Match Report, Tailoring and Interview Prep and
  * passes what's in the page now (a Match Report running or failed).

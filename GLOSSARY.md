@@ -72,7 +72,7 @@ A job posting the user has saved and is tracking, with its status: interested, a
 _Avoid_: Listing, application, posting
 
 **Match Report**:
-A structured comparison of one Resume against one Job, rated Perfect, Strong, Partial or Weak. Perfect means the Resume strongly meets every must-have Requirement. Shown as "Resume Match Analysis".
+A structured comparison of one Resume against one Job, rated Perfect, Strong, Partial or Weak. Perfect means the Resume strongly meets every must-have Requirement. Its Stop's tab is "Resume Match".
 _Avoid_: Job match, analysis
 
 **Requirement**:
@@ -89,7 +89,7 @@ _Avoid_: Keywords
 A word-for-word quote from a Document that backs up a claim in a Match Report or the Career Story.
 
 **Tailoring**:
-Working one Resume against one Job's Match Report, one Suggestion at a time, to make a version of the Resume for that Job. Each Job and Resume pair has at most one.
+Working one Resume against one Job's Match Report, one Suggestion at a time, to make a version of the Resume for that Job. Each Job and Resume pair has at most one. Its Stop's tab is "Tailoring".
 _Avoid_: Revision, tailored resume
 
 **Suggestion**:
@@ -111,7 +111,7 @@ _Avoid_: Workflow, pipeline, funnel
 One step on the Route. Each Stop has a state, and it's finished when the user has nothing left to do there.
 
 **Analyses**:
-The older free-text suggestions on a Job for the cover letter. Its free-text suggestions for the resume were retired: the Tailoring replaces them, and those for the interview were replaced by Interview Prep.
+The older free-text suggestions on a Job for the cover letter, in its "Cover Letter" tab. Its free-text suggestions for the resume were retired: the Tailoring replaces them, and those for the interview were replaced by Interview Prep.
 
 **Interview Prep**:
 What Lay Me On gathers to help the user prepare for one Job's interviews: the company's interview process, a briefing on the company, and practice.

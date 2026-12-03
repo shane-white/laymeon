@@ -43,7 +43,7 @@ interface JobDetailProps {
   job: UserJob | null;
 }
 
-/** What the Match and Cover Letter Suggestions tabs say before and while they're generated. */
+/** What the Resume Match and Cover Letter tabs say before and while they're generated. */
 const ANALYSIS_OPTIONS = {
   match_analysis: {
     analyzeLabel: "Analyze",
