@@ -2,30 +2,23 @@
 
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-} from "@/components/ui/tabs";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Banknote,
-  BarChart3,
-  ExternalLink,
-  FileText,
-  MapPin,
-  Plus,
-} from "lucide-react";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { Banknote, BarChart3, ExternalLink, FileText, MapPin } from "lucide-react";
 import { formatLocation, formatSeniorityLevel } from "@/lib/jobs/details";
 import { useAnalyzeJob, type UserJob } from "@/hooks/use-jobs";
-import { getInitialTabs, parseStoredTabs, type TabKey } from "@/lib/job-tabs";
+import {
+  getInitialTabs,
+  getOpeningTab,
+  isClosable,
+  parseClosedTabs,
+  parseStoredTab,
+  parseStoredTabs,
+  withTabAdded,
+  withTabClosed,
+  type ExtraTabKey,
+  type MatchRun,
+  type TabKey,
+} from "@/lib/job-tabs";
 import { useDocuments } from "@/hooks/use-documents";
 import { useJobTabRequest } from "@/hooks/use-job-tab-request";
 import { statusColors, statusIcon, statusLabel } from "@/lib/jobs/statuses";
@@ -33,6 +26,8 @@ import { JobDescriptionTab } from "@/components/jobs/job-description-tab";
 import { AnalysisTab } from "@/components/jobs/analysis-tab";
 import { NotesTab } from "@/components/jobs/notes-tab";
 import { JobDocumentSelect } from "@/components/jobs/job-document-select";
+import { RouteStrip } from "@/components/jobs/route-strip";
+import { useJobRoute } from "@/components/jobs/use-job-route";
 import { TailoringTab } from "@/components/tailoring/tailoring-tab";
 import { InterviewPrepTab } from "@/components/interview-prep/interview-prep-tab";
 import { toast } from "sonner";
@@ -41,27 +36,45 @@ interface JobDetailProps {
   job: UserJob | null;
 }
 
-const TAB_OPTIONS = [
-  { key: "match_analysis" as const, label: "Resume Match Analysis", analyzeLabel: "Analyze", reanalyzeLabel: "Re-analyze", description: "Click 'Analyze' to see how well your resume matches this job: must-have requirements, search words recruiters use, and what to fix first. Requires an uploaded resume." },
-  { key: "resume_suggestions" as const, label: "Resume Suggestions" },
-  { key: "cover_letter_suggestions" as const, label: "Cover Letter Suggestions", analyzeLabel: "Get Suggestions", reanalyzeLabel: "Regenerate", description: "Click 'Get Suggestions' to get cover letter suggestions for this job. Requires an uploaded resume." },
-  { key: "interview_prep" as const, label: "Interview Prep" },
-  { key: "notes" as const, label: "Notes" },
-] as const;
+/** What the Match and Cover Letter Suggestions tabs say before and while they're generated. */
+const ANALYSIS_OPTIONS = {
+  match_analysis: {
+    analyzeLabel: "Analyze",
+    reanalyzeLabel: "Re-analyze",
+    description:
+      "Click 'Analyze' to see how well your resume matches this job: must-have requirements, search words recruiters use, and what to fix first. Requires an uploaded resume.",
+  },
+  cover_letter_suggestions: {
+    analyzeLabel: "Get Suggestions",
+    reanalyzeLabel: "Regenerate",
+    description: "Click 'Get Suggestions' to get cover letter suggestions for this job. Requires an uploaded resume.",
+  },
+} as const;
 
-function getStoredTabs(jobId: string): TabKey[] | null {
-  try {
-    return parseStoredTabs(localStorage.getItem(`job-tabs-${jobId}`));
-  } catch {
-    return null;
-  }
-}
+/**
+ * What this browser remembers about a Job's tabs, in localStorage: the open
+ * tabs (`job-tabs-<id>`), the extra tabs closed here (`job-tabs-closed-<id>`)
+ * and the tab last open (`job-tab-<id>`). When storage can't be used,
+ * nothing is remembered.
+ */
+const tabStorage = {
+  read(key: string): string | null {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  write(key: string, value: unknown) {
+    try {
+      localStorage.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
+    } catch {}
+  },
+};
 
-function storeJobTabs(jobId: string, tabs: TabKey[]) {
-  try {
-    localStorage.setItem(`job-tabs-${jobId}`, JSON.stringify(tabs));
-  } catch {}
-}
+const openTabsKey = (jobId: string) => `job-tabs-${jobId}`;
+const closedTabsKey = (jobId: string) => `job-tabs-closed-${jobId}`;
+const lastTabKey = (jobId: string) => `job-tab-${jobId}`;
 
 export function JobDetail({ job }: JobDetailProps) {
   if (!job) {
@@ -85,13 +98,37 @@ function requestedTab(jobId: string): TabKey | null {
 
 function JobDetailContent({ job }: { job: UserJob }) {
   const [initialRequest] = useState(() => requestedTab(job.id));
+  const [closedTabs, setClosedTabs] = useState<ExtraTabKey[]>(() => {
+    const closed = parseClosedTabs(tabStorage.read(closedTabsKey(job.id)));
+    return initialRequest ? withTabAdded(closed, initialRequest) : closed;
+  });
   const [openTabs, setOpenTabs] = useState<TabKey[]>(() => {
-    const tabs = getInitialTabs(job, getStoredTabs(job.id));
+    const tabs = getInitialTabs(job, parseStoredTabs(tabStorage.read(openTabsKey(job.id))), closedTabs);
     return initialRequest && !tabs.includes(initialRequest) ? [...tabs, initialRequest] : tabs;
   });
-  const [activeTab, setActiveTab] = useState<TabKey>(initialRequest ?? "description");
+  const [activeTab, setActiveTab] = useState<TabKey>(() => {
+    const last = parseStoredTab(tabStorage.read(lastTabKey(job.id)));
+    return getOpeningTab({
+      requested: initialRequest,
+      // A tab closed on this device since doesn't open.
+      last: last && openTabs.includes(last) ? last : null,
+      hasMatchReport: !!job.match_report,
+    });
+  });
   const analyzeJob = useAnalyzeJob();
   const { data: documents } = useDocuments();
+
+  // Failed stays on the Match Stop until the next attempt, or until another
+  // Job is opened (this component is keyed on the Job).
+  const analyzingMatch = analyzeJob.variables?.id === job.id && analyzeJob.variables.type === "match_analysis";
+  const matchRun: MatchRun = !analyzingMatch
+    ? "idle"
+    : analyzeJob.isPending
+      ? "running"
+      : analyzeJob.isError
+        ? "failed"
+        : "idle";
+  const route = useJobRoute(job, matchRun);
 
   const uploadedDocuments =
     documents?.filter((d) => d.source === "uploaded") ?? [];
@@ -110,25 +147,44 @@ function JobDetailContent({ job }: { job: UserJob }) {
     level && { icon: BarChart3, label: "Level", text: level },
   ].filter((d) => !!d);
 
-  const availableTabs = TAB_OPTIONS.filter(
-    (t) => !openTabs.includes(t.key),
-  );
+  function selectTab(key: TabKey) {
+    setActiveTab(key);
+    tabStorage.write(lastTabKey(job.id), key);
+  }
 
   function showTab(key: TabKey) {
     setOpenTabs((tabs) => {
       if (tabs.includes(key)) return tabs;
       const next = [...tabs, key];
-      storeJobTabs(job.id, next);
+      tabStorage.write(openTabsKey(job.id), next);
       return next;
     });
-    setActiveTab(key);
+    setClosedTabs((closed) => {
+      const next = withTabAdded(closed, key);
+      tabStorage.write(closedTabsKey(job.id), next);
+      return next;
+    });
+    selectTab(key);
+  }
+
+  /** Hides an extra tab on this device. Its content stays saved and comes back when it's added again. */
+  function closeTab(key: ExtraTabKey) {
+    const open = openTabs.filter((t) => t !== key);
+    const closed = withTabClosed(closedTabs, key);
+    setOpenTabs(open);
+    setClosedTabs(closed);
+    tabStorage.write(openTabsKey(job.id), open);
+    tabStorage.write(closedTabsKey(job.id), closed);
+    if (activeTab === key) selectTab("description");
   }
 
   // Take a tab request made before this Job was shown, then listen for later ones.
   useEffect(() => {
     if (initialRequest) {
       useJobTabRequest.getState().clear();
-      storeJobTabs(job.id, openTabs);
+      tabStorage.write(openTabsKey(job.id), openTabs);
+      tabStorage.write(closedTabsKey(job.id), closedTabs);
+      tabStorage.write(lastTabKey(job.id), initialRequest);
     }
     return useJobTabRequest.subscribe(() => {
       const tab = requestedTab(job.id);
@@ -139,7 +195,6 @@ function JobDetailContent({ job }: { job: UserJob }) {
     // Runs once per Job: JobDetailContent is keyed on it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -192,48 +247,10 @@ function JobDetailContent({ job }: { job: UserJob }) {
 
       <Tabs
         value={activeTab}
-        onValueChange={(v) => setActiveTab(v as TabKey)}
-        className="flex min-h-0 flex-1 flex-col"
+        onValueChange={(v) => selectTab(v as TabKey)}
+        className="flex min-h-0 flex-1 flex-col gap-0"
       >
-        <div className="flex items-center border-b px-2">
-          <TabsList variant="line" className="h-9">
-            <TabsTrigger value="description">Description</TabsTrigger>
-            {openTabs
-              .filter((t) => t !== "description")
-              .map((tabKey) => {
-                const opt = TAB_OPTIONS.find((o) => o.key === tabKey);
-                return (
-                  <TabsTrigger key={tabKey} value={tabKey}>
-                    {opt?.label ?? tabKey}
-                  </TabsTrigger>
-                );
-              })}
-          </TabsList>
-          {availableTabs.length > 0 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Add tab"
-                  className="ml-1 h-7 w-7 shrink-0"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                {availableTabs.map((t) => (
-                  <DropdownMenuItem
-                    key={t.key}
-                    onClick={() => showTab(t.key)}
-                  >
-                    {t.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
+        <RouteStrip route={route} extraTabs={openTabs.filter(isClosable)} onAdd={showTab} onClose={closeTab} />
 
         <TabsContent value="description" className="flex min-h-0 flex-1 flex-col">
           <JobDescriptionTab description={listing.description} />
@@ -248,7 +265,7 @@ function JobDetailContent({ job }: { job: UserJob }) {
         </TabsContent>
 
         {(["match_analysis", "cover_letter_suggestions"] as const).map((type) => {
-          const opt = TAB_OPTIONS.find((o) => o.key === type)!;
+          const opt = ANALYSIS_OPTIONS[type];
           return (
             <TabsContent key={type} value={type} className="flex min-h-0 flex-1 flex-col">
               <AnalysisTab
@@ -270,9 +287,9 @@ function JobDetailContent({ job }: { job: UserJob }) {
                 }
                 hasResume={hasResume}
                 generatedWith={job.analysis_documents?.[type]?.resume_name}
-                analyzeLabel={"analyzeLabel" in opt ? opt.analyzeLabel : ""}
-                reanalyzeLabel={"reanalyzeLabel" in opt ? opt.reanalyzeLabel : ""}
-                description={"description" in opt ? opt.description : ""}
+                analyzeLabel={opt.analyzeLabel}
+                reanalyzeLabel={opt.reanalyzeLabel}
+                description={opt.description}
               />
             </TabsContent>
           );
