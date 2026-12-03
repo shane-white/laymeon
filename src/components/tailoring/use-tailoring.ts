@@ -145,3 +145,22 @@ export function useDecide(jobId: string) {
     [jobId, queryClient],
   );
 }
+
+/**
+ * Records that the user took an output with at least one edit, which keeps
+ * the Suggestions Stop finished. Quiet: the output was already taken, so a
+ * failure to record it isn't worth interrupting the user for.
+ */
+export function useTakeOutput(jobId: string) {
+  const queryClient = useQueryClient();
+  return useCallback(
+    (tailoring: { outputTakenAt?: string | null }) => {
+      if (tailoring.outputTakenAt) return;
+      void fetch(`/api/jobs/${jobId}/tailoring/output-taken`, { method: "POST" })
+        .then((res) => readResponse(res, "Couldn't save that you took this output."))
+        .then((data) => queryClient.setQueryData(tailoringKey(jobId), data))
+        .catch((err) => console.error(err));
+    },
+    [jobId, queryClient],
+  );
+}

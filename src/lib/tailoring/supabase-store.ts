@@ -11,12 +11,13 @@ interface TailoringRow {
   items: TailoringItem[];
   match_report_generated_at: string;
   resume_content_hash: string;
+  output_taken_at: string | null;
   created_at: string;
   updated_at: string;
 }
 
 const COLUMNS =
-  "id, user_job_id, resume_document_id, version, markdown, items, match_report_generated_at, resume_content_hash, created_at, updated_at";
+  "id, user_job_id, resume_document_id, version, markdown, items, match_report_generated_at, resume_content_hash, output_taken_at, created_at, updated_at";
 
 function fromRow(row: TailoringRow): Tailoring {
   return {
@@ -28,6 +29,7 @@ function fromRow(row: TailoringRow): Tailoring {
     items: row.items,
     matchReportGeneratedAt: row.match_report_generated_at,
     resumeContentHash: row.resume_content_hash,
+    outputTakenAt: row.output_taken_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -69,6 +71,8 @@ export function supabaseTailoringStore(supabase: SupabaseClient, userId: string)
             items: tailoring.items,
             match_report_generated_at: tailoring.matchReportGeneratedAt,
             resume_content_hash: tailoring.resumeContentHash,
+            // A new or started-over Tailoring has had no output taken.
+            output_taken_at: null,
             updated_at: new Date().toISOString(),
           },
           { onConflict: "user_job_id,resume_document_id" },
@@ -90,6 +94,25 @@ export function supabaseTailoringStore(supabase: SupabaseClient, userId: string)
         .select(COLUMNS)
         .maybeSingle<TailoringRow>();
       if (error) throw new Error(`Couldn't save the Tailoring's decisions: ${error.message}`);
+      return data ? fromRow(data) : null;
+    },
+
+    async markOutputTaken(tailoringId) {
+      // Only the first time: a later output keeps when the first was taken.
+      const { error } = await supabase
+        .from("tailorings")
+        .update({ output_taken_at: new Date().toISOString() })
+        .eq("id", tailoringId)
+        .eq("user_id", userId)
+        .is("output_taken_at", null);
+      if (error) throw new Error(`Couldn't save that an output was taken: ${error.message}`);
+      const { data, error: readError } = await supabase
+        .from("tailorings")
+        .select(COLUMNS)
+        .eq("id", tailoringId)
+        .eq("user_id", userId)
+        .maybeSingle<TailoringRow>();
+      if (readError) throw new Error(`Couldn't load the Tailoring: ${readError.message}`);
       return data ? fromRow(data) : null;
     },
   };

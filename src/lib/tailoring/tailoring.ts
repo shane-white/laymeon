@@ -124,10 +124,9 @@ export interface Tailoring {
   resumeContentHash: string;
   /**
    * When the user first took an output (Copy prompt or Download Markdown)
-   * with at least one edit, or null. Missing until the `job_route_state`
-   * migration is applied and the store reads it.
+   * with at least one edit, or null. Starting over clears it.
    */
-  outputTakenAt?: string | null;
+  outputTakenAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -185,6 +184,11 @@ export interface TailoringStore {
    * that ID.
    */
   saveItems(tailoringId: string, items: TailoringItem[], readAt: string): Promise<Tailoring | null>;
+  /**
+   * Records that an output was taken from a saved Tailoring, now, unless one
+   * was already taken. Null if there's no Tailoring with that ID.
+   */
+  markOutputTaken(tailoringId: string): Promise<Tailoring | null>;
 }
 
 /** The signed-in user's Career Story. */
@@ -289,6 +293,8 @@ export interface TailoringState {
   resumeName: string | null;
   /** The Job's company, or null if it's unknown. */
   company: string | null;
+  /** Which version of which Resume the Job uses now, to tell how its Match Report stands against it. */
+  resume: Pick<TailoringResume, "id" | "contentHash" | "updatedAt"> | null;
 }
 
 export type TailoringResult = TailoringState | Failure;

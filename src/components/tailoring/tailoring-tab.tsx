@@ -141,6 +141,7 @@ export function TailoringTab({ job }: { job: UserJob }) {
   const start = useStartTailoring(job.id);
   const pending = usePendingStart(job.id);
   const decide = useDecide(job.id);
+  // The Job detail reloads the Tailoring when the Job's Resume or Match Report changes (see `useJobRoute`).
 
   if (pending) return <Preparing runMatchReport={pending.runMatchReport} />;
 

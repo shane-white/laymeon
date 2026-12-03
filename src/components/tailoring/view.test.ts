@@ -55,6 +55,7 @@ function tailoring(items: TailoringItem[], markdown = MARKDOWN): Tailoring {
     items,
     matchReportGeneratedAt: "2026-11-02T00:00:00.000Z",
     resumeContentHash: "hash-1",
+    outputTakenAt: null,
     createdAt: "2026-11-03T00:00:00.000Z",
     updatedAt: "2026-11-03T00:00:00.000Z",
   };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getTailoring, matchReportFreshness, startOver, startTailoring } from "./lifecycle";
+import { getTailoring, matchReportFreshness, startOver, startTailoring, takeOutput } from "./lifecycle";
 import { memoryCareerStory, memoryExampleWorks, memoryJobs, memoryTailoringStore, scriptedSteps, tailoringJob } from "./testing";
 import type { TailoringJob } from "./tailoring";
 
@@ -20,6 +20,7 @@ describe("getTailoring", () => {
       matchReportFreshness: "current",
       resumeName: "PM Resume",
       company: "Acme",
+      resume: { id: "resume-1", contentHash: "hash-1", updatedAt: "2026-11-01T00:00:00.000Z" },
     });
   });
 
@@ -37,7 +38,7 @@ describe("getTailoring", () => {
 
   it("has no Resume name when the Job has no Resume", async () => {
     const { deps } = setup(tailoringJob({ resume: null }));
-    expect(await getTailoring(deps, "job-1")).toMatchObject({ ok: true, resumeName: null, company: "Acme" });
+    expect(await getTailoring(deps, "job-1")).toMatchObject({ ok: true, resumeName: null, company: "Acme", resume: null });
   });
 
   it("says why a Tailoring can't be started", async () => {
@@ -217,6 +218,36 @@ describe("startOver", () => {
 
     expect(await startOver(deps, "job-1")).toMatchObject({ ok: false, kind: "match_report_earlier_version" });
     expect(store.tailorings()).toMatchObject([{ resumeContentHash: "hash-1" }]);
+  });
+});
+
+describe("takeOutput", () => {
+  it("records that an output was taken from the Job's Tailoring", async () => {
+    const { deps } = setup();
+    await startTailoring(deps, "job-1");
+    const result = await takeOutput(deps, "job-1");
+    expect(result).toMatchObject({ ok: true, tailoring: { outputTakenAt: expect.any(String) } });
+    expect(await getTailoring(deps, "job-1")).toMatchObject({ tailoring: { outputTakenAt: expect.any(String) } });
+  });
+
+  it("keeps when the first output was taken", async () => {
+    const { deps } = setup();
+    await startTailoring(deps, "job-1");
+    const first = await takeOutput(deps, "job-1");
+    const again = await takeOutput(deps, "job-1");
+    expect(again).toEqual(first);
+  });
+
+  it("fails when the Job has no Tailoring", async () => {
+    const { deps } = setup();
+    expect(await takeOutput(deps, "job-1")).toMatchObject({ ok: false, kind: "not_found" });
+  });
+
+  it("is forgotten when the Tailoring is started over", async () => {
+    const { deps } = setup();
+    await startTailoring(deps, "job-1");
+    await takeOutput(deps, "job-1");
+    expect(await startOver(deps, "job-1")).toMatchObject({ ok: true, tailoring: { outputTakenAt: null } });
   });
 });
 

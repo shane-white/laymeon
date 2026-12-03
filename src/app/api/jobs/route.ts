@@ -23,6 +23,7 @@ export async function GET() {
       custom_job_company,
       match_analysis,
       match_report,
+      match_report_seen_at,
       cover_letter_suggestions,
       interview_suggestions,
       notes,

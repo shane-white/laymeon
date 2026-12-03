@@ -146,8 +146,8 @@ export function memoryTailoringStore(options: MemoryTailoringStoreOptions = {}):
       const existing = findPair(tailoring.jobId, tailoring.resumeId);
       // Like the upsert on (user_job_id, resume_document_id): the row is replaced in place.
       const row: Tailoring = existing
-        ? { ...copy(tailoring), id: existing.id, createdAt: existing.createdAt, updatedAt: now }
-        : { ...copy(tailoring), id: `tailoring-${nextId++}`, createdAt: now, updatedAt: now };
+        ? { ...copy(tailoring), id: existing.id, outputTakenAt: null, createdAt: existing.createdAt, updatedAt: now }
+        : { ...copy(tailoring), id: `tailoring-${nextId++}`, outputTakenAt: null, createdAt: now, updatedAt: now };
       if (existing) saved[saved.indexOf(existing)] = row;
       else saved.push(row);
       return copy(row);
@@ -161,6 +161,13 @@ export function memoryTailoringStore(options: MemoryTailoringStoreOptions = {}):
       // Like the update conditional on updated_at: nothing is saved if it changed since it was read.
       if (index === -1 || saved[index].updatedAt !== readAt) return null;
       saved[index] = { ...saved[index], items: copy(items), updatedAt: writeTime() };
+      return copy(saved[index]);
+    },
+    async markOutputTaken(tailoringId: string) {
+      const index = saved.findIndex((t) => t.id === tailoringId);
+      if (index === -1) return null;
+      // Doesn't change updatedAt, like the production store: it isn't a change to the items.
+      saved[index] = { ...saved[index], outputTakenAt: saved[index].outputTakenAt ?? writeTime() };
       return copy(saved[index]);
     },
     tailorings: () => copy(saved),
