@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getInitialTabs, getTabsWithContent, parseStoredTabs } from "./job-tabs";
+import { getInitialTabs, getTabsWithContent, parseStoredTabs } from "./tabs";
 import type { MatchReport } from "@/lib/match-report/schema";
 
 const emptyJob = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getTailoring, startOver, startTailoring } from "./lifecycle";
+import { getTailoring, matchReportFreshness, startOver, startTailoring } from "./lifecycle";
 import { memoryCareerStory, memoryExampleWorks, memoryJobs, memoryTailoringStore, scriptedSteps, tailoringJob } from "./testing";
 import type { TailoringJob } from "./tailoring";
 
@@ -235,5 +235,33 @@ describe("when a step or the store fails", () => {
     const jobs = { find: async () => Promise.reject(new Error("db down")) };
     const deps = { jobs, store: memoryTailoringStore(), steps: scriptedSteps(), careerStory: memoryCareerStory(), exampleWorks: memoryExampleWorks() };
     expect(await getTailoring(deps, "job-1")).toMatchObject({ ok: false, kind: "load_failed" });
+  });
+});
+
+describe("matchReportFreshness", () => {
+  const job = tailoringJob();
+
+  it("is current when the report was made from the Job's Resume as it is now", () => {
+    expect(matchReportFreshness(job)).toBe("current");
+  });
+
+  it("is an Earlier version once the Resume's Source material has changed", () => {
+    expect(matchReportFreshness({ ...job, resume: { ...job.resume!, contentHash: "hash-2" } })).toBe("earlier_version");
+  });
+
+  it("is made from another Resume when the Job now uses a different Resume", () => {
+    expect(matchReportFreshness({ ...job, resume: { ...job.resume!, id: "resume-2" } })).toBe("other_resume");
+  });
+
+  it("falls back to dates for a report saved before its Resume's Source material was recorded", () => {
+    const old = { ...job.matchReport!, resumeContentHash: null };
+    expect(matchReportFreshness({ ...job, matchReport: old })).toBe("current");
+    const changedSince = { ...job.resume!, updatedAt: "2026-11-03T00:00:00.000Z" };
+    expect(matchReportFreshness({ resume: changedSince, matchReport: old })).toBe("earlier_version");
+  });
+
+  it("has nothing to compare without a report or a Resume", () => {
+    expect(matchReportFreshness({ ...job, matchReport: null })).toBe("none");
+    expect(matchReportFreshness({ ...job, resume: null })).toBe("none");
   });
 });

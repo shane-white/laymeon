@@ -13,12 +13,14 @@ import {
   type Decision,
   type ExampleWorkInput,
   type Failure,
+  type JobMatchReport,
   type StartBlocker,
   type Tailoring,
   type TailoringDeps,
   type TailoringItem,
   type TailoringJob,
   type TailoringResult,
+  type TailoringResume,
   type TailoringState,
 } from "./tailoring";
 
@@ -33,15 +35,38 @@ const STEP_FAILED_MESSAGE = "Couldn't prepare your Resume for tailoring. Please 
 const SUGGESTIONS_FAILED_MESSAGE = "Couldn't write Suggestions for your Resume. Please try again.";
 
 /**
- * Whether the Match Report was made from the Job's Resume as it is now. A
- * report saved before its Resume's Source material was recorded counts if the
+ * How the Job's Match Report stands against the Job's Resume now:
+ * - `current`: made from the Job's Resume as it is now.
+ * - `earlier_version`: made from the Job's Resume before it last changed.
+ * - `other_resume`: made from another Resume than the one the Job uses now.
+ * - `none`: the Job has no Match Report, or no Resume.
+ */
+export type MatchReportFreshness = "current" | "earlier_version" | "other_resume" | "none";
+
+/** What `matchReportFreshness` compares. */
+export interface FreshnessInput {
+  resume: Pick<TailoringResume, "id" | "contentHash" | "updatedAt"> | null;
+  matchReport: Pick<JobMatchReport, "resumeId" | "resumeContentHash" | "generatedAt"> | null;
+}
+
+/**
+ * How the Job's Match Report stands against the Job's Resume now. A report
+ * saved before its Resume's Source material was recorded is current if the
  * Resume hasn't changed since it was made.
  */
+export function matchReportFreshness({ resume, matchReport }: FreshnessInput): MatchReportFreshness {
+  if (!resume || !matchReport) return "none";
+  if (matchReport.resumeId !== resume.id) return "other_resume";
+  const current =
+    matchReport.resumeContentHash !== null
+      ? matchReport.resumeContentHash === resume.contentHash
+      : Date.parse(resume.updatedAt) <= Date.parse(matchReport.generatedAt);
+  return current ? "current" : "earlier_version";
+}
+
+/** Whether the Match Report was made from the Job's Resume as it is now. */
 function matchReportIsCurrent(job: TailoringJob): boolean {
-  const { resume, matchReport } = job;
-  if (!resume || !matchReport || matchReport.resumeId !== resume.id) return false;
-  if (matchReport.resumeContentHash !== null) return matchReport.resumeContentHash === resume.contentHash;
-  return Date.parse(resume.updatedAt) <= Date.parse(matchReport.generatedAt);
+  return matchReportFreshness(job) === "current";
 }
 
 /** Why a Tailoring can't be started for the Job now, or null if it can. */
