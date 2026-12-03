@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T16:46:33.465Z",
+  "generatedAt": "2026-12-03T13:20:24.241Z",
   "title": "Design System: Lay Me On",
   "extensions": {
     "colorMeta": {
@@ -441,7 +441,7 @@
       "kind": "card",
       "refersTo": "panel",
       "description": "Parchment panel on navy with the panel drop; Match Report rows with rating shapes and quoted Evidence.",
-      "html": "<div class=\"ds-panel-ground\"><article class=\"ds-panel\"><p class=\"ds-panel-title\">Lead Product Designer · Acme Clinics</p><div class=\"ds-row\"><div class=\"ds-row-head\"><span class=\"ds-req\">Design systems</span><span class=\"ds-rating ds-strong\"><i></i>Strong</span></div><blockquote class=\"ds-evidence\">\"Built and maintained the component library used across four product teams.\"<cite>Resume · 2025</cite></blockquote></div><div class=\"ds-row\"><div class=\"ds-row-head\"><span class=\"ds-req\">Healthcare experience</span><span class=\"ds-rating ds-partial\"><i></i>Partial</span></div></div></article></div>",
+      "html": "<div class=\"ds-panel-ground\"><article class=\"ds-panel\"><p class=\"ds-panel-title\">Lead Product Designer · Acme Clinics</p><div class=\"ds-row\"><div class=\"ds-row-head\"><span class=\"ds-req\">Design systems</span><span class=\"ds-rating ds-strong\"><i aria-hidden=\"true\"></i>Strong</span></div><blockquote class=\"ds-evidence\">\"Built and maintained the component library used across four product teams.\"<cite>Resume · 2025</cite></blockquote></div><div class=\"ds-row\"><div class=\"ds-row-head\"><span class=\"ds-req\">Healthcare experience</span><span class=\"ds-rating ds-partial\"><i aria-hidden=\"true\"></i>Partial</span></div></div></article></div>",
       "css": ".ds-panel-ground{--sky:#0F1626;--sky-deep:#0A101C;--line:#2A3654;--mist:#AAA295;--paper:#ECE2D0;--paper-2:#E0D4BD;--paper-line:#D3C6AE;--ink:#1A1420;--ink-2:#5C554C;--amber:#DE9E2E;--rust:#A8473A;--sage:#6F9A6A;--cyan:#5B98A6;--sage-ink:#3F6A3C;--rust-ink:#8F3D22;--ease:cubic-bezier(0.16,1,0.3,1);font-family:Archivo,system-ui,sans-serif;padding:32px;background:var(--sky);}.ds-panel{padding:28px;border-radius:20px;background:var(--paper);color:var(--ink);box-shadow:0 28px 56px -28px rgb(0 0 0 / 0.65);}.ds-panel-title{margin:0;font-weight:700;font-size:1.0625rem;}.ds-row{margin-top:14px;padding-top:14px;border-top:1.5px solid var(--paper-line);}.ds-row-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}.ds-req{font-weight:600;}.ds-rating{display:inline-flex;align-items:center;gap:6px;font-size:0.875rem;font-weight:700;}.ds-rating i{width:12px;height:12px;border-radius:50%;border:2.5px solid currentColor;box-sizing:border-box;}.ds-strong{color:var(--sage-ink);}.ds-strong i{background:currentColor;}.ds-partial{color:var(--rust-ink);}.ds-partial i{background:linear-gradient(to right,currentColor 50%,transparent 50%);}.ds-evidence{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:var(--paper-2);font-size:0.9375rem;}.ds-evidence cite{display:block;margin-top:4px;color:var(--ink-2);font-size:0.8125rem;font-style:normal;font-weight:600;}"
     },
     {
@@ -459,74 +459,90 @@
       "description": "The four flush 7px line colors with round stop markers; hover a marker to see its active state.",
       "html": "<div class=\"ds-rail\"><div class=\"ds-ribbon\"></div><span class=\"ds-marker\" style=\"--stop:#A8473A\">1</span><span class=\"ds-marker\" style=\"--stop:#DE9E2E\">2</span><span class=\"ds-marker ds-marker-active\" style=\"--stop:#6F9A6A\">3</span><span class=\"ds-marker\" style=\"--stop:#5B98A6\">4</span></div>",
       "css": ".ds-rail{--sky:#0F1626;--sky-deep:#0A101C;--line:#2A3654;--mist:#AAA295;--paper:#ECE2D0;--paper-2:#E0D4BD;--paper-line:#D3C6AE;--ink:#1A1420;--ink-2:#5C554C;--amber:#DE9E2E;--rust:#A8473A;--sage:#6F9A6A;--cyan:#5B98A6;--sage-ink:#3F6A3C;--rust-ink:#8F3D22;--ease:cubic-bezier(0.16,1,0.3,1);position:relative;display:flex;justify-content:space-around;align-items:center;padding:36px 24px;background:var(--sky);}.ds-ribbon{position:absolute;left:0;right:0;top:50%;height:28px;transform:translateY(-50%);background:linear-gradient(to bottom,var(--rust) 0 7px,var(--amber) 7px 14px,var(--sage) 14px 21px,var(--cyan) 21px 28px);}.ds-marker{font-family:Michroma,sans-serif;font-weight:400;position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:4px solid var(--paper);background:var(--sky);color:var(--paper);font-size:0.875rem;box-sizing:border-box;transition:background-color 400ms var(--ease),color 400ms var(--ease),transform 400ms var(--ease);}.ds-marker:hover,.ds-marker-active{background:var(--stop);color:var(--ink);transform:scale(1.12);}"
+    },
+    {
+      "name": "Destructive Button and Badge",
+      "kind": "button",
+      "refersTo": "destructive",
+      "description": "Outlined in both themes, never filled, so it never competes with the one amber action: Error on Sky on navy, Rust Ink on parchment.",
+      "html": "<div class=\"ds-destr\"><div class=\"ds-destr-ground ds-destr-dark\"><button class=\"ds-btn-destr\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/></svg>Delete job</button><span class=\"ds-badge-destr\">Failed</span></div><div class=\"ds-destr-ground ds-destr-light\"><button class=\"ds-btn-destr\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/></svg>Delete job</button><span class=\"ds-badge-destr\">Failed</span></div></div>",
+      "css": ".ds-destr{--sky:#0F1626;--sky-deep:#0A101C;--line:#2A3654;--mist:#AAA295;--paper:#ECE2D0;--paper-2:#E0D4BD;--paper-line:#D3C6AE;--ink:#1A1420;--ink-2:#5C554C;--amber:#DE9E2E;--rust:#A8473A;--sage:#6F9A6A;--cyan:#5B98A6;--sage-ink:#3F6A3C;--rust-ink:#8F3D22;--ease:cubic-bezier(0.16,1,0.3,1);--error-on-sky:#EDA58F;--cyan-ink:#2C6370;font-family:Archivo,system-ui,sans-serif;display:grid;gap:0;}.ds-destr-ground{display:flex;align-items:center;gap:16px;padding:24px;}.ds-destr-dark{background:var(--sky);--destructive:var(--error-on-sky);--hover-tint:rgb(237 165 143 / 0.15);--badge-tint:rgb(237 165 143 / 0.15);}.ds-destr-light{background:var(--paper);--destructive:var(--rust-ink);--hover-tint:rgb(143 61 34 / 0.08);--badge-tint:rgb(143 61 34 / 0.05);}.ds-btn-destr{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border:2px solid var(--destructive);border-radius:999px;background:transparent;color:var(--destructive);font:inherit;font-size:0.875rem;font-weight:500;cursor:pointer;transition:background-color 160ms var(--ease);}.ds-btn-destr:hover{background:var(--hover-tint);}.ds-btn-destr:focus-visible{outline:3px solid var(--amber);outline-offset:3px;}.ds-badge-destr{display:inline-flex;align-items:center;padding:2px 8px;border:1px solid var(--destructive);border-radius:999px;background:var(--badge-tint);color:var(--destructive);font-size:0.75rem;font-weight:500;}"
+    },
+    {
+      "name": "Job Status Badges",
+      "kind": "chip",
+      "refersTo": "job-status",
+      "description": "Each status walks the line colors cool to warm on a faint fill of its own color, always with an icon for what happened before its word, never the rating dot.",
+      "html": "<div class=\"ds-statuses\"><div class=\"ds-status-row ds-status-light\"><span class=\"ds-status ds-status-interested\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z\"/></svg>Interested</span><span class=\"ds-status ds-status-applied\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/></svg>Applied</span><span class=\"ds-status ds-status-interviewing\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\"/><path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\"/></svg>Interviewing</span><span class=\"ds-status ds-status-closed\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/></svg>Closed</span></div><div class=\"ds-status-row ds-status-dark\"><span class=\"ds-status ds-status-interested\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z\"/></svg>Interested</span><span class=\"ds-status ds-status-applied\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/></svg>Applied</span><span class=\"ds-status ds-status-interviewing\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\"/><path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\"/></svg>Interviewing</span><span class=\"ds-status ds-status-closed\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/></svg>Closed</span></div></div>",
+      "css": ".ds-statuses{--sky:#0F1626;--sky-deep:#0A101C;--line:#2A3654;--mist:#AAA295;--paper:#ECE2D0;--paper-2:#E0D4BD;--paper-line:#D3C6AE;--ink:#1A1420;--ink-2:#5C554C;--amber:#DE9E2E;--rust:#A8473A;--sage:#6F9A6A;--cyan:#5B98A6;--sage-ink:#3F6A3C;--rust-ink:#8F3D22;--ease:cubic-bezier(0.16,1,0.3,1);--error-on-sky:#EDA58F;--cyan-ink:#2C6370;font-family:Archivo,system-ui,sans-serif;}.ds-status-row{display:flex;flex-wrap:wrap;gap:8px;padding:20px;}.ds-status-light{background:var(--paper);}.ds-status-dark{background:var(--sky);}.ds-status{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:500;}.ds-status svg{width:12px;height:12px;}.ds-status-interested{background:rgb(91 152 166 / 0.15);color:var(--cyan-ink);}.ds-status-applied{background:rgb(111 154 106 / 0.15);color:var(--sage-ink);}.ds-status-interviewing{background:rgb(222 158 46 / 0.15);color:var(--rust-ink);}.ds-status-closed{background:var(--paper-2);color:var(--ink-2);}.ds-status-dark .ds-status-interested{color:var(--cyan);}.ds-status-dark .ds-status-applied{color:var(--sage);}.ds-status-dark .ds-status-interviewing{color:var(--amber);}.ds-status-dark .ds-status-closed{background:var(--line);color:var(--mist);}"
     }
   ],
   "narrative": {
     "northStar": "The Guide Map",
     "overview": "A job search is a route with several stops in flight at once, and Lay Me On is the map of it: signs that say where you are, stops that say what happens there, and one line that connects everything back to the user's own story. The system is drawn in the language of an early-80s world's fair after sunset: a blue-black navy sky, parchment signage, an amber ticket-booth button and a four-line ribbon in sun-faded rust, amber, sage and weathered cyan. Dusty, worn retro-futurism, closer to a weathered park map than to a neon arcade.\n\nTwo densities share one vocabulary. The marketing site (Persuade) shows the whole map: the ribbon runs across the page, contours rise into a hill under the guide map, print grain sits on every surface and the monorail car rides the line with scroll. The app (Operate) keeps only the wayfinding: the same palette, the same two typefaces, the same pill buttons, round stop markers and parchment cards, with no ribbon, grain or contours. In the app the map recedes and the Jobs, Documents and Suggestions lead.\n\nThe owner rejected the original saturated palette as too high-contrast and garish, and the system refuses neon glow, chrome, synthwave grids, sunsets and primary-strength color.",
     "keyCharacteristics": [
-      "Navy ground, parchment panels, ink on parchment, one amber action.",
-      "The four line colors always travel together as the brand ribbon, flush with no gap.",
-      "Michroma for headlines and signs; Archivo for everything people read.",
-      "Round and pill-shaped forms: stop markers, signs, buttons, chips.",
-      "Flat, toned surfaces; depth comes from parchment against navy, not from stacked shadows.",
-      "Sample content is always labeled as a sample."
+      "Navy ground, parchment panels, ink on parchment, one amber action.\r",
+      "The four line colors always travel together as the brand ribbon, flush with no gap.\r",
+      "Michroma for headlines and signs; Archivo for everything people read.\r",
+      "Round and pill-shaped forms: stop markers, signs, buttons, chips.\r",
+      "Flat, toned surfaces; depth comes from parchment against navy, not from stacked shadows.\r",
+      "Sample content is always labeled as a sample.\r"
     ],
     "rules": [
       {
         "name": "The One Ticket Rule",
-        "body": "Amber is the single action color: at most one amber button in a view, and amber never fills a large area.",
+        "body": "Amber is the single action color: at most one amber button in a view, and amber never fills a large area. Active filters and sorts, selected items, drop zones and progress bars step down to the muted fill, mist or the foreground color instead.\r",
         "section": "colors"
       },
       {
         "name": "The Four Lines Rule",
-        "body": "Rust, amber, sage and cyan appear together, in that order, flush with no gap (7px each on the page), or one at a time as a state color. Never as a gradient, never in a different order, never at full saturation.",
+        "body": "Rust, amber, sage and cyan appear together, in that order, flush with no gap (7px each on the page), or one at a time as a state color. Never as a gradient, never in a different order, never at full saturation.\r",
         "section": "colors"
       },
       {
         "name": "The Faded Rule",
-        "body": "No color brighter or more saturated than the line tones. If a new color glows, it doesn't belong.",
+        "body": "No color brighter or more saturated than the line tones. If a new color glows, it doesn't belong.\r",
         "section": "colors"
       },
       {
         "name": "The Sign Painter Rule",
-        "body": "Michroma is for headings and signs only, always weight 400, never for sentences people have to read. If it runs past one line of small text, set it in Archivo.",
+        "body": "Michroma is for headings and signs only, always weight 400, never for sentences people have to read. If it runs past one line of small text, set it in Archivo.\r",
         "section": "typography"
       },
       {
         "name": "The Stretch, Don't Shrink Rule",
-        "body": "Emphasis in Archivo comes from weight 700 and the width axis (108–112%), not from extra sizes or colors.",
+        "body": "Emphasis in Archivo comes from weight 700 and the width axis (108–112%), not from extra sizes or colors.\r",
         "section": "typography"
       },
       {
         "name": "The Paper on Night Rule",
-        "body": "Only parchment on navy gets a shadow. Nothing on parchment casts one.",
+        "body": "Only parchment on navy gets a shadow. Nothing on parchment casts one.\r",
         "section": "elevation"
       },
       {
         "name": "The Plain App Rule",
-        "body": "Grain, contours and the ribbon stay on marketing surfaces. The app is flat.",
+        "body": "Grain, contours and the ribbon stay on marketing surfaces. The app is flat.\r",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do keep amber to one action per view, with ink text on it.",
-      "Do run the four line colors together, in order (rust, amber, sage, cyan), flush, 7px each on marketing pages.",
-      "Do set headings and signs in Michroma 400 and everything people read in Archivo.",
-      "Do put parchment panels on navy for content that needs reading, with the single soft panel drop.",
-      "Do use the ink tones (sage-ink, rust-ink, cyan-ink) for colored text on parchment and pair every status color with a shape or word.",
-      "Do label every piece of sample content as a sample.",
-      "Do give every interactive element the 3px amber focus ring.",
-      "Do keep the app flat and quiet: palette, type and shapes only, no ribbon, grain or contours."
+      "Do keep amber to one action per view, with ink text on it.\r",
+      "Do run the four line colors together, in order (rust, amber, sage, cyan), flush, 7px each on marketing pages.\r",
+      "Do set headings and signs in Michroma 400 and everything people read in Archivo.\r",
+      "Do put parchment panels on navy for content that needs reading, with the single soft panel drop.\r",
+      "Do use the ink tones (sage-ink, rust-ink, cyan-ink) for colored text on parchment and pair every status color with a symbol and a word.\r",
+      "Do label every piece of sample content as a sample.\r",
+      "Do give every interactive element the 3px amber focus ring. The one exception: items inside a scrolling or clipped container (menu and select items, the scroll-area viewport, the review carousel) draw the ring inside at a -3px offset, because an outside ring would be clipped.\r",
+      "Do keep the app flat and quiet: palette, type and shapes only, no ribbon, grain or contours.\r"
     ],
     "donts": [
-      "Don't use neon glow, chrome, synthwave grids, sunsets or primary-strength color.",
-      "Don't add colors brighter or more saturated than the line tones, or bring back the original high-contrast palette.",
-      "Don't blend the line colors into a gradient or reorder them.",
-      "Don't set body text, long labels or form fields in Michroma.",
-      "Don't stack shadows or put shadows on parchment-on-parchment; use a Parchment Rule border.",
-      "Don't use rust for text on navy; it fails contrast. Use Error on Sky or amber.",
-      "Don't invent logos, testimonials, customer names or usage numbers to decorate a surface."
+      "Don't use neon glow, chrome, synthwave grids, sunsets or primary-strength color.\r",
+      "Don't add colors brighter or more saturated than the line tones, or bring back the original high-contrast palette.\r",
+      "Don't blend the line colors into a gradient or reorder them.\r",
+      "Don't set body text, long labels or form fields in Michroma.\r",
+      "Don't stack shadows or put shadows on parchment-on-parchment; use a Parchment Rule border.\r",
+      "Don't use rust for text on navy; it fails contrast. Use Error on Sky or amber.\r",
+      "Don't invent logos, testimonials, customer names or usage numbers to decorate a surface.\r"
     ]
   }
 }
