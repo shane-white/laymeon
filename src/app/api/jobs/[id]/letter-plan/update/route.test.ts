@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { letterPlanDeps } from "@/lib/letter-plan/deps";
+import { highlightCandidateDeps } from "@/lib/letter-plan/deps";
+import { claudeMatchCandidates } from "@/lib/letter-plan/highlight-candidates-claude";
 import { changeLetterPlan } from "@/lib/letter-plan/lifecycle";
 import {
   careerStory,
@@ -17,7 +18,7 @@ import type { LetterPlanDeps } from "@/lib/letter-plan/letter-plan";
 import { POST } from "./route";
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
-vi.mock("@/lib/letter-plan/deps", () => ({ letterPlanDeps: vi.fn() }));
+vi.mock("@/lib/letter-plan/deps", () => ({ highlightCandidateDeps: vi.fn() }));
 vi.mock("@/lib/letter-plan/highlight-candidates-claude", () => ({ claudeMatchCandidates: vi.fn() }));
 
 function signIn(user: { id: string } | null) {
@@ -36,7 +37,7 @@ beforeEach(async () => {
   const story = careerStory();
   deps = { jobs: memoryJobs(job), store: memoryLetterPlanStore(), careerStory: memoryCareerStory(story.profile) };
   await changeLetterPlan(deps, "job-1", { kind: "add_highlight", section: "skill", key: story.ref("skill", "SQL").key, requirement: "5+ years of SQL" });
-  vi.mocked(letterPlanDeps).mockReturnValue(deps);
+  vi.mocked(highlightCandidateDeps).mockReturnValue({ ...deps, matchCandidates: claudeMatchCandidates });
   signIn({ id: "u1" });
 });
 

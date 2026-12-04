@@ -5,30 +5,11 @@
  * when the plan changed since.
  */
 import { draftPlanKey, type DraftSettings } from "./draft-key";
-import { failure, type Draft, type Failure, type LetterPlanDeps, type LetterPlanResult } from "./letter-plan";
+import { failure, type Draft, type DraftDeps, type Failure, type LetterPlanDeps, type LetterPlanResult } from "./letter-plan";
 import { getLetterPlan, isComplete, updateLetterPlan } from "./lifecycle";
 
 /** The most text a Draft can hold. */
 export const MAX_DRAFT_LENGTH = 10_000;
-
-/** What Claude writes a Draft from: only what the plan holds, so every claim is one a Highlight backs up. */
-export interface DraftRequest extends DraftSettings {
-  jobTitle: string | null;
-  company: string | null;
-  /** In the order chosen: each Highlight's Career Story line and the Requirement it proves. */
-  highlights: { line: string; requirement: string }[];
-  whyThisCompany: string;
-  angle: string;
-}
-
-/** Writes a Draft's prose. */
-export interface DraftWriter {
-  write(request: DraftRequest): Promise<string>;
-}
-
-export interface DraftDeps extends LetterPlanDeps {
-  writer: DraftWriter;
-}
 
 /** A request to write (or rewrite) the Draft. */
 export interface WriteDraftRequest extends DraftSettings {

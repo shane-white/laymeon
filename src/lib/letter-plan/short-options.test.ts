@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { CompanyData } from "@/lib/interview-prep/interview-prep";
 import { changeLetterPlan } from "./lifecycle";
 import type { LetterPlanJob } from "./letter-plan";
-import { anglesAreCurrent, suggestAngles, suggestWhyThisCompany, type ShortOptionDeps } from "./short-options";
+import type { ShortOptionDeps } from "./letter-plan";
+import { anglesAreCurrent, suggestAngles, suggestWhyThisCompany } from "./short-options";
 import {
   careerStory,
   letterPlanJob,

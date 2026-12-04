@@ -1,7 +1,6 @@
 /** The Draft's Claude step in production: one prose call, like the Tailoring's `structureResume`. */
 import { anthropic, CLAUDE_MODEL, getResponseText } from "@/lib/anthropic/client";
-import type { DraftRequest, DraftWriter } from "./draft";
-import type { DraftLength, DraftTone } from "./letter-plan";
+import type { DraftLength, DraftRequest, DraftTone, DraftWriter } from "./letter-plan";
 
 const TONES: Record<DraftTone, string> = {
   warm: "Warm: friendly and personal, with genuine enthusiasm, but never gushing.",

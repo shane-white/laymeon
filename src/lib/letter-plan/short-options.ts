@@ -8,7 +8,6 @@
  * Like the rest of the module, operations never throw. The Claude steps are
  * in `short-options-claude.ts`.
  */
-import { z } from "zod";
 import type { CompanyData } from "@/lib/interview-prep/interview-prep";
 import { anglesAreCurrent } from "./angles-current";
 import { getLetterPlan, updateLetterPlan } from "./lifecycle";
@@ -18,60 +17,18 @@ import {
   MAX_WHY_THIS_COMPANY_LENGTH,
   MIN_HIGHLIGHTS,
   type Failure,
-  type Highlight,
   type LetterPlanDeps,
   type LetterPlanJob,
   type LetterPlanResult,
+  type ShortOptionDeps,
   type WhyThisCompanyOption,
+  type WriteAgainRequest,
 } from "./letter-plan";
 
 /** The most reasons suggested for Why this company. */
 export const MAX_WHY_THIS_COMPANY_OPTIONS = 4;
 /** The most Angles suggested. */
 export const MAX_ANGLE_OPTIONS = 3;
-
-/** What Claude writes reasons for Why this company from. */
-export interface WhyThisCompanyInput {
-  jobTitle: string | null;
-  company: string | null;
-  /** The Job description, or null if the Job has none. */
-  description: string | null;
-  /** The Interview Prep company briefing, or null if there's none. */
-  briefing: CompanyData | null;
-}
-
-/** What Claude writes Angles from. */
-export interface AnglesInput {
-  jobTitle: string | null;
-  company: string | null;
-  highlights: Highlight[];
-}
-
-/** The Claude steps behind the options. Each throws an error with a message fit to show the user. */
-export interface ShortOptionSteps {
-  whyThisCompany(input: WhyThisCompanyInput): Promise<WhyThisCompanyOption[]>;
-  /** About three one-sentence Angles. */
-  angles(input: AnglesInput): Promise<string[]>;
-}
-
-/** The signed-in user's Interview Prep company briefings. */
-export interface CompanyBriefings {
-  /** The Job's company briefing, or null if it has none. */
-  find(jobId: string): Promise<CompanyData | null>;
-}
-
-export interface ShortOptionDeps extends LetterPlanDeps {
-  companyBriefings: CompanyBriefings;
-  steps: ShortOptionSteps;
-}
-
-export interface SuggestOptions {
-  /** Write them again even when the plan already has current ones. */
-  again?: boolean;
-}
-
-/** The body of a request for options (see `SuggestOptions`). */
-export const suggestRequestSchema = z.object({ again: z.boolean().optional() }) satisfies z.ZodType<SuggestOptions>;
 
 const isFailure = (value: unknown): value is Failure =>
   typeof value === "object" && value !== null && (value as { ok?: unknown }).ok === false;
@@ -136,7 +93,7 @@ const ANGLES_FAILED = "We couldn't suggest Angles just now. Try again, or write 
 export async function suggestWhyThisCompany(
   deps: ShortOptionDeps,
   jobId: string,
-  options: SuggestOptions = {},
+  options: WriteAgainRequest = {},
 ): Promise<LetterPlanResult> {
   const current = await getLetterPlan(deps, jobId);
   if (!current.ok) return current;
@@ -169,7 +126,7 @@ export async function suggestWhyThisCompany(
  * them with the plan. Angles written from the current Highlights are kept,
  * unless asked `again`; once the Highlights change, they're written again.
  */
-export async function suggestAngles(deps: ShortOptionDeps, jobId: string, options: SuggestOptions = {}): Promise<LetterPlanResult> {
+export async function suggestAngles(deps: ShortOptionDeps, jobId: string, options: WriteAgainRequest = {}): Promise<LetterPlanResult> {
   const current = await getLetterPlan(deps, jobId);
   if (!current.ok) return current;
   const { plan } = current;

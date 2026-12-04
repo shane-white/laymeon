@@ -1,7 +1,6 @@
 import { type NextRequest } from "next/server";
 import { signedInUser, unauthorized } from "@/lib/http";
-import { letterPlanDeps } from "@/lib/letter-plan/deps";
-import { claudeMatchCandidates } from "@/lib/letter-plan/highlight-candidates-claude";
+import { highlightCandidateDeps } from "@/lib/letter-plan/deps";
 import { letterPlanResponse } from "@/lib/letter-plan/http";
 import { updatePlan } from "@/lib/letter-plan/update-plan";
 
@@ -20,6 +19,5 @@ export async function POST(_request: NextRequest, { params }: Params) {
   const { supabase, user } = await signedInUser();
   if (!user) return unauthorized();
   const { id } = await params;
-  const deps = { ...letterPlanDeps(supabase, user.id), matchCandidates: claudeMatchCandidates };
-  return letterPlanResponse(await updatePlan(deps, id));
+  return letterPlanResponse(await updatePlan(highlightCandidateDeps(supabase, user.id), id));
 }

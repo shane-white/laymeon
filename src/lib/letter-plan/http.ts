@@ -2,7 +2,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { profileSectionSchema } from "@/lib/profile/schema";
-import type { FailureKind, LetterPlanChange, LetterPlanResult, LetterPlanState } from "./letter-plan";
+import type { EditDraftRequest, WriteDraftRequest } from "./draft";
+import type {
+  FailureKind,
+  LetterPlanChange,
+  LetterPlanResult,
+  LetterPlanState,
+  SomethingNewInput,
+  WriteAgainRequest,
+} from "./letter-plan";
 
 /** What a successful Letter Plan request sends back. */
 export type LetterPlanResponse = Omit<LetterPlanState, "ok">;
@@ -20,6 +28,26 @@ export const changeRequestSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("why_this_company"), text: z.string() }),
   z.object({ kind: z.literal("angle"), text: z.string() }),
 ]) satisfies z.ZodType<LetterPlanChange>;
+
+/** The body of a request to write options or candidates: `{ again? }` (see `WriteAgainRequest`). */
+export const againRequestSchema = z.object({ again: z.boolean().optional() }) satisfies z.ZodType<WriteAgainRequest>;
+
+/** Write (or rewrite) the Draft. `replaceEdits` confirms replacing the user's edits. */
+export const writeDraftRequestSchema = z.object({
+  tone: z.enum(["warm", "direct", "formal"]),
+  length: z.enum(["short", "standard"]),
+  replaceEdits: z.boolean().optional(),
+}) satisfies z.ZodType<WriteDraftRequest>;
+
+/** Save the user's edit to the Draft written at `writtenAt`. */
+export const editDraftRequestSchema = z.object({ text: z.string(), writtenAt: z.string().min(1) }) satisfies z.ZodType<EditDraftRequest>;
+
+/** "Add something new": the Example Work, and the text of the Match Report Requirement it shows. */
+export const somethingNewRequestSchema = z.object({
+  title: z.string(),
+  description: z.string(),
+  requirement: z.string().min(1),
+}) satisfies z.ZodType<SomethingNewInput>;
 
 const STATUS: Record<FailureKind, number> = {
   not_found: 404,

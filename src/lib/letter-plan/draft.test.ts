@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { planChangedSinceDraft } from "./draft-key";
-import { editDraft, writeDraft, type DraftDeps, type DraftRequest, type DraftWriter } from "./draft";
+import { editDraft, writeDraft } from "./draft";
+import type { DraftDeps, DraftRequest, DraftWriter } from "./letter-plan";
 import { changeLetterPlan } from "./lifecycle";
 import {
   careerStory,

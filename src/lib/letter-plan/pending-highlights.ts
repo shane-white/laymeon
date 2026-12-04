@@ -5,7 +5,6 @@
  * as a pending Highlight. Once the Career Story has an item citing it, the
  * item becomes a Highlight (see `resolvePendingHighlights`).
  */
-import type { ExampleWorks } from "@/lib/documents/example-works";
 import { careerStoryItem } from "@/lib/profile/career-story-hash";
 import type { CareerProfile, Evidence, ProfileSection } from "@/lib/profile/schema";
 import { writtenExampleWorkProblem } from "@/lib/projects";
@@ -19,19 +18,10 @@ import {
   type LetterPlanParts,
   type LetterPlanResult,
   type PendingHighlight,
+  type SomethingNewDeps,
+  type SomethingNewInput,
 } from "./letter-plan";
 import { findJob, getLetterPlan, isFailure, updateLetterPlan } from "./lifecycle";
-
-/** What the user gives for "Add something new": the Example Work, and the text of the Requirement it shows. */
-export interface SomethingNewInput {
-  title: string;
-  description: string;
-  requirement: string;
-}
-
-export interface SomethingNewDeps extends LetterPlanDeps {
-  exampleWorks: ExampleWorks;
-}
 
 const REQUIREMENT_GONE_MESSAGE = "That Requirement isn't in this Job's Match Report anymore. Reload the page and try again.";
 

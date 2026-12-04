@@ -1,8 +1,8 @@
 import { type NextRequest } from "next/server";
 import { requestBody, signedInUser, unauthorized } from "@/lib/http";
-import { letterPlanResponse } from "@/lib/letter-plan/http";
-import { suggestAngles, suggestRequestSchema } from "@/lib/letter-plan/short-options";
-import { shortOptionDeps } from "@/lib/letter-plan/short-options-deps";
+import { shortOptionDeps } from "@/lib/letter-plan/deps";
+import { againRequestSchema, letterPlanResponse } from "@/lib/letter-plan/http";
+import { suggestAngles } from "@/lib/letter-plan/short-options";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -16,7 +16,7 @@ export async function POST(request: NextRequest, { params }: Params) {
   const { supabase, user } = await signedInUser();
   if (!user) return unauthorized();
   const { id } = await params;
-  const parsed = await requestBody(request, suggestRequestSchema);
+  const parsed = await requestBody(request, againRequestSchema);
   if (!parsed.ok) return parsed.response;
   return letterPlanResponse(await suggestAngles(shortOptionDeps(supabase, user.id), id, parsed.body));
 }

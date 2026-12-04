@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { letterPlanDeps } from "@/lib/letter-plan/deps";
+import { highlightCandidateDeps } from "@/lib/letter-plan/deps";
 import { claudeMatchCandidates } from "@/lib/letter-plan/highlight-candidates-claude";
 import { formatCareerStoryForPrompt } from "@/lib/profile/for-prompt";
 import {
@@ -16,7 +16,7 @@ import {
 import { POST } from "./route";
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
-vi.mock("@/lib/letter-plan/deps", () => ({ letterPlanDeps: vi.fn() }));
+vi.mock("@/lib/letter-plan/deps", () => ({ highlightCandidateDeps: vi.fn() }));
 vi.mock("@/lib/letter-plan/highlight-candidates-claude", () => ({ claudeMatchCandidates: vi.fn() }));
 
 function signIn(user: { id: string } | null) {
@@ -37,7 +37,8 @@ let story: ReturnType<typeof careerStory>;
 beforeEach(() => {
   story = careerStory();
   const job = withReport(letterPlanJob(), { requirements: [requirement("5+ years of SQL")] });
-  vi.mocked(letterPlanDeps).mockReturnValue({
+  vi.mocked(highlightCandidateDeps).mockReturnValue({
+    matchCandidates: claudeMatchCandidates,
     jobs: memoryJobs(job),
     store: memoryLetterPlanStore(),
     careerStory: memoryCareerStory(story.profile),
@@ -76,7 +77,8 @@ describe("/api/jobs/[id]/letter-plan/candidates", () => {
   });
 
   it("sends a failure with its kind and status", async () => {
-    vi.mocked(letterPlanDeps).mockReturnValue({
+    vi.mocked(highlightCandidateDeps).mockReturnValue({
+    matchCandidates: claudeMatchCandidates,
       jobs: memoryJobs(letterPlanJob({ matchReport: null })),
       store: memoryLetterPlanStore(),
       careerStory: memoryCareerStory(story.profile),

@@ -1,9 +1,8 @@
 import { type NextRequest } from "next/server";
 import { requestBody, signedInUser, unauthorized } from "@/lib/http";
 import { editDraft, writeDraft } from "@/lib/letter-plan/draft";
-import { draftDeps } from "@/lib/letter-plan/draft-deps";
-import { editDraftRequestSchema, writeDraftRequestSchema } from "@/lib/letter-plan/draft-http";
-import { letterPlanResponse } from "@/lib/letter-plan/http";
+import { draftDeps } from "@/lib/letter-plan/deps";
+import { editDraftRequestSchema, letterPlanResponse, writeDraftRequestSchema } from "@/lib/letter-plan/http";
 
 type Params = { params: Promise<{ id: string }> };
 

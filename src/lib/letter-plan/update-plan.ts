@@ -7,8 +7,8 @@
  * there's something to replace it with. Nothing else is redone.
  */
 import { careerStoryItem } from "@/lib/profile/career-story-hash";
-import { writeHighlightCandidates, type HighlightCandidateDeps } from "./highlight-candidates";
-import { failure, type Highlight, type LetterPlanResult } from "./letter-plan";
+import { writeHighlightCandidates } from "./highlight-candidates";
+import { failure, type Highlight, type HighlightCandidateDeps, type LetterPlanResult } from "./letter-plan";
 import { getLetterPlan, isFailure, loadCareerStory, updateLetterPlan } from "./lifecycle";
 
 /** Brings the Job's Letter Plan up to date (see above). A plan that isn't an Earlier version is sent back as it is. */

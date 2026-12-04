@@ -7,6 +7,8 @@ import type { MatchReport } from "@/lib/match-report/schema";
 import type { CareerProfile } from "@/lib/profile/schema";
 import { emptyMatchReport } from "@/lib/tailoring/testing";
 import type {
+  AnglesInput,
+  CompanyBriefings,
   LetterPlan,
   LetterPlanCareerStory,
   LetterPlanJob,
@@ -14,9 +16,10 @@ import type {
   LetterPlanParts,
   LetterPlanStore,
   NewLetterPlan,
+  ShortOptionSteps,
+  WhyThisCompanyInput,
   WhyThisCompanyOption,
 } from "./letter-plan";
-import type { AnglesInput, CompanyBriefings, ShortOptionSteps, WhyThisCompanyInput } from "./short-options";
 
 export { careerStory, emptyMatchReport, memoryExampleWorks, requirement } from "@/lib/tailoring/testing";
 

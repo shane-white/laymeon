@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { careerStoryItem } from "@/lib/profile/career-story-hash";
-import type { CandidateMatch, MatchCandidatesInput } from "./highlight-candidates";
+import type { CandidateMatch, MatchCandidatesInput } from "./letter-plan";
 import { changeLetterPlan, getLetterPlan } from "./lifecycle";
 import { careerStory, letterPlanJob, memoryCareerStory, memoryJobs, memoryLetterPlanStore, requirement, withReport } from "./testing";
 import { updatePlan } from "./update-plan";

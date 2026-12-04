@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import type { DraftDeps } from "@/lib/letter-plan/draft";
-import { draftDeps } from "@/lib/letter-plan/draft-deps";
+import { draftDeps } from "@/lib/letter-plan/deps";
+import type { DraftDeps } from "@/lib/letter-plan/letter-plan";
 import { changeLetterPlan } from "@/lib/letter-plan/lifecycle";
 import {
   careerStory,
@@ -16,7 +16,7 @@ import {
 import { PATCH, POST } from "./route";
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
-vi.mock("@/lib/letter-plan/draft-deps", () => ({ draftDeps: vi.fn() }));
+vi.mock("@/lib/letter-plan/deps", () => ({ draftDeps: vi.fn() }));
 
 let deps: DraftDeps;
 

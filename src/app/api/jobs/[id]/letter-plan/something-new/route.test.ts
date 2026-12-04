@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { documentExampleWorks } from "@/lib/documents/example-works";
-import { letterPlanDeps } from "@/lib/letter-plan/deps";
+import { somethingNewDeps } from "@/lib/letter-plan/deps";
 import {
   letterPlanJob,
   memoryCareerStory,
@@ -15,8 +14,7 @@ import {
 import { POST } from "./route";
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
-vi.mock("@/lib/letter-plan/deps", () => ({ letterPlanDeps: vi.fn() }));
-vi.mock("@/lib/documents/example-works", () => ({ documentExampleWorks: vi.fn() }));
+vi.mock("@/lib/letter-plan/deps", () => ({ somethingNewDeps: vi.fn() }));
 
 function signIn(user: { id: string } | null) {
   vi.mocked(createClient).mockResolvedValue({ auth: { getUser: async () => ({ data: { user } }) } } as never);
@@ -35,9 +33,8 @@ let exampleWorks: ReturnType<typeof memoryExampleWorks>;
 
 beforeEach(() => {
   const job = withReport(letterPlanJob(), { requirements: [requirement("5+ years of SQL")] });
-  vi.mocked(letterPlanDeps).mockReturnValue({ jobs: memoryJobs(job), store: memoryLetterPlanStore(), careerStory: memoryCareerStory() });
   exampleWorks = memoryExampleWorks();
-  vi.mocked(documentExampleWorks).mockReturnValue(exampleWorks);
+  vi.mocked(somethingNewDeps).mockReturnValue({ jobs: memoryJobs(job), store: memoryLetterPlanStore(), careerStory: memoryCareerStory(), exampleWorks });
   signIn({ id: "u1" });
 });
 

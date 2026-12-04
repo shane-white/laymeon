@@ -2,8 +2,13 @@
 import { z } from "zod";
 import { askStructured } from "@/lib/anthropic/structured";
 import type { CompanyData } from "@/lib/interview-prep/interview-prep";
-import { MAX_ANGLE_LENGTH, MAX_WHY_THIS_COMPANY_LENGTH } from "./letter-plan";
-import type { AnglesInput, ShortOptionSteps, WhyThisCompanyInput } from "./short-options";
+import {
+  MAX_ANGLE_LENGTH,
+  MAX_WHY_THIS_COMPANY_LENGTH,
+  type AnglesInput,
+  type ShortOptionSteps,
+  type WhyThisCompanyInput,
+} from "./letter-plan";
 
 /** How much of the Job description Claude sees: plenty to find what's specific about the company. */
 const DESCRIPTION_CHARS = 8000;

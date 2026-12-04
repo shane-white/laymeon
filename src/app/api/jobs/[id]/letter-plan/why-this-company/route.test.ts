@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { shortOptionDeps } from "@/lib/letter-plan/short-options-deps";
-import type { ShortOptionDeps } from "@/lib/letter-plan/short-options";
+import { shortOptionDeps } from "@/lib/letter-plan/deps";
+import type { ShortOptionDeps } from "@/lib/letter-plan/letter-plan";
 import {
   letterPlanJob,
   memoryCareerStory,
@@ -14,7 +14,7 @@ import {
 import { POST } from "./route";
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
-vi.mock("@/lib/letter-plan/short-options-deps", () => ({ shortOptionDeps: vi.fn() }));
+vi.mock("@/lib/letter-plan/deps", () => ({ shortOptionDeps: vi.fn() }));
 
 let deps: ShortOptionDeps;
 let steps: ReturnType<typeof scriptedShortOptionSteps>;

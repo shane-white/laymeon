@@ -4,9 +4,12 @@
  * `supabase-store.ts`, `supabase-jobs.ts` and `deps.ts`, and the test adapters
  * in `testing.ts`.
  */
+import type { ExampleWorks } from "@/lib/documents/example-works";
+import type { CompanyData } from "@/lib/interview-prep/interview-prep";
 import type { MatchReport, Requirement } from "@/lib/match-report/schema";
 import type { CareerStoryRef } from "@/lib/profile/for-prompt";
 import type { CareerProfile } from "@/lib/profile/schema";
+import type { DraftSettings } from "./draft-key";
 
 /** Bump when the stored shape of a Letter Plan changes. */
 export const LETTER_PLAN_VERSION = 1;
@@ -201,6 +204,114 @@ export interface LetterPlanDeps {
   jobs: LetterPlanJobs;
   store: LetterPlanStore;
   careerStory: LetterPlanCareerStory;
+}
+
+/** A request that can ask for options (or candidates) to be written again even when the plan has current ones. */
+export interface WriteAgainRequest {
+  again?: boolean;
+}
+
+// The Draft (see `draft.ts`).
+
+/** What Claude writes a Draft from: only what the plan holds, so every claim is one a Highlight backs up. */
+export interface DraftRequest extends DraftSettings {
+  jobTitle: string | null;
+  company: string | null;
+  /** In the order chosen: each Highlight's Career Story line and the Requirement it proves. */
+  highlights: { line: string; requirement: string }[];
+  whyThisCompany: string;
+  angle: string;
+}
+
+/** Writes a Draft's prose. */
+export interface DraftWriter {
+  write(request: DraftRequest): Promise<string>;
+}
+
+export interface DraftDeps extends LetterPlanDeps {
+  writer: DraftWriter;
+}
+
+// Highlight candidates (see `highlight-candidates.ts`).
+
+/**
+ * How Claude says a Career Story item proves a Requirement: `item` is the
+ * item's short ID (see `formatCareerStoryForPrompt`) and `requirement` the
+ * Requirement's number, counted from 1.
+ */
+export interface CandidateMatch {
+  item: string;
+  requirement: number;
+  /** strong: proves it outright. partial: shows part of it, or something close. */
+  strength: "strong" | "partial";
+  reason: string;
+}
+
+/** What Claude is given to match the Career Story to the Job's Requirements. */
+export interface MatchCandidatesInput {
+  /** The Career Story as Claude sees it, with short IDs (see `formatCareerStoryForPrompt`). */
+  careerStory: string;
+  /** The short IDs in `careerStory`, so answers pointing elsewhere can be caught. */
+  itemIds: string[];
+  /** The Match Report's Requirements, numbered from 1 in this order. */
+  requirements: Requirement[];
+}
+
+/** The Claude step: for each Career Story item that proves a Requirement, the one it proves best. */
+export type MatchCandidates = (input: MatchCandidatesInput) => Promise<CandidateMatch[]>;
+
+export interface HighlightCandidateDeps extends LetterPlanDeps {
+  matchCandidates: MatchCandidates;
+}
+
+// Why this company and Angle options (see `short-options.ts`).
+
+/** What Claude writes reasons for Why this company from. */
+export interface WhyThisCompanyInput {
+  jobTitle: string | null;
+  company: string | null;
+  /** The Job description, or null if the Job has none. */
+  description: string | null;
+  /** The Interview Prep company briefing, or null if there's none. */
+  briefing: CompanyData | null;
+}
+
+/** What Claude writes Angles from. */
+export interface AnglesInput {
+  jobTitle: string | null;
+  company: string | null;
+  highlights: Highlight[];
+}
+
+/** The Claude steps behind the options. Each throws an error with a message fit to show the user. */
+export interface ShortOptionSteps {
+  whyThisCompany(input: WhyThisCompanyInput): Promise<WhyThisCompanyOption[]>;
+  /** About three one-sentence Angles. */
+  angles(input: AnglesInput): Promise<string[]>;
+}
+
+/** The signed-in user's Interview Prep company briefings. */
+export interface CompanyBriefings {
+  /** The Job's company briefing, or null if it has none. */
+  find(jobId: string): Promise<CompanyData | null>;
+}
+
+export interface ShortOptionDeps extends LetterPlanDeps {
+  companyBriefings: CompanyBriefings;
+  steps: ShortOptionSteps;
+}
+
+// "Add something new" (see `pending-highlights.ts`).
+
+/** What the user gives for "Add something new": the Example Work, and the text of the Requirement it shows. */
+export interface SomethingNewInput {
+  title: string;
+  description: string;
+  requirement: string;
+}
+
+export interface SomethingNewDeps extends LetterPlanDeps {
+  exampleWorks: ExampleWorks;
 }
 
 /** Why a Letter Plan can't be made for the Job now. */

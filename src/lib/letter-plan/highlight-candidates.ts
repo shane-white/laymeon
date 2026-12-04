@@ -6,24 +6,21 @@
 import type { Requirement } from "@/lib/match-report/schema";
 import { formatCareerStoryForPrompt, type CareerStoryRef } from "@/lib/profile/for-prompt";
 import type { CareerProfile } from "@/lib/profile/schema";
-import { failure, type Failure, type HighlightCandidate, type LetterPlanDeps, type LetterPlanResult } from "./letter-plan";
+import {
+  failure,
+  type CandidateMatch,
+  type Failure,
+  type HighlightCandidate,
+  type HighlightCandidateDeps,
+  type LetterPlanDeps,
+  type LetterPlanResult,
+  type MatchCandidatesInput,
+  type WriteAgainRequest,
+} from "./letter-plan";
 import { findJob, getLetterPlan, isFailure, updateLetterPlan } from "./lifecycle";
 
 /** The most Highlight candidates proposed for a plan. */
 export const MAX_CANDIDATES = 8;
-
-/**
- * How Claude says a Career Story item proves a Requirement: `item` is the
- * item's short ID (see `formatCareerStoryForPrompt`) and `requirement` the
- * Requirement's number, counted from 1.
- */
-export interface CandidateMatch {
-  item: string;
-  requirement: number;
-  /** strong: proves it outright. partial: shows part of it, or something close. */
-  strength: "strong" | "partial";
-  reason: string;
-}
 
 /**
  * The candidates Claude's matches point at, mapped back to Career Story items
@@ -68,16 +65,6 @@ export function rankCandidates(
     .map((m) => m.candidate);
 }
 
-/** What Claude is given to match the Career Story to the Job's Requirements. */
-export interface MatchCandidatesInput {
-  /** The Career Story as Claude sees it, with short IDs (see `formatCareerStoryForPrompt`). */
-  careerStory: string;
-  /** The short IDs in `careerStory`, so answers pointing elsewhere can be caught. */
-  itemIds: string[];
-  /** The Match Report's Requirements, numbered from 1 in this order. */
-  requirements: Requirement[];
-}
-
 /** What's wrong with Claude's matches, for it to fix: items or Requirements that don't exist, and repeated items. */
 export function candidateProblems(matches: CandidateMatch[], input: MatchCandidatesInput): string[] {
   const ids = new Set(input.itemIds);
@@ -94,13 +81,6 @@ export function candidateProblems(matches: CandidateMatch[], input: MatchCandida
     seen.add(m.item);
     return problems;
   });
-}
-
-/** The Claude step: for each Career Story item that proves a Requirement, the one it proves best. */
-export type MatchCandidates = (input: MatchCandidatesInput) => Promise<CandidateMatch[]>;
-
-export interface HighlightCandidateDeps extends LetterPlanDeps {
-  matchCandidates: MatchCandidates;
 }
 
 const WRITE_FAILED_MESSAGE = "Couldn't suggest Highlights. Please try again.";
@@ -124,7 +104,7 @@ async function loadCareerStory(deps: LetterPlanDeps): Promise<CareerProfile | nu
 export async function writeHighlightCandidates(
   deps: HighlightCandidateDeps,
   jobId: string,
-  { again = false }: { again?: boolean } = {},
+  { again = false }: WriteAgainRequest = {},
 ): Promise<LetterPlanResult> {
   if (!again) {
     const current = await getLetterPlan(deps, jobId);

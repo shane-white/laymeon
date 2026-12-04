@@ -5,11 +5,8 @@ import {
   MAX_CANDIDATES,
   rankCandidates,
   writeHighlightCandidates,
-  type CandidateMatch,
-  type HighlightCandidateDeps,
-  type MatchCandidatesInput,
 } from "./highlight-candidates";
-import type { LetterPlanJob } from "./letter-plan";
+import type { CandidateMatch, HighlightCandidateDeps, LetterPlanJob, MatchCandidatesInput } from "./letter-plan";
 import { changeLetterPlan, getLetterPlan } from "./lifecycle";
 import {
   careerStory,

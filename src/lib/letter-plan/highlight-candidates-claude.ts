@@ -1,7 +1,8 @@
 /** The Highlight candidates' Claude step in production. */
 import { z } from "zod";
 import { askStructured } from "@/lib/anthropic/structured";
-import { candidateProblems, type CandidateMatch, type MatchCandidates, type MatchCandidatesInput } from "./highlight-candidates";
+import { candidateProblems } from "./highlight-candidates";
+import type { CandidateMatch, MatchCandidates, MatchCandidatesInput } from "./letter-plan";
 
 const SYSTEM_PROMPT = `You help a job seeker choose what to feature in a cover letter for one job. You're given their Career Story (every item has an ID such as "S3", "A2" or "P1") and the job's numbered requirements, each marked must-have or nice to have.
 
