@@ -1,6 +1,6 @@
 /**
- * `default`: a job seeker with one Resume, a filled-in Career Story and two
- * Jobs. Edit freely; `npm run e2e:seed` and every test run reset the account
+ * `default`: a job seeker with a Resume, a cover letter, a filled-in Career
+ * Story and seven Jobs. Edit freely; `npm run e2e:seed` and every test run reset the account
  * to this.
  */
 import type { PersonaFixture } from "../fixture";
@@ -16,6 +16,16 @@ export const defaultPersona: PersonaFixture = {
       file: "e2e/personas/default/resume.rtf",
       mimeType: "application/rtf",
       markdown: "e2e/personas/default/resume.md",
+    },
+    {
+      key: "cover-letter",
+      type: "cover_letter",
+      displayName: "Priya Raman Cover Letter",
+      targetRole: null,
+      isDefault: true,
+      file: "e2e/personas/default/cover-letter.rtf",
+      mimeType: "application/rtf",
+      markdown: "e2e/personas/default/cover-letter.md",
     },
   ],
 
@@ -70,6 +80,118 @@ export const defaultPersona: PersonaFixture = {
 - Looker
 - Python`,
     },
+    {
+      key: "harbor-transit-platform-engineer",
+      title: "Data Platform Engineer",
+      company: "Harbor Transit Authority",
+      status: "interviewing",
+      url: null,
+      location: "Seattle, WA",
+      salary: "$150,000 - $175,000",
+      workArrangement: "hybrid",
+      seniorityLevel: "senior",
+      description: `Harbor Transit Authority is hiring a Data Platform Engineer to run the platform behind ridership and on-time reporting.
+
+## Requirements
+
+- 5+ years building data platforms
+- Python and SQL
+- Airflow and Snowflake
+- Terraform on AWS
+
+## Nice to have
+
+- Real-time vehicle location data`,
+    },
+    {
+      key: "copperleaf-staff-data-engineer",
+      title: "Staff Data Engineer",
+      company: "Copperleaf Energy",
+      status: "interested",
+      url: null,
+      location: "Denver, CO",
+      salary: "$175,000 - $205,000",
+      workArrangement: "remote",
+      seniorityLevel: "staff",
+      description: `Copperleaf Energy is looking for a Staff Data Engineer to lead the data team behind our home solar products.
+
+## Requirements
+
+- 8+ years in data engineering
+- Experience leading a team of engineers
+- Python, SQL and Spark
+- Streaming data with Kafka
+
+## Nice to have
+
+- IoT or sensor data`,
+    },
+    {
+      key: "quillbook-data-engineer",
+      title: "Data Engineer, Growth",
+      company: "Quillbook",
+      status: "applied",
+      url: null,
+      location: "New York, NY",
+      salary: "$145,000 - $170,000",
+      workArrangement: "hybrid",
+      seniorityLevel: "mid",
+      description: `Quillbook is hiring a Data Engineer for the growth team, building the data our experiments run on.
+
+## Requirements
+
+- 3+ years as a data engineer
+- Python and SQL
+- dbt and Snowflake
+- Experience with A/B testing data
+
+## Nice to have
+
+- Segment or another event pipeline`,
+    },
+    {
+      key: "maple-row-analytics-engineer",
+      title: "Analytics Engineer",
+      company: "Maple Row Bank",
+      status: "closed",
+      url: null,
+      location: "Chicago, IL",
+      salary: null,
+      workArrangement: "on_site",
+      seniorityLevel: "mid",
+      description: `Maple Row Bank is hiring an Analytics Engineer to model the data behind our lending reports.
+
+## Requirements
+
+- 3+ years in analytics engineering
+- SQL and dbt
+- Experience with financial data`,
+    },
+    {
+      key: "trailhead-outfitters-data-engineer",
+      title: "Senior Data Engineer",
+      company: "Trailhead Outfitters",
+      status: "interested",
+      url: null,
+      location: "Portland, OR",
+      salary: "$155,000 - $180,000",
+      workArrangement: "remote",
+      seniorityLevel: "senior",
+      description: `Trailhead Outfitters is hiring a Senior Data Engineer to build the pipelines behind our inventory and e-commerce analytics.
+
+## Requirements
+
+- 5+ years as a data engineer
+- Python and SQL
+- Airflow or Dagster
+- Snowflake or BigQuery
+- AWS
+
+## Nice to have
+
+- dbt
+- Retail or e-commerce data`,
+    },
   ],
 
   profile: {
@@ -93,7 +215,7 @@ export const defaultPersona: PersonaFixture = {
         isCurrent: true,
         months: 60,
         peopleManaged: null,
-        skillKeys: ["python", "airflow", "snowflake", "dbt"],
+        skillKeys: ["python", "airflow", "snowflake", "dbt", "spark"],
         evidence: [],
       },
       {
@@ -117,6 +239,7 @@ export const defaultPersona: PersonaFixture = {
       { key: "airflow", name: "Airflow", aliases: [], category: "tool", months: 60, lastUsed: "present", positionKeys: ["northwind"], evidence: [] },
       { key: "snowflake", name: "Snowflake", aliases: [], category: "tool", months: 60, lastUsed: "present", positionKeys: ["northwind"], evidence: [] },
       { key: "dbt", name: "dbt", aliases: [], category: "tool", months: 60, lastUsed: "present", positionKeys: ["northwind"], evidence: [] },
+      { key: "spark", name: "Spark", aliases: ["PySpark"], category: "tool", months: 24, lastUsed: "present", positionKeys: ["northwind"], evidence: [] },
       { key: "postgresql", name: "PostgreSQL", aliases: [], category: "tool", months: 36, lastUsed: "2021", positionKeys: ["brightside"], evidence: [] },
       { key: "terraform", name: "Terraform", aliases: [], category: "tool", months: 36, lastUsed: "2021", positionKeys: ["brightside"], evidence: [] },
     ],
@@ -139,6 +262,27 @@ export const defaultPersona: PersonaFixture = {
         key: "warehouse-costs",
         text: "Cut warehouse costs 30% by partitioning and clustering large Snowflake tables",
         metric: "30%",
+        positionKey: "northwind",
+        evidence: [],
+      },
+      {
+        key: "mentoring",
+        text: "Mentor two junior data engineers and run the team's weekly design review",
+        metric: null,
+        positionKey: "northwind",
+        evidence: [],
+      },
+      {
+        key: "glue-rebuild",
+        text: "Cut shipment cleanup run time from three hours to 40 minutes by rebuilding the jobs in PySpark on AWS Glue",
+        metric: "3 hours to 40 minutes",
+        positionKey: "northwind",
+        evidence: [],
+      },
+      {
+        key: "telematics",
+        text: "Built a pipeline that ingests GPS and engine telematics from 1,200 trucks every 30 seconds",
+        metric: "1,200 trucks",
         positionKey: "northwind",
         evidence: [],
       },
