@@ -42,7 +42,7 @@ Swapping an uploaded Document's file for a new one while it keeps its name and T
 _Avoid_: Re-upload, update
 
 **Earlier version**:
-A saved result (a Resume Review, Match Report, Tailoring or a Practice card's hint) made from a Document's Source material before it last changed, a Practice card's hint made from the Career Story before it last changed (a Rebuild or a User change), or a Tailoring made from a Match Report that has since been rerun.
+A saved result (a Resume Review, Match Report, Tailoring or a Practice card's hint) made from a Document's Source material before it last changed, a Practice card's hint made from the Career Story before it last changed (a Rebuild or a User change), a Tailoring made from a Match Report that has since been rerun, or a Letter Plan (and its Draft) whose Match Report has since been rerun or whose Highlights' Career Story items have since changed or gone.
 _Avoid_: Stale, outdated
 
 ### Career Story
@@ -111,7 +111,25 @@ _Avoid_: Workflow, pipeline, funnel
 One step on the Route. Each Stop has a state, and it's finished when the user has nothing left to do there.
 
 **Analyses**:
-The older free-text suggestions on a Job for the cover letter, in its "Cover Letter" tab, written from the Resume, the Job and the Career Story. Its free-text suggestions for the resume were retired: the Tailoring replaces them, and those for the interview were replaced by Interview Prep.
+The older free-text suggestions on a Job, all now retired: those for the resume were replaced by the Tailoring, those for the interview by Interview Prep, and those for the cover letter by the Letter Plan.
+
+**Letter Plan**:
+What the user decides a cover letter for one Job will say: its Highlights, its Why this company and its Angle. Each Job has at most one.
+_Avoid_: Outline, brief, cover letter suggestions
+
+**Highlight**:
+One Career Story item the user chose to feature in a Letter Plan, tied to the Requirement it proves.
+_Avoid_: Story, talking point
+
+**Why this company**:
+The one or two specific reasons in a Letter Plan that the user wants this role at this company.
+
+**Angle**:
+The one sentence in a Letter Plan that ties the letter together, grown from its Highlights.
+_Avoid_: Thesis, pitch, hook
+
+**Draft**:
+A cover letter written in prose from a Letter Plan.
 
 **Interview Prep**:
 What Lay Me On gathers to help the user prepare for one Job's interviews: the company's interview process, a briefing on the company, and practice.
