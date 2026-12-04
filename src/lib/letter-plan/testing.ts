@@ -18,7 +18,7 @@ import type {
 } from "./letter-plan";
 import type { AnglesInput, CompanyBriefings, ShortSuggestionSteps, WhyThisCompanyInput } from "./short-suggestions";
 
-export { careerStory, emptyMatchReport, requirement } from "@/lib/tailoring/testing";
+export { careerStory, emptyMatchReport, memoryExampleWorks, requirement } from "@/lib/tailoring/testing";
 
 /** A Job with a Match Report. Pass `matchReport: null` to leave it out. */
 export function letterPlanJob(overrides: Partial<LetterPlanJob> = {}): LetterPlanJob {
@@ -184,4 +184,25 @@ export function scriptedShortSuggestionSteps() {
     whyThisCompany: scriptedStep<WhyThisCompanyInput, WhyThisCompanySuggestion[]>([]),
     angles: scriptedStep<AnglesInput, string[]>([]),
   } satisfies ShortSuggestionSteps;
+}
+
+/**
+ * The Career Story as a Rebuild that read a written Example Work would leave
+ * it: the Example Work among its sources, and an accomplishment citing it.
+ */
+export function withExampleWork(profile: CareerProfile, documentId: string, accomplishment: string): CareerProfile {
+  return {
+    ...profile,
+    sources: [...profile.sources, { documentId, documentName: "Example Work", documentType: "project", asOf: "2026-12-04" }],
+    accomplishments: [
+      ...profile.accomplishments,
+      {
+        key: `accomplishment-${documentId}`,
+        text: accomplishment,
+        metric: null,
+        positionKey: null,
+        evidence: [{ documentId, quote: accomplishment }],
+      },
+    ],
+  };
 }

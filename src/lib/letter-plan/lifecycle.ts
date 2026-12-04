@@ -223,5 +223,9 @@ export async function changeLetterPlan(deps: LetterPlanDeps, jobId: string, chan
         }
         return { highlights: plan.highlights.filter((h) => h.id !== change.highlightId) };
       });
+    case "remove_pending_highlight":
+      return updateLetterPlan(deps, jobId, (plan) => ({
+        pendingHighlights: plan.pendingHighlights.filter((p) => p.documentId !== change.documentId),
+      }));
   }
 }

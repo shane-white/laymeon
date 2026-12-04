@@ -21,6 +21,7 @@ import {
   type LetterPlanChange,
 } from "@/lib/letter-plan/letter-plan";
 import { cn } from "@/lib/utils";
+import { AddSomethingNew } from "./add-something-new";
 import { ChoiceStep } from "./choice-step";
 import { DraftStep } from "./draft-step";
 import { HighlightsStep } from "./highlights-step";
@@ -212,7 +213,7 @@ function prompt(step: Step, company: string | null): string {
 }
 
 /** The Letter Plan as guided steps: Highlights, Why this company, Angle, then the (optional) Draft. */
-function GuidedSteps({ job, data }: { job: Pick<UserJob, "id" | "analysis_documents">; data: LetterPlanResponse }) {
+function GuidedSteps({ job, data }: { job: Pick<UserJob, "id" | "analysis_documents" | "match_report">; data: LetterPlanResponse }) {
   const { plan, earlierVersion, startBlocker, company } = data;
   const change = useChangeLetterPlan(job.id);
   const saveWhy = useCallback((text: string) => void change({ kind: "why_this_company", text }), [change]);
@@ -312,7 +313,14 @@ function GuidedSteps({ job, data }: { job: Pick<UserJob, "id" | "analysis_docume
               onWriteAgain={() => writeCandidates.mutate({ again: true })}
               onToggle={(row) => void toggle(row)}
               busy={savingHighlights > 0}
-              // "Add something new" (LAY-197) goes here, as `addSomethingNew`.
+              addSomethingNew={
+                <AddSomethingNew
+                  jobId={job.id}
+                  plan={plan}
+                  requirements={job.match_report?.requirements ?? []}
+                  onChange={(c) => void change(c)}
+                />
+              }
             />
           )}
           {step === "why_this_company" && (
@@ -388,7 +396,7 @@ export function CoverLetterTab({
   matchReportRunning,
   onRunMatchReport,
 }: {
-  job: Pick<UserJob, "id" | "analysis_documents">;
+  job: Pick<UserJob, "id" | "analysis_documents" | "match_report">;
   hasResume: boolean;
   matchReportRunning: boolean;
   onRunMatchReport: () => void;

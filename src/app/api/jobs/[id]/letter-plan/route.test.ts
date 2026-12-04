@@ -8,10 +8,13 @@ import {
   letterPlanJob,
   memoryCareerStory,
   memoryJobs,
+  memoryExampleWorks,
   memoryLetterPlanStore,
   requirement,
+  withExampleWork,
   withReport,
 } from "@/lib/letter-plan/testing";
+import { addSomethingNew } from "@/lib/letter-plan/pending-highlights";
 import { GET, PATCH } from "./route";
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
@@ -70,6 +73,34 @@ describe("/api/jobs/[id]/letter-plan", () => {
       },
     });
     expect(await (await get()).json()).toMatchObject({ plan: { angle: "I ship payments." } });
+  });
+
+  it("gets the plan with a pending Highlight made a Highlight once the Career Story is rebuilt from its Example Work", async () => {
+    const exampleWorks = memoryExampleWorks();
+    await addSomethingNew({ ...deps, exampleWorks }, "job-1", {
+      title: "Reporting warehouse",
+      description: "Built it in SQL.",
+      requirement: "5+ years of SQL",
+    });
+    expect(await (await get()).json()).toMatchObject({ plan: { highlights: [], pendingHighlights: [{ documentId: "example-work-1" }] } });
+
+    deps.careerStory = memoryCareerStory(withExampleWork(story.profile, "example-work-1", "Built a reporting warehouse in SQL"));
+    expect(await (await get()).json()).toMatchObject({
+      plan: {
+        pendingHighlights: [],
+        highlights: [{ item: { section: "accomplishment", label: "Built a reporting warehouse in SQL" }, requirement: { text: "5+ years of SQL" } }],
+      },
+    });
+  });
+
+  it("stops waiting for a pending Highlight", async () => {
+    await addSomethingNew({ ...deps, exampleWorks: memoryExampleWorks() }, "job-1", {
+      title: "Reporting warehouse",
+      description: "Built it in SQL.",
+      requirement: "5+ years of SQL",
+    });
+    const response = await patch({ kind: "remove_pending_highlight", documentId: "example-work-1" });
+    expect(await response.json()).toMatchObject({ plan: { pendingHighlights: [] } });
   });
 
   it("refuses a malformed change", async () => {

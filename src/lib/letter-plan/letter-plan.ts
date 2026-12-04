@@ -197,11 +197,14 @@ export type StartBlocker = "no_match_report";
  * - `add_highlight`: feature the Career Story item, as proof of the Job's
  *   Requirement with that text.
  * - `remove_highlight`: stop featuring it.
+ * - `remove_pending_highlight`: stop waiting for the Example Work added from
+ *   the plan to become a Highlight. The Example Work stays.
  * - `why_this_company`, `angle`: set the text; empty clears it.
  */
 export type LetterPlanChange =
   | { kind: "add_highlight"; section: CareerStoryRef["section"]; key: string; requirement: string }
   | { kind: "remove_highlight"; highlightId: string }
+  | { kind: "remove_pending_highlight"; documentId: string }
   | { kind: "why_this_company"; text: string }
   | { kind: "angle"; text: string };
 
