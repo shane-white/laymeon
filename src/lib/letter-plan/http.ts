@@ -27,6 +27,7 @@ const STATUS: Record<FailureKind, number> = {
   load_failed: 500,
   save_failed: 500,
   conflict: 409,
+  suggest_failed: 502,
 };
 
 /** A success is sent as a `LetterPlanResponse`; a failure as `{ error, kind }` with the status for its kind. */

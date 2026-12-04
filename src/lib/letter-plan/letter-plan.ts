@@ -206,7 +206,9 @@ export type FailureKind =
   | "load_failed"
   | "save_failed"
   /** The Letter Plan kept changing while a change to it was saved. */
-  | "conflict";
+  | "conflict"
+  /** Claude couldn't write suggestions for the plan. */
+  | "suggest_failed";
 
 export interface Failure {
   ok: false;
