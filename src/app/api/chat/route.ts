@@ -23,6 +23,9 @@ import { DECK_KEYS, type InterviewPrep } from "@/lib/interview-prep/interview-pr
 import { addOwnQuestion, MAX_QUESTION_CHARS } from "@/lib/interview-prep/practice/operations";
 import { withStuckResearchFailed } from "@/lib/interview-prep/sections";
 import { supabaseInterviewPrepStore } from "@/lib/interview-prep/supabase-store";
+import { formatLetterPlanForChat } from "@/lib/letter-plan/chat";
+import { letterPlanDeps } from "@/lib/letter-plan/deps";
+import { getLetterPlan } from "@/lib/letter-plan/lifecycle";
 import { BRAND_NAME } from "@/lib/brand";
 import { careerStoryPromptSection } from "@/lib/profile/prompt-section";
 import { loadProfile } from "@/lib/profile/rebuild";
@@ -100,6 +103,10 @@ export async function POST(req: Request) {
     console.error("Failed to load the Interview Prep for chat", err);
   }
 
+  // The Letter Plan and its Draft, read only. Left out if they couldn't be loaded.
+  const letterPlan = await getLetterPlan(letterPlanDeps(supabase, user.id), userJobId);
+  if (!letterPlan.ok) console.error("Failed to load the Letter Plan for chat", letterPlan.kind);
+
   const title = userJob.custom_job_title || listing.extracted_job_title;
   const company =
     userJob.custom_job_company || listing.extracted_company_name || "Unknown";
@@ -127,6 +134,9 @@ ${listing.description || "No description available."}`;
   } else if (userJob.match_analysis) {
     systemPrompt += `\n\n## Existing Match Analysis\n${userJob.match_analysis}`;
   }
+  if (letterPlan.ok) {
+    systemPrompt += `\n\n${formatLetterPlanForChat(letterPlan)}`;
+  }
   if (interviewPrep) {
     systemPrompt += `\n\n## Interview Prep\n${formatInterviewPrepForChat(interviewPrep)}`;
   } else if (interviewPrep === null && userJob.interview_suggestions) {
@@ -142,6 +152,7 @@ ${listing.description || "No description available."}`;
 - Use the search_web tool when the user asks about company information, salary data, interview experiences, or other external information.
 - Use update_job_status when the user asks to change their application status.
 - You can't edit the Match Report; to refresh it, tell the user to click Re-analyze on the Resume Match tab. Resume changes for this job are made one Suggestion at a time in the Tailoring tab.
+- Use the Letter Plan and its Draft to coach the user on their cover letter, for example whether the Angle is too vague or the Draft backs up its claims. You can't change the plan or the Draft: suggest wording, and the user makes changes in the Cover Letter tab.
 - Use the Interview Prep to help the user practice. For example, offer to talk through cards they marked Practice more.
 - Use add_practice_card when the user asks for a question to practice, such as "add a question about my career gap". Add one card per question they ask for, and none they didn't ask for.
 - You can't change the Process or Company research, the hints or the marks. To refresh the research, tell the user to click Refresh in the Interview Prep tab.
