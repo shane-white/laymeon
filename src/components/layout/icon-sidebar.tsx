@@ -286,7 +286,7 @@ export function IconSidebar() {
           alt={BRAND_NAME}
           width={32}
           height={32}
-          className="mb-2 size-8"
+          className="mb-8 size-8"
         />
         <TransitLine />
         <Tooltip>
