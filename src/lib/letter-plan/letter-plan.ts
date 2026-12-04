@@ -37,7 +37,11 @@ export interface HighlightItem {
   label: string;
   /** The item's line as Claude saw it. */
   line: string;
-  /** A hash of `line`. A different hash now means the item changed. */
+  /**
+   * A hash of the item's own fields (see `careerStoryItem`). A different hash
+   * now means the item changed. Hashes of an earlier version (see
+   * `isCurrentItemHash`) are never read as changed.
+   */
   hash: string;
 }
 

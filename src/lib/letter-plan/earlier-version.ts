@@ -4,7 +4,7 @@
  * of its Highlights has changed or is gone. Only the chosen items count, so a
  * Rebuild that leaves them as they were flags nothing.
  */
-import { careerStoryItem } from "@/lib/profile/career-story-hash";
+import { careerStoryItem, isCurrentItemHash } from "@/lib/profile/career-story-hash";
 import type { CareerProfile } from "@/lib/profile/schema";
 import type { EarlierVersion, HighlightChange, LetterPlan, LetterPlanJob } from "./letter-plan";
 
@@ -13,7 +13,8 @@ function highlightChanges(highlight: LetterPlan["highlights"][number], job: Lett
   const changes: HighlightChange[] = [];
   const item = profile && careerStoryItem(profile, highlight.item.section, highlight.item.key);
   if (!item) changes.push("item_gone");
-  else if (item.hash !== highlight.item.hash) changes.push("item_changed");
+  // A hash of an earlier version can't tell whether the item changed: it isn't flagged.
+  else if (isCurrentItemHash(highlight.item.hash) && item.hash !== highlight.item.hash) changes.push("item_changed");
   // Requirements have no IDs, so the rerun report's are matched by text.
   if (!job.matchReport?.report.requirements.some((r) => r.text === highlight.requirement.text)) {
     changes.push("requirement_gone");

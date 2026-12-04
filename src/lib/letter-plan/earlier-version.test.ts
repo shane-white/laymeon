@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { recomputeDerived } from "@/lib/profile/derive";
 import { changeLetterPlan, getLetterPlan } from "./lifecycle";
 import { careerStory, letterPlanJob, memoryCareerStory, memoryJobs, memoryLetterPlanStore, requirement, withReport } from "./testing";
 
@@ -95,6 +96,44 @@ describe("a Letter Plan's Highlights in an Earlier version", () => {
     rebuilt.builtAt = "2026-12-02T00:00:00Z";
     careerStory.set(rebuilt);
     expect(await getLetterPlan(deps, "job-1")).toMatchObject({ ok: true, earlierVersion: null });
+  });
+
+  it("flags nothing after a Rebuild that only adds a newer, unrelated Example Work", async () => {
+    // "present" is the newest Document's month, so a newer Example Work makes
+    // every current job (and the skills used in it) longer.
+    const { deps, story, careerStory, sqlHighlight } = await planWithHighlights();
+    const role = story.profile.roles[0];
+    const position = story.profile.positions[0];
+    await changeLetterPlan(deps, "job-1", { kind: "remove_highlight", highlightId: sqlHighlight.id });
+    await changeLetterPlan(deps, "job-1", { kind: "add_highlight", section: "role", key: role.key, requirement: "5+ years of SQL" });
+    await changeLetterPlan(deps, "job-1", { kind: "add_highlight", section: "position", key: position.key, requirement: "Payments domain" });
+    const rebuilt = recomputeDerived({
+      ...structuredClone(story.profile),
+      sources: [
+        ...story.profile.sources,
+        { documentId: "doc-new", documentName: "Gardening club site", documentType: "project", asOf: "2027-06-01T00:00:00Z" },
+      ],
+    });
+    expect(rebuilt.positions[0].months).not.toBe(position.months);
+    careerStory.set(rebuilt);
+    const result = await getLetterPlan(deps, "job-1");
+    expect(result.ok && result.plan?.highlights).toHaveLength(3);
+    expect(result).toMatchObject({ ok: true, earlierVersion: null });
+  });
+
+  it("doesn't flag a Highlight kept with an earlier version's hash as changed, but still says when its item is gone", async () => {
+    const { deps, story, careerStory, sqlHighlight, paymentsHighlight } = await planWithHighlights();
+    // Version 1 hashes were a bare hash of the item's prompt line.
+    const [plan] = deps.store.plans();
+    const v1 = plan.highlights.map((h) => ({ ...h, item: { ...h.item, hash: "a".repeat(64) } }));
+    await deps.store.update(plan.id, { highlights: v1 }, plan.updatedAt);
+    const changed = structuredClone(story.profile);
+    changed.skills.find((s) => s.name === "SQL")!.aliases = ["PostgreSQL"];
+    changed.skills = changed.skills.filter((s) => s.name !== "Payments");
+    careerStory.set(changed);
+    const result = await getLetterPlan(deps, "job-1");
+    expect(result).toMatchObject({ ok: true, earlierVersion: { highlights: { [paymentsHighlight.id]: ["item_gone"] } } });
+    expect(result.ok && result.earlierVersion?.highlights[sqlHighlight.id]).toBeUndefined();
   });
 
   it("says so after a change too", async () => {

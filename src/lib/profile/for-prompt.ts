@@ -22,12 +22,12 @@ export interface CareerStoryContext {
   /**
    * Each item's own line, keyed by `itemLineKey`: its line in `text` without
    * the short IDs of other items it points at or the "stated by the
-   * candidate" mark, so it changes only when the item itself does.
+   * candidate" mark.
    */
-  lines: Map<string, string>;
+  itemLines: Map<string, string>;
 }
 
-/** The key of an item's line in `CareerStoryContext.lines`. */
+/** The key of an item's line in `CareerStoryContext.itemLines`. */
 export const itemLineKey = (section: CareerStoryRef["section"], key: string) => `${section}:${key}`;
 
 const join = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(" · ");
@@ -131,5 +131,5 @@ export function formatCareerStoryForPrompt(profile: CareerProfile): CareerStoryC
     profile.languages.forEach((l, i) => add("L", i, "language", l.key, join(l.language, l.level), join(l.language, l.level)));
   }
 
-  return { text: lines.join("\n"), refs, lines: itemLines };
+  return { text: lines.join("\n"), refs, itemLines };
 }
