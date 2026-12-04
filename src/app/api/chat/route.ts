@@ -23,6 +23,9 @@ import { DECK_KEYS, type InterviewPrep } from "@/lib/interview-prep/interview-pr
 import { addOwnQuestion, MAX_QUESTION_CHARS } from "@/lib/interview-prep/practice/operations";
 import { withStuckResearchFailed } from "@/lib/interview-prep/sections";
 import { supabaseInterviewPrepStore } from "@/lib/interview-prep/supabase-store";
+import { formatLetterPlanForChat } from "@/lib/letter-plan/chat";
+import { letterPlanDeps } from "@/lib/letter-plan/deps";
+import { getLetterPlan } from "@/lib/letter-plan/lifecycle";
 import { BRAND_NAME } from "@/lib/brand";
 import { careerStoryPromptSection } from "@/lib/profile/prompt-section";
 import { loadProfile } from "@/lib/profile/rebuild";
@@ -60,7 +63,7 @@ export async function POST(req: Request) {
     .select(
       `
       id, status, custom_job_title, custom_job_company,
-      match_analysis, match_report, cover_letter_suggestions,
+      match_analysis, match_report,
       interview_suggestions, notes, resume_document_id,
       job_listing:job_listings (
         id, url, extracted_job_title, extracted_company_name, description
@@ -79,8 +82,8 @@ export async function POST(req: Request) {
   // The Job's selected Resume, or the default.
   const { resume } = await resolveJobResume(supabase, user.id, userJob);
 
-  // The Career Story (with the user's removals left out), the same context the
-  // Cover Letter tab uses. A problem loading it shouldn't stop the chat.
+  // The Career Story (with the user's removals left out). A problem loading it
+  // shouldn't stop the chat.
   const careerStory = await careerStoryPromptSection(() => loadProfile(supabase, user.id), "chat");
 
   const listing = userJob.job_listing as unknown as {
@@ -99,6 +102,10 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("Failed to load the Interview Prep for chat", err);
   }
+
+  // The Letter Plan and its Draft, read only. Left out if they couldn't be loaded.
+  const letterPlan = await getLetterPlan(letterPlanDeps(supabase, user.id), userJobId);
+  if (!letterPlan.ok) console.error("Failed to load the Letter Plan for chat", letterPlan.kind);
 
   const title = userJob.custom_job_title || listing.extracted_job_title;
   const company =
@@ -127,8 +134,8 @@ ${listing.description || "No description available."}`;
   } else if (userJob.match_analysis) {
     systemPrompt += `\n\n## Existing Match Analysis\n${userJob.match_analysis}`;
   }
-  if (userJob.cover_letter_suggestions) {
-    systemPrompt += `\n\n## Existing Cover Letter Suggestions\n${userJob.cover_letter_suggestions}`;
+  if (letterPlan.ok) {
+    systemPrompt += `\n\n${formatLetterPlanForChat(letterPlan)}`;
   }
   if (interviewPrep) {
     systemPrompt += `\n\n## Interview Prep\n${formatInterviewPrepForChat(interviewPrep)}`;
@@ -144,7 +151,8 @@ ${listing.description || "No description available."}`;
 - Answer questions about the job, company, and application process.
 - Use the search_web tool when the user asks about company information, salary data, interview experiences, or other external information.
 - Use update_job_status when the user asks to change their application status.
-- Use update_analysis when the user asks to edit or regenerate cover letter suggestions.
+- You can't edit the Match Report; to refresh it, tell the user to click Re-analyze on the Resume Match tab. Resume changes for this job are made one Suggestion at a time in the Tailoring tab.
+- Use the Letter Plan and its Draft to coach the user on their cover letter, for example whether the Angle is too vague or the Draft backs up its claims. You can't change the plan or the Draft: suggest wording, and the user makes changes in the Cover Letter tab.
 - Use the Interview Prep to help the user practice. For example, offer to talk through cards they marked Practice more.
 - Use add_practice_card when the user asks for a question to practice, such as "add a question about my career gap". Add one card per question they ask for, and none they didn't ask for.
 - You can't change the Process or Company research, the hints or the marks. To refresh the research, tell the user to click Refresh in the Interview Prep tab.
@@ -213,28 +221,6 @@ ${listing.description || "No description available."}`;
       },
     }),
 
-    update_analysis: tool({
-      description:
-        "Update or replace an analysis section for the current job. Use when the user asks to edit, regenerate, or modify cover letter suggestions. Interview preparation lives in the Interview Prep, not here. Resume changes for this job are made one Suggestion at a time in the Tailoring tab, not here. The match report can't be edited here; to refresh it, tell the user to click Re-analyze on the Resume Match tab.",
-      inputSchema: z.object({
-        type: z
-          .enum(["cover_letter_suggestions"])
-          .describe("Which analysis section to update"),
-        content: z
-          .string()
-          .describe("The new markdown content for the analysis"),
-      }),
-      execute: async ({ type, content }) => {
-        const { error } = await supabase
-          .from("user_job_listings")
-          .update({ [type]: content })
-          .eq("id", userJobId)
-          .eq("user_id", user.id);
-        if (error) return { success: false, error: error.message };
-        return { success: true, type, updated: true };
-      },
-    }),
-
     add_practice_card: tool({
       description:
         "Add a question to one of the Interview Prep's Practice Decks, the same way the user adds their own question. A hint built from the user's Career Story is written for it. Use only when the user asks for a question to practice.",
@@ -270,7 +256,7 @@ ${listing.description || "No description available."}`;
   };
 
   // The system prompt is rebuilt from the job on every request, and the tools can
-  // change the job (status, analysis, Practice cards). Claude rejects replayed thinking blocks
+  // change the job (status, Practice cards). Claude rejects replayed thinking blocks
   // once the system prompt has changed since they were produced, so earlier
   // turns are sent without their reasoning. Reasoning within this turn's tool
   // steps is still passed along.

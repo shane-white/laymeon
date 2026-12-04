@@ -1,62 +1,82 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { ProjectFields } from "@/components/documents/project-fields";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { invalidateProfile } from "@/hooks/use-profile";
-import type { TailoringResponse } from "@/lib/tailoring/http";
-import type { FailureKind } from "@/lib/tailoring/tailoring";
 
-interface ExampleWorkPromptProps {
-  /** The Job (`user_job_listings.id`). */
-  jobId: string;
-  /** The gap's item ID in the Tailoring. */
-  itemId: string;
-  /** The item's text, as the Match Report gives it. */
-  itemText: string;
-  /** Called with the Tailoring once the item has its Suggestion. */
-  onDone: (state: TailoringResponse) => void;
+interface ExampleWorkPromptProps<T> {
+  /** Prefixes the form's element IDs; unique on the page. */
+  idPrefix: string;
+  /** What the user is asked to describe, above the fields. */
+  intro: ReactNode;
+  /** More fields, between the intro and the project's title and description. */
+  fields?: ReactNode;
+  /** Where the Example Work is POSTed, as `{ ...body, title, description }`. */
+  url: string;
+  body?: Record<string, unknown>;
+  submitLabel: string;
+  /** The submit button's text while saving. */
+  busyLabel: string;
+  /** A failure of this kind means the Example Work was saved anyway: the prompt then shows only its message. */
+  savedAnywayKind?: string;
+  /** Shows a Cancel button that calls this. */
+  onCancel?: () => void;
+  /** Called with the response once saved. */
+  onDone: (data: T) => void;
 }
 
 /**
- * Asks the user to describe a project where they did a gap's item. Saving adds
- * it as an Example Work (which rebuilds the Career Story in the background)
- * and writes the item's Suggestion from it.
+ * Asks the user to describe a project. Saving adds it as an Example Work
+ * (which rebuilds the Career Story in the background) through the feature's
+ * endpoint, which does the rest: a Tailoring gap's Suggestion, or a Letter
+ * Plan's pending Highlight.
  */
-export function ExampleWorkPrompt({ jobId, itemId, itemText, onDone }: ExampleWorkPromptProps) {
+export function ExampleWorkPrompt<T>({
+  idPrefix,
+  intro,
+  fields,
+  url,
+  body,
+  submitLabel,
+  busyLabel,
+  savedAnywayKind,
+  onCancel,
+  onDone,
+}: ExampleWorkPromptProps<T>) {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // The Example Work was saved but no Suggestion came of it: saving again would add it twice.
-  const [savedWithoutSuggestion, setSavedWithoutSuggestion] = useState(false);
+  // The Example Work was saved but the rest failed: saving again would add it twice.
+  const [savedAnyway, setSavedAnyway] = useState(false);
 
   async function handleSubmit() {
     if (!title.trim() || !description.trim() || busy) return;
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch(`/api/jobs/${jobId}/tailoring/example-work`, {
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ itemId, title, description }),
+        body: JSON.stringify({ ...body, title, description }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const { error: message, kind } = data as { error?: string; kind?: FailureKind };
+        const { error: message, kind } = data as { error?: string; kind?: string };
         setError(message || "Couldn't save your project. Please try again.");
-        if (kind === "step_failed") {
-          setSavedWithoutSuggestion(true);
+        if (savedAnywayKind && kind === savedAnywayKind) {
+          setSavedAnyway(true);
           void refetchDocumentsAndCareerStory();
         }
         return;
       }
       void refetchDocumentsAndCareerStory();
-      onDone(data as TailoringResponse);
+      onDone(data as T);
     } catch {
       setError("Couldn't save your project. Please try again.");
     } finally {
@@ -68,7 +88,7 @@ export function ExampleWorkPrompt({ jobId, itemId, itemText, onDone }: ExampleWo
     return Promise.all([queryClient.invalidateQueries({ queryKey: ["documents"] }), invalidateProfile(queryClient)]);
   }
 
-  if (savedWithoutSuggestion) {
+  if (savedAnyway) {
     return (
       <Alert>
         <AlertDescription>{error}</AlertDescription>
@@ -76,7 +96,6 @@ export function ExampleWorkPrompt({ jobId, itemId, itemText, onDone }: ExampleWo
     );
   }
 
-  const idPrefix = `example-work-${itemId}`;
   return (
     <form
       className="space-y-4"
@@ -87,9 +106,9 @@ export function ExampleWorkPrompt({ jobId, itemId, itemText, onDone }: ExampleWo
       }}
     >
       <p id={`${idPrefix}-prompt`} className="text-sm">
-        Your Resume and Career Story don&rsquo;t show <em className="font-medium">{itemText}</em>. If
-        you&rsquo;ve done this, or something close to it, describe a project that shows it.
+        {intro}
       </p>
+      {fields}
       <ProjectFields
         idPrefix={idPrefix}
         title={title}
@@ -106,10 +125,17 @@ export function ExampleWorkPrompt({ jobId, itemId, itemText, onDone }: ExampleWo
       <p className="text-xs text-muted-foreground">
         It&rsquo;s saved to your Example Works, so your Career Story can use it for other Jobs too.
       </p>
-      <Button type="submit" disabled={busy || !title.trim() || !description.trim()}>
-        {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {busy ? "Writing a Suggestion…" : "Save and write a Suggestion"}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={busy || !title.trim() || !description.trim()}>
+          {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {busy ? busyLabel : submitLabel}
+        </Button>
+        {onCancel && (
+          <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>
+            Cancel
+          </Button>
+        )}
+      </div>
     </form>
   );
 }

@@ -31,11 +31,12 @@ export interface UserJob {
    * been. Null if it hasn't been seen.
    */
   match_report_seen_at: string | null;
-  cover_letter_suggestions: string | null;
   /** The older free-text Interview Suggestions, shown read-only until the Job has an Interview Prep. */
   interview_suggestions: string | null;
   /** Whether the Job has an Interview Prep (fetched on its own, see `use-interview-prep.ts`). */
   has_interview_prep: boolean;
+  /** Whether the Job has a Letter Plan (fetched on its own, see `use-letter-plan.ts`). */
+  has_letter_plan: boolean;
   notes: string | null;
   resume_document_id: string | null;
   analysis_documents: Partial<Record<AnalysisType, AnalysisDocumentsEntry>> | null;
@@ -223,7 +224,6 @@ export function useUpdateJob() {
 
 export type AnalysisType =
   | "match_analysis"
-  | "cover_letter_suggestions"
   | "interview_suggestions";
 
 export function useAnalyzeJob() {

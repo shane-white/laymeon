@@ -13,7 +13,6 @@ import {
   History,
   Search,
   ArrowRightLeft,
-  FileEdit,
   Loader2,
   SquarePlus,
 } from "lucide-react";
@@ -41,7 +40,6 @@ const SUGGESTIONS = [
 const TOOL_META: Record<string, { icon: typeof Search; label: string }> = {
   search_web: { icon: Search, label: "Searching the web" },
   update_job_status: { icon: ArrowRightLeft, label: "Updating status" },
-  update_analysis: { icon: FileEdit, label: "Updating analysis" },
   add_practice_card: { icon: SquarePlus, label: "Adding a Practice card" },
 };
 

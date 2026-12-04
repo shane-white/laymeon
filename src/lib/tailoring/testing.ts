@@ -5,14 +5,12 @@
 import type { CareerStoryRef, MatchReport, Requirement } from "@/lib/match-report/schema";
 import { buildProfile } from "@/lib/profile/build";
 import type { CareerProfile } from "@/lib/profile/schema";
+import type { AddedExampleWork, ExampleWorkInput, ExampleWorks } from "@/lib/documents/example-works";
 import type {
-  AddedExampleWork,
-  ExampleWorkInput,
   NewTailoring,
   SuggestionRequest,
   Tailoring,
   TailoringCareerStory,
-  TailoringExampleWorks,
   TailoringItem,
   TailoringJob,
   TailoringJobs,
@@ -248,7 +246,7 @@ Skills: SQL, Payments`;
  * Example Works added in memory, with IDs `example-work-1`, `example-work-2`
  * and so on. Pass a failure to answer every add with it, or an error to throw it.
  */
-export function memoryExampleWorks(fail?: Extract<AddedExampleWork, { ok: false }> | Error): TailoringExampleWorks & {
+export function memoryExampleWorks(fail?: Extract<AddedExampleWork, { ok: false }> | Error): ExampleWorks & {
   /** The Example Works added, in order. */
   added(): ({ documentId: string } & ExampleWorkInput)[];
 } {

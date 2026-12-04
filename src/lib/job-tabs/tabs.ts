@@ -5,6 +5,7 @@ export const TAB_KEYS = [
   "match_analysis",
   // The Tailoring view; the key stays so tabs saved in localStorage still open.
   "resume_suggestions",
+  // The Cover Letter tab; the key stays so tabs saved in localStorage still open.
   "cover_letter_suggestions",
   "interview_prep",
   "notes",
@@ -19,9 +20,9 @@ type JobContent = Pick<
   UserJob,
   | "match_analysis"
   | "match_report"
-  | "cover_letter_suggestions"
   | "interview_suggestions"
   | "has_interview_prep"
+  | "has_letter_plan"
   | "notes"
 >;
 
@@ -33,8 +34,8 @@ function hasText(value: string | null | undefined): boolean {
 export function getTabsWithContent(job: JobContent): TabKey[] {
   const tabs: TabKey[] = [];
   if (hasText(job.match_analysis) || job.match_report) tabs.push("match_analysis");
-  if (hasText(job.cover_letter_suggestions)) tabs.push("cover_letter_suggestions");
   if (hasText(job.interview_suggestions) || job.has_interview_prep) tabs.push("interview_prep");
+  if (job.has_letter_plan) tabs.push("cover_letter_suggestions");
   if (hasText(job.notes)) tabs.push("notes");
   return tabs;
 }

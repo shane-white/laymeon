@@ -16,9 +16,9 @@ import type { MatchReport } from "@/lib/match-report/schema";
 const emptyJob = {
   match_analysis: null,
   match_report: null,
-  cover_letter_suggestions: null,
   interview_suggestions: null,
   has_interview_prep: false,
+  has_letter_plan: false,
   notes: null,
 };
 
@@ -46,17 +46,21 @@ describe("getTabsWithContent", () => {
       getTabsWithContent({
         match_analysis: "a",
         match_report: null,
-        cover_letter_suggestions: "c",
         interview_suggestions: "i",
         has_interview_prep: false,
+        has_letter_plan: true,
         notes: "n",
       }),
-    ).toEqual([
-      "match_analysis",
-      "cover_letter_suggestions",
-      "interview_prep",
-      "notes",
-    ]);
+    ).toEqual(["match_analysis", "interview_prep", "cover_letter_suggestions", "notes"]);
+  });
+
+  it("shows the Cover Letter tab once the Job has a Letter Plan", () => {
+    expect(getTabsWithContent({ ...emptyJob, has_letter_plan: true })).toEqual(["cover_letter_suggestions"]);
+  });
+
+  it("doesn't show the Cover Letter tab for old Cover Letter suggestions", () => {
+    const legacyJob = { ...emptyJob, cover_letter_suggestions: "old suggestions" };
+    expect(getTabsWithContent(legacyJob)).toEqual([]);
   });
 });
 
@@ -68,17 +72,13 @@ describe("getInitialTabs", () => {
   });
 
   it("adds extra tabs with content when nothing is stored", () => {
-    expect(getInitialTabs({ ...emptyJob, cover_letter_suggestions: "c", notes: "n" }, null, [])).toEqual([
-      ...STOPS,
-      "cover_letter_suggestions",
-      "notes",
-    ]);
+    expect(getInitialTabs({ ...emptyJob, notes: "n" }, null, [])).toEqual([...STOPS, "notes"]);
   });
 
   it("keeps stored extra tabs in their order and appends extra tabs with content", () => {
     expect(
-      getInitialTabs({ ...emptyJob, cover_letter_suggestions: "c" }, ["description", "notes", "interview_prep"], []),
-    ).toEqual([...STOPS, "notes", "cover_letter_suggestions"]);
+      getInitialTabs({ ...emptyJob, notes: "n" }, ["description", "cover_letter_suggestions", "interview_prep"], []),
+    ).toEqual([...STOPS, "cover_letter_suggestions", "notes"]);
   });
 
   it("keeps the Stops in Route order whatever order they were stored in", () => {
@@ -89,10 +89,9 @@ describe("getInitialTabs", () => {
   });
 
   it("doesn't reopen an extra tab with content that was closed on this device", () => {
-    expect(getInitialTabs({ ...emptyJob, notes: "n", cover_letter_suggestions: "c" }, null, ["notes"])).toEqual([
-      ...STOPS,
-      "cover_letter_suggestions",
-    ]);
+    expect(
+      getInitialTabs({ ...emptyJob, notes: "n" }, ["description", "cover_letter_suggestions"], ["notes"]),
+    ).toEqual([...STOPS, "cover_letter_suggestions"]);
   });
 });
 
@@ -129,6 +128,13 @@ describe("parseClosedTabs", () => {
 describe("parseStoredTabs", () => {
   it("reads the tabs saved in this browser", () => {
     expect(parseStoredTabs('["description","notes"]')).toEqual(["description", "notes"]);
+  });
+
+  it("still opens a saved Cover Letter tab", () => {
+    expect(parseStoredTabs('["description","cover_letter_suggestions"]')).toEqual([
+      "description",
+      "cover_letter_suggestions",
+    ]);
   });
 
   it("opens a tab saved under the older Interview Suggestions key as Interview Prep", () => {

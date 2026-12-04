@@ -1,0 +1,152 @@
+/**
+ * Options for the Letter Plan's two short parts: reasons for Why this
+ * company, from the Job description and the Interview Prep company briefing,
+ * and Angles, from the chosen Highlights. They're kept with the plan, so
+ * they aren't written again on every visit; Angles are written again once
+ * the Highlights change. Neither ever goes to the Career Story.
+ *
+ * Like the rest of the module, operations never throw. The Claude steps are
+ * in `short-options-claude.ts`.
+ */
+import type { CompanyData } from "@/lib/interview-prep/interview-prep";
+import { anglesAreCurrent } from "./angles-current";
+import { getLetterPlan, updateLetterPlan } from "./lifecycle";
+import {
+  failure,
+  MAX_ANGLE_LENGTH,
+  MAX_WHY_THIS_COMPANY_LENGTH,
+  MIN_HIGHLIGHTS,
+  type Failure,
+  type LetterPlanDeps,
+  type LetterPlanJob,
+  type LetterPlanResult,
+  type ShortOptionDeps,
+  type WhyThisCompanyOption,
+  type WriteAgainRequest,
+} from "./letter-plan";
+
+/** The most reasons suggested for Why this company. */
+export const MAX_WHY_THIS_COMPANY_OPTIONS = 4;
+/** The most Angles suggested. */
+export const MAX_ANGLE_OPTIONS = 3;
+
+const isFailure = (value: unknown): value is Failure =>
+  typeof value === "object" && value !== null && (value as { ok?: unknown }).ok === false;
+
+// Kept in its own module so the Cover Letter tab can use it without the server code here.
+export { anglesAreCurrent } from "./angles-current";
+
+async function findJob(deps: LetterPlanDeps, jobId: string): Promise<LetterPlanJob | Failure> {
+  try {
+    return (await deps.jobs.find(jobId)) ?? failure("not_found", "Job not found");
+  } catch (err) {
+    console.error("Couldn't load a Job for Letter Plan options", err);
+    return failure("load_failed", "Couldn't load this Job. Please try again.");
+  }
+}
+
+/** The Job's company briefing, or null if it has none or it can't be loaded: the description is enough without it. */
+async function findBriefing(deps: ShortOptionDeps, jobId: string): Promise<CompanyData | null> {
+  try {
+    return await deps.companyBriefings.find(jobId);
+  } catch (err) {
+    console.error("Couldn't load the company briefing for Letter Plan options", err);
+    return null;
+  }
+}
+
+/** Runs a Claude step, turning a thrown error into a failure with its message. */
+async function suggest<T>(label: string, step: () => Promise<T>, fallback: string): Promise<T | Failure> {
+  try {
+    return await step();
+  } catch (err) {
+    console.error(`Couldn't suggest ${label} for a Letter Plan`, err);
+    return failure("suggest_failed", err instanceof Error && err.message ? err.message : fallback);
+  }
+}
+
+/** The suggested reasons worth showing: trimmed, short enough, from a source the Job has, and no more than four. */
+function keptReasons(options: WhyThisCompanyOption[], hasBriefing: boolean): WhyThisCompanyOption[] {
+  return options
+    .map((s) => ({ text: s.text.trim(), source: s.source }))
+    .filter((s) => s.text && s.text.length <= MAX_WHY_THIS_COMPANY_LENGTH && (hasBriefing || s.source !== "company_briefing"))
+    .slice(0, MAX_WHY_THIS_COMPANY_OPTIONS);
+}
+
+/** The suggested Angles worth showing: trimmed, short enough, and no more than three. */
+function keptAngles(options: string[]): string[] {
+  return options
+    .map((o) => o.trim())
+    .filter((o) => o && o.length <= MAX_ANGLE_LENGTH)
+    .slice(0, MAX_ANGLE_OPTIONS);
+}
+
+const WHY_FAILED = "We couldn't suggest reasons just now. Try again, or write your own.";
+const ANGLES_FAILED = "We couldn't suggest Angles just now. Try again, or write your own.";
+
+/**
+ * Suggests two to four reasons for Why this company, from the Job
+ * description and the company briefing, and keeps them with the plan (made
+ * if the Job has none). A plan that already has some keeps them, unless
+ * asked `again`.
+ */
+export async function suggestWhyThisCompany(
+  deps: ShortOptionDeps,
+  jobId: string,
+  options: WriteAgainRequest = {},
+): Promise<LetterPlanResult> {
+  const current = await getLetterPlan(deps, jobId);
+  if (!current.ok) return current;
+  if (current.plan?.options.whyThisCompany && !options.again) return current;
+  if (current.startBlocker) return failure(current.startBlocker, "Run a Match Report for this Job first.");
+
+  const job = await findJob(deps, jobId);
+  if (isFailure(job)) return job;
+
+  const description = job.description?.trim() || null;
+  const briefing = await findBriefing(deps, jobId);
+  if (!description && !briefing) {
+    return failure("invalid_change", "This Job has no description to suggest reasons from. Write your own.");
+  }
+
+  const written = await suggest(
+    "reasons for Why this company",
+    () => deps.steps.whyThisCompany({ jobTitle: job.title, company: job.company, description, briefing }),
+    WHY_FAILED,
+  );
+  if (isFailure(written)) return written;
+  const reasons = keptReasons(written, !!briefing);
+  if (reasons.length === 0) return failure("suggest_failed", WHY_FAILED);
+
+  return updateLetterPlan(deps, jobId, (plan) => ({ options: { ...plan.options, whyThisCompany: reasons } }));
+}
+
+/**
+ * Suggests about three Angles from the plan's chosen Highlights, and keeps
+ * them with the plan. Angles written from the current Highlights are kept,
+ * unless asked `again`; once the Highlights change, they're written again.
+ */
+export async function suggestAngles(deps: ShortOptionDeps, jobId: string, options: WriteAgainRequest = {}): Promise<LetterPlanResult> {
+  const current = await getLetterPlan(deps, jobId);
+  if (!current.ok) return current;
+  const { plan } = current;
+  if (!plan || plan.highlights.length < MIN_HIGHLIGHTS) {
+    return failure("invalid_change", "Choose at least two Highlights first: the Angle grows from them.");
+  }
+  if (!options.again && anglesAreCurrent(plan)) return current;
+
+  const { highlights } = plan;
+  const written = await suggest(
+    "Angles",
+    () => deps.steps.angles({ jobTitle: current.jobTitle, company: current.company, highlights }),
+    ANGLES_FAILED,
+  );
+  if (isFailure(written)) return written;
+  const angles = keptAngles(written);
+  if (angles.length === 0) return failure("suggest_failed", ANGLES_FAILED);
+
+  // Saved with the Highlights they were written from: if those changed meanwhile, they show as not current.
+  return updateLetterPlan(deps, jobId, (saved) => ({
+    options: { ...saved.options, angles: { highlightIds: highlights.map((h) => h.id), options: angles } },
+  }));
+}

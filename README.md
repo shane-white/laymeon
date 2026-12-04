@@ -17,7 +17,7 @@ Lay Me On is a job tracking and document management application that helps job s
 - **Description** — Full job posting text
 - **Resume Match Analysis** — AI-evaluated resume-to-job fit with skill gaps and match percentage
 - **Resume Suggestions** — Tailoring: step through suggested edits to your resume for this job, built from the Match Report, and accept, edit or reject each one
-- **Cover Letter Suggestions** — Key talking points and framing strategies
+- **Cover Letter** — Letter Plan: plan what your cover letter will say, then have it written
 - **Interview Suggestions** — Likely questions, topics to review, questions to ask
 - **Notes** — Rich text editor (Tiptap) for personal annotations
 - Tab state persisted per job via localStorage

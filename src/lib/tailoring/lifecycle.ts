@@ -3,6 +3,7 @@
  * throw: every seam call is wrapped and turned into a `Failure`. Routes only
  * check who's signed in and send back the result (see `http.ts`).
  */
+import type { ExampleWorkInput } from "@/lib/documents/example-works";
 import { writtenExampleWorkProblem } from "@/lib/projects";
 import { allowedDecisions, hasText } from "./decisions";
 import { exampleWorkRequest, exampleWorkSuggestion, newItems, suggestionRequests, withSuggestions } from "./items";
@@ -11,7 +12,6 @@ import {
   MAX_DECISION_TEXT_LENGTH,
   TAILORING_VERSION,
   type Decision,
-  type ExampleWorkInput,
   type Failure,
   type JobMatchReport,
   type MatchReportFreshness,
