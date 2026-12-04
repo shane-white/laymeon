@@ -2,6 +2,7 @@
  * Test adapters for the Letter Plan module's seams: in-memory Jobs, store and
  * Career Story. No Supabase or Claude.
  */
+import type { CompanyData } from "@/lib/interview-prep/interview-prep";
 import type { MatchReport } from "@/lib/match-report/schema";
 import type { CareerProfile } from "@/lib/profile/schema";
 import { emptyMatchReport } from "@/lib/tailoring/testing";
@@ -13,7 +14,9 @@ import type {
   LetterPlanParts,
   LetterPlanStore,
   NewLetterPlan,
+  WhyThisCompanySuggestion,
 } from "./letter-plan";
+import type { AnglesInput, CompanyBriefings, ShortSuggestionSteps, WhyThisCompanyInput } from "./short-suggestions";
 
 export { careerStory, emptyMatchReport, requirement } from "@/lib/tailoring/testing";
 
@@ -138,4 +141,47 @@ export function memoryCareerStory(profile: CareerProfile | null | Error = null):
       held = next;
     },
   };
+}
+
+/** Company briefings held in memory: the same one for every Job, none, or failing to load. */
+export function memoryCompanyBriefings(briefing: CompanyData | null | Error = null): CompanyBriefings {
+  return {
+    async find() {
+      if (briefing instanceof Error) throw briefing;
+      return briefing;
+    },
+  };
+}
+
+/** A scripted Claude step: answers with what it was last told to, and records what it was asked. */
+interface ScriptedStep<Input, Output> {
+  (input: Input): Promise<Output>;
+  inputs: Input[];
+  answer(output: Output): void;
+  fail(error: Error): void;
+}
+
+function scriptedStep<Input, Output>(initial: Output): ScriptedStep<Input, Output> {
+  let next: Output | Error = initial;
+  const step = (async (input: Input) => {
+    step.inputs.push(JSON.parse(JSON.stringify(input)));
+    if (next instanceof Error) throw next;
+    return JSON.parse(JSON.stringify(next));
+  }) as ScriptedStep<Input, Output>;
+  step.inputs = [];
+  step.answer = (output) => {
+    next = output;
+  };
+  step.fail = (error) => {
+    next = error;
+  };
+  return step;
+}
+
+/** Scripted Claude steps for Why this company and Angle suggestions. */
+export function scriptedShortSuggestionSteps() {
+  return {
+    whyThisCompany: scriptedStep<WhyThisCompanyInput, WhyThisCompanySuggestion[]>([]),
+    angles: scriptedStep<AnglesInput, string[]>([]),
+  } satisfies ShortSuggestionSteps;
 }

@@ -30,6 +30,7 @@ const STATUS: Record<FailureKind, number> = {
   incomplete_plan: 409,
   draft_edited: 409,
   write_failed: 502,
+  suggest_failed: 502,
 };
 
 /** A success is sent as a `LetterPlanResponse`; a failure as `{ error, kind }` with the status for its kind. */

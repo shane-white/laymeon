@@ -212,7 +212,9 @@ export type FailureKind =
   /** Writing the Draft again would replace the user's edits, and the request didn't confirm that. */
   | "draft_edited"
   /** Claude couldn't write the Draft. */
-  | "write_failed";
+  | "write_failed"
+  /** Claude couldn't write suggestions for the plan. */
+  | "suggest_failed";
 
 export interface Failure {
   ok: false;
