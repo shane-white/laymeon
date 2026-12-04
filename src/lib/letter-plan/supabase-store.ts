@@ -1,13 +1,13 @@
 /** The Letter Plan store in production: the `letter_plans` table. */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
-  NO_SUGGESTIONS,
+  NO_OPTIONS,
   type Draft,
   type Highlight,
   type LetterPlan,
   type LetterPlanParts,
   type LetterPlanStore,
-  type LetterPlanSuggestions,
+  type LetterPlanOptions,
   type PendingHighlight,
 } from "./letter-plan";
 
@@ -20,7 +20,8 @@ interface LetterPlanRow {
   pending_highlights: PendingHighlight[];
   why_this_company: string | null;
   angle: string | null;
-  suggestions: Partial<LetterPlanSuggestions> | null;
+  /** The plan's `options`: the column keeps its first name. */
+  suggestions: Partial<LetterPlanOptions> | null;
   draft: Draft | null;
   created_at: string;
   updated_at: string;
@@ -39,7 +40,7 @@ function fromRow(row: LetterPlanRow): LetterPlan {
     pendingHighlights: row.pending_highlights,
     whyThisCompany: row.why_this_company,
     angle: row.angle,
-    suggestions: { ...NO_SUGGESTIONS, ...row.suggestions },
+    options: { ...NO_OPTIONS, ...row.suggestions },
     draft: row.draft,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -54,7 +55,7 @@ function partColumns(parts: Partial<LetterPlanParts>): Partial<LetterPlanRow> {
   if (parts.pendingHighlights !== undefined) columns.pending_highlights = parts.pendingHighlights;
   if (parts.whyThisCompany !== undefined) columns.why_this_company = parts.whyThisCompany;
   if (parts.angle !== undefined) columns.angle = parts.angle;
-  if (parts.suggestions !== undefined) columns.suggestions = parts.suggestions;
+  if (parts.options !== undefined) columns.suggestions = parts.options;
   if (parts.draft !== undefined) columns.draft = parts.draft;
   return columns;
 }

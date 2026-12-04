@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatLetterPlanForChat } from "./chat";
 import { draftPlanKey } from "./draft-key";
-import { NO_SUGGESTIONS, type Draft, type Highlight, type LetterPlan } from "./letter-plan";
+import { NO_OPTIONS, type Draft, type Highlight, type LetterPlan } from "./letter-plan";
 
 function highlight(id: string, label: string, line: string, requirement: string): Highlight {
   return {
@@ -24,7 +24,7 @@ function plan(overrides: Partial<LetterPlan> = {}): LetterPlan {
     pendingHighlights: [],
     whyThisCompany: "Acme's payments work for small shops.",
     angle: "A data-minded PM who ships.",
-    suggestions: NO_SUGGESTIONS,
+    options: NO_OPTIONS,
     draft: null,
     createdAt: "2026-11-03T00:00:00.000Z",
     updatedAt: "2026-11-03T00:00:00.000Z",

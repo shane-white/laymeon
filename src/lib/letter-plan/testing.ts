@@ -14,9 +14,9 @@ import type {
   LetterPlanParts,
   LetterPlanStore,
   NewLetterPlan,
-  WhyThisCompanySuggestion,
+  WhyThisCompanyOption,
 } from "./letter-plan";
-import type { AnglesInput, CompanyBriefings, ShortSuggestionSteps, WhyThisCompanyInput } from "./short-suggestions";
+import type { AnglesInput, CompanyBriefings, ShortOptionSteps, WhyThisCompanyInput } from "./short-options";
 
 export { careerStory, emptyMatchReport, memoryExampleWorks, requirement } from "@/lib/tailoring/testing";
 
@@ -178,12 +178,12 @@ function scriptedStep<Input, Output>(initial: Output): ScriptedStep<Input, Outpu
   return step;
 }
 
-/** Scripted Claude steps for Why this company and Angle suggestions. */
-export function scriptedShortSuggestionSteps() {
+/** Scripted Claude steps for Why this company and Angle options. */
+export function scriptedShortOptionSteps() {
   return {
-    whyThisCompany: scriptedStep<WhyThisCompanyInput, WhyThisCompanySuggestion[]>([]),
+    whyThisCompany: scriptedStep<WhyThisCompanyInput, WhyThisCompanyOption[]>([]),
     angles: scriptedStep<AnglesInput, string[]>([]),
-  } satisfies ShortSuggestionSteps;
+  } satisfies ShortOptionSteps;
 }
 
 /**

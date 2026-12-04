@@ -90,7 +90,7 @@ export interface HighlightRow {
  */
 export function highlightRows(plan: LetterPlan, earlierVersion: EarlierVersion | null): HighlightRow[] {
   const full = plan.highlights.length >= MAX_HIGHLIGHTS;
-  const candidates = plan.suggestions.candidates ?? [];
+  const candidates = plan.options.candidates ?? [];
   const rowId = (item: { section: string; key: string }) => `${item.section}:${item.key}`;
   const chosen = new Map(plan.highlights.map((h) => [rowId(h.item), h]));
   const candidateIds = new Set(candidates.map((c) => rowId(c.item)));
@@ -138,9 +138,9 @@ export function candidatesToWrite({
   matchReportGeneratedAt,
 }: Pick<LetterPlanState, "plan" | "earlierVersion" | "startBlocker"> & { matchReportGeneratedAt: string }): "first" | "again" | null {
   if (startBlocker) return null;
-  if (!plan?.suggestions.candidates) return "first";
+  if (!plan?.options.candidates) return "first";
   if (!earlierVersion?.matchReportRerun) return null;
-  const writtenFrom = plan.suggestions.candidatesFrom ?? plan.matchReportGeneratedAt;
+  const writtenFrom = plan.options.candidatesFrom ?? plan.matchReportGeneratedAt;
   return writtenFrom === matchReportGeneratedAt ? null : "again";
 }
 

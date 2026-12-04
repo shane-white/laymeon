@@ -67,7 +67,7 @@ describe("changeLetterPlan", () => {
         pendingHighlights: [],
         whyThisCompany: "Their payments API is the one I use.",
         angle: null,
-        suggestions: { candidates: null, whyThisCompany: null, angles: null },
+        options: { candidates: null, whyThisCompany: null, angles: null },
         draft: null,
       },
     });

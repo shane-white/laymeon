@@ -1,23 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { shortSuggestionDeps } from "@/lib/letter-plan/short-suggestions-deps";
-import type { ShortSuggestionDeps } from "@/lib/letter-plan/short-suggestions";
+import { shortOptionDeps } from "@/lib/letter-plan/short-options-deps";
+import type { ShortOptionDeps } from "@/lib/letter-plan/short-options";
 import {
   letterPlanJob,
   memoryCareerStory,
   memoryCompanyBriefings,
   memoryJobs,
   memoryLetterPlanStore,
-  scriptedShortSuggestionSteps,
+  scriptedShortOptionSteps,
 } from "@/lib/letter-plan/testing";
 import { POST } from "./route";
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
-vi.mock("@/lib/letter-plan/short-suggestions-deps", () => ({ shortSuggestionDeps: vi.fn() }));
+vi.mock("@/lib/letter-plan/short-options-deps", () => ({ shortOptionDeps: vi.fn() }));
 
-let deps: ShortSuggestionDeps;
-let steps: ReturnType<typeof scriptedShortSuggestionSteps>;
+let deps: ShortOptionDeps;
+let steps: ReturnType<typeof scriptedShortOptionSteps>;
 
 function signIn(user: { id: string } | null) {
   vi.mocked(createClient).mockResolvedValue({ auth: { getUser: async () => ({ data: { user } }) } } as never);
@@ -30,7 +30,7 @@ const post = (body: unknown) =>
   );
 
 beforeEach(() => {
-  steps = scriptedShortSuggestionSteps();
+  steps = scriptedShortOptionSteps();
   deps = {
     jobs: memoryJobs(letterPlanJob()),
     store: memoryLetterPlanStore(),
@@ -38,7 +38,7 @@ beforeEach(() => {
     companyBriefings: memoryCompanyBriefings(),
     steps,
   };
-  vi.mocked(shortSuggestionDeps).mockReturnValue(deps);
+  vi.mocked(shortOptionDeps).mockReturnValue(deps);
   signIn({ id: "u1" });
 });
 
@@ -53,13 +53,13 @@ describe("POST /api/jobs/[id]/letter-plan/why-this-company", () => {
     const response = await post({});
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
-      plan: { suggestions: { whyThisCompany: [{ text: "Their payments API", source: "job_description" }] } },
+      plan: { options: { whyThisCompany: [{ text: "Their payments API", source: "job_description" }] } },
       startBlocker: null,
     });
 
     steps.whyThisCompany.answer([{ text: "Again", source: "job_description" }]);
     expect(await (await post({ again: true })).json()).toMatchObject({
-      plan: { suggestions: { whyThisCompany: [{ text: "Again" }] } },
+      plan: { options: { whyThisCompany: [{ text: "Again" }] } },
     });
   });
 

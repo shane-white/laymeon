@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CompanyData } from "@/lib/interview-prep/interview-prep";
 import { changeLetterPlan } from "./lifecycle";
 import type { LetterPlanJob } from "./letter-plan";
-import { anglesAreCurrent, suggestAngles, suggestWhyThisCompany, type ShortSuggestionDeps } from "./short-suggestions";
+import { anglesAreCurrent, suggestAngles, suggestWhyThisCompany, type ShortOptionDeps } from "./short-options";
 import {
   careerStory,
   letterPlanJob,
@@ -11,7 +11,7 @@ import {
   memoryJobs,
   memoryLetterPlanStore,
   requirement,
-  scriptedShortSuggestionSteps,
+  scriptedShortOptionSteps,
   withReport,
 } from "./testing";
 
@@ -23,9 +23,9 @@ const briefing: CompanyData = {
 
 function setup(job: LetterPlanJob = letterPlanJob(), options: { briefing?: CompanyData | null | Error } = {}) {
   const story = careerStory();
-  const steps = scriptedShortSuggestionSteps();
+  const steps = scriptedShortOptionSteps();
   const store = memoryLetterPlanStore();
-  const deps: ShortSuggestionDeps = {
+  const deps: ShortOptionDeps = {
     jobs: memoryJobs(
       withReport(job, {
         requirements: [requirement("5+ years of SQL"), requirement("Led a team")],
@@ -65,7 +65,7 @@ describe("suggestWhyThisCompany", () => {
     expect(result).toMatchObject({
       ok: true,
       plan: {
-        suggestions: {
+        options: {
           whyThisCompany: [
             { text: "You use their payments API every day.", source: "job_description" },
             { text: "Their instant payouts launch is the kind of work you want to do.", source: "company_briefing" },
@@ -77,7 +77,7 @@ describe("suggestWhyThisCompany", () => {
     expect(ctx.steps.whyThisCompany.inputs).toEqual([
       { jobTitle: "Product Manager", company: "Acme", description: "Acme builds payments software.", briefing },
     ]);
-    expect(ctx.store.plans()[0].suggestions.whyThisCompany).toHaveLength(2);
+    expect(ctx.store.plans()[0].options.whyThisCompany).toHaveLength(2);
   });
 
   it("keeps the reasons it suggested, rather than writing them again, unless asked again", async () => {
@@ -88,13 +88,13 @@ describe("suggestWhyThisCompany", () => {
 
     expect(await suggestWhyThisCompany(ctx.deps, "job-1")).toMatchObject({
       ok: true,
-      plan: { suggestions: { whyThisCompany: [{ text: "First" }, { text: "Second" }] } },
+      plan: { options: { whyThisCompany: [{ text: "First" }, { text: "Second" }] } },
     });
     expect(ctx.steps.whyThisCompany.inputs).toHaveLength(1);
 
     expect(await suggestWhyThisCompany(ctx.deps, "job-1", { again: true })).toMatchObject({
       ok: true,
-      plan: { suggestions: { whyThisCompany: [{ text: "Third" }, { text: "Fourth" }] } },
+      plan: { options: { whyThisCompany: [{ text: "Third" }, { text: "Fourth" }] } },
     });
   });
 
@@ -110,7 +110,7 @@ describe("suggestWhyThisCompany", () => {
       { text: "Five", source: "job_description" },
     ]);
     const result = await suggestWhyThisCompany(ctx.deps, "job-1");
-    expect(result.ok && result.plan?.suggestions.whyThisCompany?.map((s) => s.text)).toEqual(["One", "Two", "Three", "Four"]);
+    expect(result.ok && result.plan?.options.whyThisCompany?.map((s) => s.text)).toEqual(["One", "Two", "Three", "Four"]);
   });
 
   it("works from the description alone when the company briefing can't be loaded", async () => {
@@ -157,7 +157,7 @@ describe("suggestWhyThisCompany", () => {
     ctx.store.raceNextUpdate(() => changeLetterPlan(ctx.deps, "job-1", { kind: "angle", text: "My Angle" }));
     expect(await suggestWhyThisCompany(ctx.deps, "job-1")).toMatchObject({
       ok: true,
-      plan: { whyThisCompany: "My own reason", angle: "My Angle", suggestions: { whyThisCompany: [{ text: "One" }] } },
+      plan: { whyThisCompany: "My own reason", angle: "My Angle", options: { whyThisCompany: [{ text: "One" }] } },
     });
   });
 });
@@ -174,7 +174,7 @@ describe("suggestAngles", () => {
       ok: true,
       plan: {
         angle: null,
-        suggestions: {
+        options: {
           angles: { highlightIds: highlights.map((h) => h.id), options: ["A data-minded PM who leads.", "Someone who ships.", "A builder."] },
         },
       },
@@ -189,15 +189,15 @@ describe("suggestAngles", () => {
     await suggestAngles(ctx.deps, "job-1");
 
     ctx.steps.angles.answer(["Second"]);
-    expect(await suggestAngles(ctx.deps, "job-1")).toMatchObject({ plan: { suggestions: { angles: { options: ["First"] } } } });
+    expect(await suggestAngles(ctx.deps, "job-1")).toMatchObject({ plan: { options: { angles: { options: ["First"] } } } });
     expect(await suggestAngles(ctx.deps, "job-1", { again: true })).toMatchObject({
-      plan: { suggestions: { angles: { options: ["Second"] } } },
+      plan: { options: { angles: { options: ["Second"] } } },
     });
 
     await changeLetterPlan(ctx.deps, "job-1", { kind: "remove_highlight", highlightId: highlights[0].id });
     await changeLetterPlan(ctx.deps, "job-1", add(ctx.story.ref("skill", "SQL"), "5+ years of SQL"));
     ctx.steps.angles.answer(["Third"]);
-    expect(await suggestAngles(ctx.deps, "job-1")).toMatchObject({ plan: { suggestions: { angles: { options: ["Third"] } } } });
+    expect(await suggestAngles(ctx.deps, "job-1")).toMatchObject({ plan: { options: { angles: { options: ["Third"] } } } });
     expect(ctx.steps.angles.inputs).toHaveLength(3);
   });
 
@@ -206,7 +206,7 @@ describe("suggestAngles", () => {
     await chooseTwoHighlights(ctx);
     ctx.steps.angles.answer(["One", "", "x".repeat(301), "Two", "Three", "Four"]);
     const result = await suggestAngles(ctx.deps, "job-1");
-    expect(result.ok && result.plan?.suggestions.angles?.options).toEqual(["One", "Two", "Three"]);
+    expect(result.ok && result.plan?.options.angles?.options).toEqual(["One", "Two", "Three"]);
   });
 
   it("needs at least two Highlights", async () => {
@@ -223,14 +223,14 @@ describe("suggestAngles", () => {
     expect(await suggestAngles(ctx.deps, "job-1")).toMatchObject({ ok: false, kind: "suggest_failed" });
     ctx.steps.angles.answer([" "]);
     expect(await suggestAngles(ctx.deps, "job-1")).toMatchObject({ ok: false, kind: "suggest_failed" });
-    expect(ctx.store.plans()[0].suggestions.angles).toBeNull();
+    expect(ctx.store.plans()[0].options.angles).toBeNull();
   });
 });
 
 describe("anglesAreCurrent", () => {
   const plan = (highlightIds: string[], angles: string[] | null) => ({
     highlights: highlightIds.map((id) => ({ id })),
-    suggestions: { angles: angles && { highlightIds: ["a", "b"], options: angles } },
+    options: { angles: angles && { highlightIds: ["a", "b"], options: angles } },
   });
 
   it("is true only when the Angles were written from the plan's Highlights, in any order", () => {

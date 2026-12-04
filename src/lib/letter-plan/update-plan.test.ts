@@ -78,7 +78,7 @@ describe("updatePlan", () => {
     expect(result).toMatchObject({
       ok: true,
       earlierVersion: { highlights: { [payments.id]: ["item_gone"] } },
-      plan: { suggestions: { candidates: [{ item: { section: "skill" }, reason: "SQL every day." }] } },
+      plan: { options: { candidates: [{ item: { section: "skill" }, reason: "SQL every day." }] } },
     });
     expect(result.ok && result.plan?.highlights[1]).toEqual(payments);
     expect(asked).toHaveLength(1);

@@ -26,7 +26,7 @@ import { ChoiceStep } from "./choice-step";
 import { DraftStep } from "./draft-step";
 import { HighlightsStep } from "./highlights-step";
 import { letterPlanKey, useChangeLetterPlan, useJobLetterPlan, useUpdatePlan, useWriteHighlightCandidates } from "./use-letter-plan";
-import { useSuggestAngles, useSuggestWhyThisCompany } from "./use-short-suggestions";
+import { useSuggestAngles, useSuggestWhyThisCompany } from "./use-short-options";
 import {
   canGoNext,
   canOpenStep,
@@ -75,7 +75,7 @@ function NoMatchReport({ hasResume, running, onRun }: { hasResume: boolean; runn
 
 /**
  * Text the user types for one part of the plan, saved a moment after they
- * stop typing (or at once, for a picked suggestion), and on leaving the tab.
+ * stop typing (or at once, for a picked option), and on leaving the tab.
  */
 function useSavedText(saved: string | null, save: (text: string) => void) {
   const [text, setText] = useState(saved ?? "");
@@ -239,14 +239,14 @@ function GuidedSteps({ job, data }: { job: Pick<UserJob, "id" | "analysis_docume
     writeCandidates.mutate({ again: toWrite === "again" });
   }, [toWrite, generatedAt, writingCandidates, writeCandidates]);
 
-  // Suggestions for the short parts, written the first time their step opens.
+  // Options for the short parts, written the first time their step opens.
   const suggestWhy = useSuggestWhyThisCompany(job.id);
   const suggestAngles = useSuggestAngles(job.id);
   const suggestingWhy = useIsMutating({ mutationKey: ["letter-plan", job.id, "why-this-company"] }) > 0;
   const suggestingAngles = useIsMutating({ mutationKey: ["letter-plan", job.id, "angles"] }) > 0;
   const highlightIds = plan?.highlights.map((h) => h.id).join(",") ?? "";
   const enoughHighlights = (plan?.highlights.length ?? 0) >= MIN_HIGHLIGHTS;
-  const needWhy = step === "why_this_company" && !plan?.suggestions.whyThisCompany;
+  const needWhy = step === "why_this_company" && !plan?.options.whyThisCompany;
   const needAngles = step === "angle" && !!plan && enoughHighlights && !anglesAreCurrent(plan);
   useEffect(() => {
     if (needWhy && !suggestingWhy && !tried.current.has("why")) {
@@ -318,7 +318,7 @@ function GuidedSteps({ job, data }: { job: Pick<UserJob, "id" | "analysis_docume
             <HighlightsStep
               rows={rows}
               writing={writingCandidates}
-              written={!!plan?.suggestions.candidates}
+              written={!!plan?.options.candidates}
               failed={writeCandidates.isError}
               onWriteAgain={() => writeCandidates.mutate({ again: true })}
               onToggle={(row) => void toggle(row)}
@@ -337,7 +337,7 @@ function GuidedSteps({ job, data }: { job: Pick<UserJob, "id" | "analysis_docume
             <ChoiceStep
               label="Why this company"
               options={
-                plan?.suggestions.whyThisCompany?.map((s) => ({
+                plan?.options.whyThisCompany?.map((s) => ({
                   text: s.text,
                   note: s.source === "company_briefing" ? "From the company briefing" : "From the Job description",
                 })) ?? null
@@ -356,7 +356,7 @@ function GuidedSteps({ job, data }: { job: Pick<UserJob, "id" | "analysis_docume
               <PlanSummary plan={plan} earlierVersion={earlierVersion} choices={choices} only="highlights" />
               <ChoiceStep
                 label="Angle"
-                options={plan && anglesAreCurrent(plan) ? (plan.suggestions.angles?.options.map((text) => ({ text })) ?? null) : null}
+                options={plan && anglesAreCurrent(plan) ? (plan.options.angles?.options.map((text) => ({ text })) ?? null) : null}
                 value={angle.text}
                 maxLength={MAX_ANGLE_LENGTH}
                 onChange={angle.change}

@@ -58,7 +58,7 @@ describe("/api/jobs/[id]/letter-plan/candidates", () => {
     const response = await post({});
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
-      plan: { suggestions: { candidates: [{ item: { section: "skill" }, requirement: { text: "5+ years of SQL" }, reason: "You use SQL." }] } },
+      plan: { options: { candidates: [{ item: { section: "skill" }, requirement: { text: "5+ years of SQL" }, reason: "You use SQL." }] } },
     });
     await post({});
     expect(claudeMatchCandidates).toHaveBeenCalledTimes(1);

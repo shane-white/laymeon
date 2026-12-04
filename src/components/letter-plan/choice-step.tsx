@@ -14,7 +14,7 @@ export interface ChoiceOption {
 
 /**
  * One short part of the Letter Plan (Why this company or the Angle): the
- * suggestions to pick from, then editing the chosen one or writing your own.
+ * options to pick from, then editing the chosen one or writing your own.
  */
 export function ChoiceStep({
   label,
@@ -30,7 +30,7 @@ export function ChoiceStep({
 }: {
   /** Names the text box, e.g. "Why this company". */
   label: string;
-  /** Null until suggestions are written. */
+  /** Null until options are written. */
   options: ChoiceOption[] | null;
   value: string;
   maxLength: number;
@@ -40,7 +40,7 @@ export function ChoiceStep({
   /** Suggesting failed: the user can try again or write their own. */
   failed: boolean;
   onSuggestAgain: () => void;
-  /** Shown instead of the suggestions when there's nothing to suggest from yet. */
+  /** Shown instead of the options when there's nothing to suggest from yet. */
   empty?: ReactNode;
 }) {
   const picked = options?.find((o) => o.text === value) ?? null;

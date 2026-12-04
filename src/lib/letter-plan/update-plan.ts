@@ -38,9 +38,9 @@ export async function updatePlan(deps: HighlightCandidateDeps, jobId: string): P
       matchReportGeneratedAt: job.matchReport.generatedAt,
       highlights,
       // Candidates kept without where they're from were written from the plan's own Match Report: keep saying so.
-      ...(plan.suggestions.candidates &&
-        !plan.suggestions.candidatesFrom && {
-          suggestions: { ...plan.suggestions, candidatesFrom: plan.matchReportGeneratedAt },
+      ...(plan.options.candidates &&
+        !plan.options.candidatesFrom && {
+          options: { ...plan.options, candidatesFrom: plan.matchReportGeneratedAt },
         }),
     };
   });

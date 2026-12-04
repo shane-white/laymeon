@@ -134,7 +134,7 @@ describe("resolvePendingHighlights", () => {
     if (!result.ok) throw new Error(result.message);
     expect(result.plan!.pendingHighlights).toEqual([]);
     expect(result.plan!.highlights).toHaveLength(3);
-    expect(result.plan!.suggestions.candidates).toEqual([
+    expect(result.plan!.options.candidates).toEqual([
       {
         item: { section: "accomplishment", key: expect.any(String), label: "Moved 2M ledgers to Kafka with no downtime" },
         requirement: { text: "Kafka", importance: "nice_to_have", category: "skill" },

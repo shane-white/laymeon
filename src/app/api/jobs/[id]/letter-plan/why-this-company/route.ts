@@ -1,8 +1,8 @@
 import { type NextRequest } from "next/server";
 import { requestBody, signedInUser, unauthorized } from "@/lib/http";
 import { letterPlanResponse } from "@/lib/letter-plan/http";
-import { suggestRequestSchema, suggestWhyThisCompany } from "@/lib/letter-plan/short-suggestions";
-import { shortSuggestionDeps } from "@/lib/letter-plan/short-suggestions-deps";
+import { suggestRequestSchema, suggestWhyThisCompany } from "@/lib/letter-plan/short-options";
+import { shortOptionDeps } from "@/lib/letter-plan/short-options-deps";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -18,5 +18,5 @@ export async function POST(request: NextRequest, { params }: Params) {
   const { id } = await params;
   const parsed = await requestBody(request, suggestRequestSchema);
   if (!parsed.ok) return parsed.response;
-  return letterPlanResponse(await suggestWhyThisCompany(shortSuggestionDeps(supabase, user.id), id, parsed.body));
+  return letterPlanResponse(await suggestWhyThisCompany(shortOptionDeps(supabase, user.id), id, parsed.body));
 }

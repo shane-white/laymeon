@@ -1,9 +1,9 @@
-/** The Claude steps behind Why this company and Angle suggestions, in production. */
+/** The Claude steps behind Why this company and Angle options, in production. */
 import { z } from "zod";
 import { askStructured } from "@/lib/anthropic/structured";
 import type { CompanyData } from "@/lib/interview-prep/interview-prep";
 import { MAX_ANGLE_LENGTH, MAX_WHY_THIS_COMPANY_LENGTH } from "./letter-plan";
-import type { AnglesInput, ShortSuggestionSteps, WhyThisCompanyInput } from "./short-suggestions";
+import type { AnglesInput, ShortOptionSteps, WhyThisCompanyInput } from "./short-options";
 
 /** How much of the Job description Claude sees: plenty to find what's specific about the company. */
 const DESCRIPTION_CHARS = 8000;
@@ -87,7 +87,7 @@ function anglesProblems(answer: z.infer<typeof anglesSchema>): string[] {
   return problems;
 }
 
-export const claudeShortSuggestionSteps: ShortSuggestionSteps = {
+export const claudeShortOptionSteps: ShortOptionSteps = {
   async whyThisCompany(input) {
     const answer = await askStructured({
       label: "Letter Plan Why this company",

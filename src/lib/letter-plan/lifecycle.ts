@@ -12,7 +12,7 @@ import {
   MAX_HIGHLIGHTS,
   MIN_HIGHLIGHTS,
   MAX_WHY_THIS_COMPANY_LENGTH,
-  NO_SUGGESTIONS,
+  NO_OPTIONS,
   type Failure,
   type Highlight,
   type LetterPlan,
@@ -95,7 +95,7 @@ async function findOrMakePlan(deps: LetterPlanDeps, job: LetterPlanJob): Promise
       pendingHighlights: [],
       whyThisCompany: null,
       angle: null,
-      suggestions: NO_SUGGESTIONS,
+      options: NO_OPTIONS,
       draft: null,
     });
     if (made) return made;
@@ -120,7 +120,7 @@ export type PlanUpdate = (plan: LetterPlan, job: LetterPlanJob) => Partial<Lette
  * Saves a change to the Job's Letter Plan, making the plan first if the Job
  * has none. If the plan changed after it was read, it's read again and
  * `update` applied to it again, so a change to one part never loses a change
- * another request made to another part. Other operations (Suggestions, the
+ * another request made to another part. Other operations (options, the
  * Draft) save their parts through this too.
  */
 export async function updateLetterPlan(deps: LetterPlanDeps, jobId: string, update: PlanUpdate): Promise<LetterPlanResult> {

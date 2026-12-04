@@ -83,20 +83,20 @@ export interface HighlightCandidate {
 }
 
 /** A suggested reason for Why this company, and where it came from. */
-export interface WhyThisCompanySuggestion {
+export interface WhyThisCompanyOption {
   text: string;
   source: "job_description" | "company_briefing";
 }
 
 /** Suggested Angles, and the Highlights they were written from. */
-export interface AngleSuggestions {
+export interface AngleOptions {
   /** The IDs of the Highlights they were written from. */
   highlightIds: string[];
   options: string[];
 }
 
 /** What Lay Me On suggested for the plan, kept so it isn't written again on every visit. Null until written. */
-export interface LetterPlanSuggestions {
+export interface LetterPlanOptions {
   candidates: HighlightCandidate[] | null;
   /**
    * The `generatedAt` of the Match Report the candidates were written from.
@@ -104,11 +104,11 @@ export interface LetterPlanSuggestions {
    * plan's own Match Report.
    */
   candidatesFrom?: string;
-  whyThisCompany: WhyThisCompanySuggestion[] | null;
-  angles: AngleSuggestions | null;
+  whyThisCompany: WhyThisCompanyOption[] | null;
+  angles: AngleOptions | null;
 }
 
-export const NO_SUGGESTIONS: LetterPlanSuggestions = { candidates: null, whyThisCompany: null, angles: null };
+export const NO_OPTIONS: LetterPlanOptions = { candidates: null, whyThisCompany: null, angles: null };
 
 export type DraftTone = "warm" | "direct" | "formal";
 /** Short is about 200 words; Standard about 350. */
@@ -141,7 +141,7 @@ export interface LetterPlan {
   whyThisCompany: string | null;
   /** Null until chosen. */
   angle: string | null;
-  suggestions: LetterPlanSuggestions;
+  options: LetterPlanOptions;
   draft: Draft | null;
   createdAt: string;
   updatedAt: string;
@@ -150,7 +150,7 @@ export interface LetterPlan {
 /** The parts of a Letter Plan a change can save. */
 export type LetterPlanParts = Pick<
   LetterPlan,
-  "matchReportGeneratedAt" | "highlights" | "pendingHighlights" | "whyThisCompany" | "angle" | "suggestions" | "draft"
+  "matchReportGeneratedAt" | "highlights" | "pendingHighlights" | "whyThisCompany" | "angle" | "options" | "draft"
 >;
 
 /** A Letter Plan to save. The store fills in its ID and timestamps. */
@@ -237,7 +237,7 @@ export type FailureKind =
   | "draft_edited"
   /** Claude couldn't write the Draft or Highlight candidates. */
   | "write_failed"
-  /** Claude couldn't write suggestions for the plan. */
+  /** Claude couldn't write options for the plan. */
   | "suggest_failed";
 
 export interface Failure {

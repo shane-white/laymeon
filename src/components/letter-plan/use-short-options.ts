@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { LetterPlanResponse } from "@/lib/letter-plan/http";
-import type { SuggestOptions } from "@/lib/letter-plan/short-suggestions";
+import type { SuggestOptions } from "@/lib/letter-plan/short-options";
 import { letterPlanKey } from "./use-letter-plan";
 
 type Part = "why-this-company" | "angles";
@@ -14,8 +14,8 @@ const FAILED: Record<Part, string> = {
 };
 
 /**
- * Asks for suggestions for one of the plan's short parts, and shows the plan
- * with them kept. Suggestions already kept come back as they are, unless
+ * Asks for options for one of the plan's short parts, and shows the plan
+ * with them kept. Options already kept come back as they are, unless
  * asked `again`.
  */
 function useSuggest(jobId: string, part: Part) {

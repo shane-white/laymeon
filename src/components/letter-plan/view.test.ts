@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Highlight, HighlightCandidate, LetterPlan } from "@/lib/letter-plan/letter-plan";
-import { NO_SUGGESTIONS } from "@/lib/letter-plan/letter-plan";
+import { NO_OPTIONS } from "@/lib/letter-plan/letter-plan";
 import {
   canGoNext,
   canOpenStep,
@@ -64,7 +64,7 @@ function plan(overrides: Partial<LetterPlan> = {}): LetterPlan {
     pendingHighlights: [],
     whyThisCompany: null,
     angle: null,
-    suggestions: NO_SUGGESTIONS,
+    options: NO_OPTIONS,
     draft: null,
     createdAt: REPORT,
     updatedAt: REPORT,
@@ -88,7 +88,7 @@ function highlight(id: string, key: string, requirement: string): Highlight {
 
 describe("highlightRows", () => {
   it("lists the candidates in their ranked order, none chosen", () => {
-    const rows = highlightRows(plan({ suggestions: { ...NO_SUGGESTIONS, candidates: [candidate("sql", "SQL"), candidate("ach", "Payments")] } }), null);
+    const rows = highlightRows(plan({ options: { ...NO_OPTIONS, candidates: [candidate("sql", "SQL"), candidate("ach", "Payments")] } }), null);
     expect(rows).toEqual([
       { id: "skill:sql", section: "skill", key: "sql", label: "sql label", requirement: mustHave("SQL"), reason: "sql proves it.", highlightId: null, changes: [], canChoose: true },
       { id: "skill:ach", section: "skill", key: "ach", label: "ach label", requirement: mustHave("Payments"), reason: "ach proves it.", highlightId: null, changes: [], canChoose: true },
@@ -99,7 +99,7 @@ describe("highlightRows", () => {
     const rows = highlightRows(
       plan({
         highlights: [highlight("h1", "ach", "Fintech experience")],
-        suggestions: { ...NO_SUGGESTIONS, candidates: [candidate("sql", "SQL"), candidate("ach", "Payments")] },
+        options: { ...NO_OPTIONS, candidates: [candidate("sql", "SQL"), candidate("ach", "Payments")] },
       }),
       null,
     );
@@ -110,7 +110,7 @@ describe("highlightRows", () => {
     const rows = highlightRows(
       plan({
         highlights: [highlight("h1", "old", "SQL")],
-        suggestions: { ...NO_SUGGESTIONS, candidates: [candidate("sql", "SQL")] },
+        options: { ...NO_OPTIONS, candidates: [candidate("sql", "SQL")] },
       }),
       { matchReportRerun: true, highlights: { h1: ["item_gone", "requirement_gone"] } },
     );
@@ -125,7 +125,7 @@ describe("highlightRows", () => {
     const rows = highlightRows(
       plan({
         highlights: [highlight("h1", "a", "SQL"), highlight("h2", "b", "SQL"), highlight("h3", "c", "SQL")],
-        suggestions: { ...NO_SUGGESTIONS, candidates: [candidate("a", "SQL"), candidate("d", "SQL")] },
+        options: { ...NO_OPTIONS, candidates: [candidate("a", "SQL"), candidate("d", "SQL")] },
       }),
       null,
     );
@@ -151,20 +151,20 @@ describe("candidatesToWrite", () => {
   });
 
   it("keeps the candidates the plan has", () => {
-    const kept = plan({ suggestions: { ...NO_SUGGESTIONS, candidates: [], candidatesFrom: REPORT } });
+    const kept = plan({ options: { ...NO_OPTIONS, candidates: [], candidatesFrom: REPORT } });
     expect(candidatesToWrite({ ...ready, plan: kept })).toBeNull();
   });
 
   it("writes them again once the Match Report is rerun", () => {
     const rerun = { earlierVersion: { matchReportRerun: true, highlights: {} }, startBlocker: null, matchReportGeneratedAt: RERUN };
-    expect(candidatesToWrite({ ...rerun, plan: plan({ suggestions: { ...NO_SUGGESTIONS, candidates: [], candidatesFrom: REPORT } }) })).toBe("again");
+    expect(candidatesToWrite({ ...rerun, plan: plan({ options: { ...NO_OPTIONS, candidates: [], candidatesFrom: REPORT } }) })).toBe("again");
     // Written before it was recorded which report they came from: they're from the plan's.
-    expect(candidatesToWrite({ ...rerun, plan: plan({ suggestions: { ...NO_SUGGESTIONS, candidates: [] } }) })).toBe("again");
+    expect(candidatesToWrite({ ...rerun, plan: plan({ options: { ...NO_OPTIONS, candidates: [] } }) })).toBe("again");
   });
 
   it("doesn't write them again once they're from the rerun report", () => {
     const rerun = { earlierVersion: { matchReportRerun: true, highlights: {} }, startBlocker: null, matchReportGeneratedAt: RERUN };
-    expect(candidatesToWrite({ ...rerun, plan: plan({ suggestions: { ...NO_SUGGESTIONS, candidates: [], candidatesFrom: RERUN } }) })).toBeNull();
+    expect(candidatesToWrite({ ...rerun, plan: plan({ options: { ...NO_OPTIONS, candidates: [], candidatesFrom: RERUN } }) })).toBeNull();
   });
 });
 

@@ -142,7 +142,7 @@ describe("writeHighlightCandidates", () => {
     expect(result).toMatchObject({
       ok: true,
       plan: {
-        suggestions: {
+        options: {
           candidates: [
             {
               item: { section: "skill", key: sql.key },
@@ -176,16 +176,16 @@ describe("writeHighlightCandidates", () => {
     t.answer([match(t.idOf("accomplishment", "Built ACH payouts for invoice payments"), 1, "strong", "You built payouts.")]);
     const again = await writeHighlightCandidates(t.deps, "job-1", { again: true });
     expect(t.calls).toHaveLength(2);
-    expect(again).toMatchObject({ ok: true, plan: { suggestions: { candidates: [{ reason: "You built payouts." }] } } });
+    expect(again).toMatchObject({ ok: true, plan: { options: { candidates: [{ reason: "You built payouts." }] } } });
   });
 
   it("records which Match Report they were written from, so a rerun report can have them written again", async () => {
     const { deps } = setup(withReport(letterPlanJob(), { requirements }, "2026-11-20T09:00:00.000Z"));
     const result = await writeHighlightCandidates(deps, "job-1");
-    expect(result).toMatchObject({ ok: true, plan: { suggestions: { candidatesFrom: "2026-11-20T09:00:00.000Z" } } });
+    expect(result).toMatchObject({ ok: true, plan: { options: { candidatesFrom: "2026-11-20T09:00:00.000Z" } } });
   });
 
-  it("keeps the plan's other parts and Suggestions", async () => {
+  it("keeps the plan's other parts and options", async () => {
     const { deps } = setup();
     await changeLetterPlan(deps, "job-1", { kind: "angle", text: "I ship payments." });
     const result = await writeHighlightCandidates(deps, "job-1");
@@ -202,7 +202,7 @@ describe("writeHighlightCandidates", () => {
   it("has no candidates without a Career Story, and doesn't ask Claude", async () => {
     const t = setup();
     t.careerStoryStore.set(null);
-    expect(await writeHighlightCandidates(t.deps, "job-1")).toMatchObject({ ok: true, plan: { suggestions: { candidates: [] } } });
+    expect(await writeHighlightCandidates(t.deps, "job-1")).toMatchObject({ ok: true, plan: { options: { candidates: [] } } });
     expect(t.calls).toHaveLength(0);
   });
 

@@ -105,7 +105,7 @@ export function resolvedParts(plan: LetterPlan, profile: CareerProfile): Partial
   if (!plan.pendingHighlights.some(resolving)) return null;
 
   const highlights = [...plan.highlights];
-  let candidates = plan.suggestions.candidates;
+  let candidates = plan.options.candidates;
   const same = (a: Pick<HighlightItem, "section" | "key">, b: Pick<HighlightItem, "section" | "key">) =>
     a.section === b.section && a.key === b.key;
   const pendingHighlights = plan.pendingHighlights.flatMap((pending): PendingHighlight[] => {
@@ -128,7 +128,7 @@ export function resolvedParts(plan: LetterPlan, profile: CareerProfile): Partial
   return {
     highlights,
     pendingHighlights,
-    ...(candidates !== plan.suggestions.candidates && { suggestions: { ...plan.suggestions, candidates } }),
+    ...(candidates !== plan.options.candidates && { options: { ...plan.options, candidates } }),
   };
 }
 

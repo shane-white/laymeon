@@ -1,12 +1,12 @@
 /**
- * Suggestions for the Letter Plan's two short parts: reasons for Why this
+ * Options for the Letter Plan's two short parts: reasons for Why this
  * company, from the Job description and the Interview Prep company briefing,
  * and Angles, from the chosen Highlights. They're kept with the plan, so
  * they aren't written again on every visit; Angles are written again once
  * the Highlights change. Neither ever goes to the Career Story.
  *
  * Like the rest of the module, operations never throw. The Claude steps are
- * in `short-suggestions-claude.ts`.
+ * in `short-options-claude.ts`.
  */
 import { z } from "zod";
 import type { CompanyData } from "@/lib/interview-prep/interview-prep";
@@ -22,13 +22,13 @@ import {
   type LetterPlanDeps,
   type LetterPlanJob,
   type LetterPlanResult,
-  type WhyThisCompanySuggestion,
+  type WhyThisCompanyOption,
 } from "./letter-plan";
 
 /** The most reasons suggested for Why this company. */
-export const MAX_WHY_THIS_COMPANY_SUGGESTIONS = 4;
+export const MAX_WHY_THIS_COMPANY_OPTIONS = 4;
 /** The most Angles suggested. */
-export const MAX_ANGLE_SUGGESTIONS = 3;
+export const MAX_ANGLE_OPTIONS = 3;
 
 /** What Claude writes reasons for Why this company from. */
 export interface WhyThisCompanyInput {
@@ -47,9 +47,9 @@ export interface AnglesInput {
   highlights: Highlight[];
 }
 
-/** The Claude steps behind the suggestions. Each throws an error with a message fit to show the user. */
-export interface ShortSuggestionSteps {
-  whyThisCompany(input: WhyThisCompanyInput): Promise<WhyThisCompanySuggestion[]>;
+/** The Claude steps behind the options. Each throws an error with a message fit to show the user. */
+export interface ShortOptionSteps {
+  whyThisCompany(input: WhyThisCompanyInput): Promise<WhyThisCompanyOption[]>;
   /** About three one-sentence Angles. */
   angles(input: AnglesInput): Promise<string[]>;
 }
@@ -60,9 +60,9 @@ export interface CompanyBriefings {
   find(jobId: string): Promise<CompanyData | null>;
 }
 
-export interface ShortSuggestionDeps extends LetterPlanDeps {
+export interface ShortOptionDeps extends LetterPlanDeps {
   companyBriefings: CompanyBriefings;
-  steps: ShortSuggestionSteps;
+  steps: ShortOptionSteps;
 }
 
 export interface SuggestOptions {
@@ -70,7 +70,7 @@ export interface SuggestOptions {
   again?: boolean;
 }
 
-/** The body of a request for suggestions (see `SuggestOptions`). */
+/** The body of a request for options (see `SuggestOptions`). */
 export const suggestRequestSchema = z.object({ again: z.boolean().optional() }) satisfies z.ZodType<SuggestOptions>;
 
 const isFailure = (value: unknown): value is Failure =>
@@ -83,17 +83,17 @@ async function findJob(deps: LetterPlanDeps, jobId: string): Promise<LetterPlanJ
   try {
     return (await deps.jobs.find(jobId)) ?? failure("not_found", "Job not found");
   } catch (err) {
-    console.error("Couldn't load a Job for Letter Plan suggestions", err);
+    console.error("Couldn't load a Job for Letter Plan options", err);
     return failure("load_failed", "Couldn't load this Job. Please try again.");
   }
 }
 
 /** The Job's company briefing, or null if it has none or it can't be loaded: the description is enough without it. */
-async function findBriefing(deps: ShortSuggestionDeps, jobId: string): Promise<CompanyData | null> {
+async function findBriefing(deps: ShortOptionDeps, jobId: string): Promise<CompanyData | null> {
   try {
     return await deps.companyBriefings.find(jobId);
   } catch (err) {
-    console.error("Couldn't load the company briefing for Letter Plan suggestions", err);
+    console.error("Couldn't load the company briefing for Letter Plan options", err);
     return null;
   }
 }
@@ -109,11 +109,11 @@ async function suggest<T>(label: string, step: () => Promise<T>, fallback: strin
 }
 
 /** The suggested reasons worth showing: trimmed, short enough, from a source the Job has, and no more than four. */
-function keptReasons(suggestions: WhyThisCompanySuggestion[], hasBriefing: boolean): WhyThisCompanySuggestion[] {
-  return suggestions
+function keptReasons(options: WhyThisCompanyOption[], hasBriefing: boolean): WhyThisCompanyOption[] {
+  return options
     .map((s) => ({ text: s.text.trim(), source: s.source }))
     .filter((s) => s.text && s.text.length <= MAX_WHY_THIS_COMPANY_LENGTH && (hasBriefing || s.source !== "company_briefing"))
-    .slice(0, MAX_WHY_THIS_COMPANY_SUGGESTIONS);
+    .slice(0, MAX_WHY_THIS_COMPANY_OPTIONS);
 }
 
 /** The suggested Angles worth showing: trimmed, short enough, and no more than three. */
@@ -121,7 +121,7 @@ function keptAngles(options: string[]): string[] {
   return options
     .map((o) => o.trim())
     .filter((o) => o && o.length <= MAX_ANGLE_LENGTH)
-    .slice(0, MAX_ANGLE_SUGGESTIONS);
+    .slice(0, MAX_ANGLE_OPTIONS);
 }
 
 const WHY_FAILED = "We couldn't suggest reasons just now. Try again, or write your own.";
@@ -134,13 +134,13 @@ const ANGLES_FAILED = "We couldn't suggest Angles just now. Try again, or write 
  * asked `again`.
  */
 export async function suggestWhyThisCompany(
-  deps: ShortSuggestionDeps,
+  deps: ShortOptionDeps,
   jobId: string,
   options: SuggestOptions = {},
 ): Promise<LetterPlanResult> {
   const current = await getLetterPlan(deps, jobId);
   if (!current.ok) return current;
-  if (current.plan?.suggestions.whyThisCompany && !options.again) return current;
+  if (current.plan?.options.whyThisCompany && !options.again) return current;
   if (current.startBlocker) return failure(current.startBlocker, "Run a Match Report for this Job first.");
 
   const job = await findJob(deps, jobId);
@@ -161,7 +161,7 @@ export async function suggestWhyThisCompany(
   const reasons = keptReasons(written, !!briefing);
   if (reasons.length === 0) return failure("suggest_failed", WHY_FAILED);
 
-  return updateLetterPlan(deps, jobId, (plan) => ({ suggestions: { ...plan.suggestions, whyThisCompany: reasons } }));
+  return updateLetterPlan(deps, jobId, (plan) => ({ options: { ...plan.options, whyThisCompany: reasons } }));
 }
 
 /**
@@ -169,7 +169,7 @@ export async function suggestWhyThisCompany(
  * them with the plan. Angles written from the current Highlights are kept,
  * unless asked `again`; once the Highlights change, they're written again.
  */
-export async function suggestAngles(deps: ShortSuggestionDeps, jobId: string, options: SuggestOptions = {}): Promise<LetterPlanResult> {
+export async function suggestAngles(deps: ShortOptionDeps, jobId: string, options: SuggestOptions = {}): Promise<LetterPlanResult> {
   const current = await getLetterPlan(deps, jobId);
   if (!current.ok) return current;
   const { plan } = current;
@@ -190,6 +190,6 @@ export async function suggestAngles(deps: ShortSuggestionDeps, jobId: string, op
 
   // Saved with the Highlights they were written from: if those changed meanwhile, they show as not current.
   return updateLetterPlan(deps, jobId, (saved) => ({
-    suggestions: { ...saved.suggestions, angles: { highlightIds: highlights.map((h) => h.id), options: angles } },
+    options: { ...saved.options, angles: { highlightIds: highlights.map((h) => h.id), options: angles } },
   }));
 }

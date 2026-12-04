@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { draftPlanKey } from "@/lib/letter-plan/draft-key";
 import type { Draft, Highlight, LetterPlan } from "@/lib/letter-plan/letter-plan";
-import { NO_SUGGESTIONS } from "@/lib/letter-plan/letter-plan";
+import { NO_OPTIONS } from "@/lib/letter-plan/letter-plan";
 import { draftSettingsFor, draftState, rewriteReplacesEdits, wordCount } from "./draft-view";
 
 const AT = "2026-11-02T00:00:00.000Z";
@@ -24,7 +24,7 @@ function plan(overrides: Partial<LetterPlan> = {}): LetterPlan {
     pendingHighlights: [],
     whyThisCompany: "Their payments API.",
     angle: "I ship payments.",
-    suggestions: NO_SUGGESTIONS,
+    options: NO_OPTIONS,
     draft: null,
     createdAt: AT,
     updatedAt: AT,

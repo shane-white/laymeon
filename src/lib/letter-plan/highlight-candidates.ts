@@ -128,7 +128,7 @@ export async function writeHighlightCandidates(
 ): Promise<LetterPlanResult> {
   if (!again) {
     const current = await getLetterPlan(deps, jobId);
-    if (!current.ok || current.plan?.suggestions.candidates) return current;
+    if (!current.ok || current.plan?.options.candidates) return current;
   }
   const job = await findJob(deps, jobId);
   if (isFailure(job)) return job;
@@ -153,10 +153,10 @@ export async function writeHighlightCandidates(
 
   return updateLetterPlan(deps, jobId, (plan, current) => {
     // Another request wrote them while these were written: keep those.
-    if (!again && plan.suggestions.candidates) return {};
+    if (!again && plan.options.candidates) return {};
     if (current.matchReport?.generatedAt !== generatedAt) {
       return failure("conflict", "This Job's Match Report changed while Highlights were suggested. Please try again.");
     }
-    return { suggestions: { ...plan.suggestions, candidates, candidatesFrom: generatedAt } };
+    return { options: { ...plan.options, candidates, candidatesFrom: generatedAt } };
   });
 }
