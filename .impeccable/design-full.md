@@ -156,6 +156,20 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.inset}"
     padding: "10px 14px"
+  sidebar-stop:
+    backgroundColor: "{colors.sky}"
+    textColor: "{colors.mist}"
+    rounded: "{rounded.pill}"
+    size: "40px"
+  sidebar-stop-active:
+    textColor: "{colors.paper}"
+    rounded: "{rounded.pill}"
+    size: "44px"
+  sidebar-capsule:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.pill}"
+    width: "14px"
+    height: "30px"
 ---
 
 # Design System: Lay Me On
@@ -166,7 +180,7 @@ components:
 
 A job search is a route with several stops in flight at once, and Lay Me On is the map of it: signs that say where you are, stops that say what happens there, and one line that connects everything back to the user's own story. The system is drawn in the language of an early-80s world's fair after sunset: a blue-black navy sky, parchment signage, an amber ticket-booth button and a four-line ribbon in sun-faded rust, amber, sage and weathered cyan. Dusty, worn retro-futurism, closer to a weathered park map than to a neon arcade.
 
-Two densities share one vocabulary. The marketing site (Persuade) shows the whole map: the ribbon runs across the page, contours rise into a hill under the guide map, print grain sits on every surface and the monorail car rides the line with scroll. The app (Operate) keeps only the wayfinding: the same palette, the same two typefaces, the same pill buttons, round stop markers and parchment cards, with no ribbon, grain or contours. In the app the map recedes and the Jobs, Documents and Suggestions lead.
+Two densities share one vocabulary. The marketing site (Persuade) shows the whole map: the ribbon runs across the page, contours rise into a hill under the guide map, print grain sits on every surface and the monorail car rides the line with scroll. The app (Operate) keeps only the wayfinding: the same palette, the same two typefaces, the same pill buttons, round stop markers and parchment cards, with no ribbon, grain or contours. Its one signature piece is the sidebar line: Jobs, Documents and Career Story are stops on a short transit line, and the monorail capsule runs between them. In the app the map recedes and the Jobs, Documents and Suggestions lead.
 
 The owner rejected the original saturated palette as too high-contrast and garish, and the system refuses neon glow, chrome, synthwave grids, sunsets and primary-strength color.
 
@@ -286,7 +300,7 @@ Texture is part of depth on marketing surfaces only: a fine print grain (an inli
 
 **The Paper on Night Rule.** Only parchment on navy gets a shadow. Nothing on parchment casts one.
 
-**The Plain App Rule.** Grain, contours and the ribbon stay on marketing surfaces. The app is flat.
+**The Plain App Rule.** Grain, contours and the four-line ribbon stay on marketing surfaces. The sidebar's transit line is the app's one piece of signature wayfinding; the rest of the app is flat.
 
 ## Shapes
 
@@ -321,7 +335,7 @@ Tactile and plain, like a ticket counter.
 
 ### Navigation
 - **Marketing:** A signage strip: the title logo (56px tall, 32px under 560px) on the left; mist links (Archivo 500, 0.9375rem) that brighten to parchment on hover; the amber Get started pill last. Under 560px "How it works" drops out.
-- **App:** The icon sidebar takes the dark-theme surfaces in both themes (sky ground, plaza for the active item, mist for idle icons) through the `--sidebar-*` tokens, with amber reserved for the focus ring and the single primary action.
+- **App:** The icon sidebar is the Sidebar line (below). It takes the dark-theme surfaces in both themes (sky ground, mist for idle icons and labels) through the `--sidebar-*` tokens, with amber reserved for the focus ring and the single primary action. The logo sits at the top with square corners, and Log out sits at the bottom, off the line.
 
 ### Map Sign and Stop Sign (signature)
 The wayfinding plates. A **map sign** is a Deep Sky pill with a 1.5px parchment border at 35% opacity, a colored 8px dot and an uppercase Michroma label (0.6875rem); it sits above the line it names. A **stop sign** is a 12px-radius plate with a 2px border in the stop's line color, a 10px dot and an uppercase Michroma label (0.875rem).
@@ -331,6 +345,20 @@ A 44px circle (36px under 560px) with a 4px parchment rim on the navy, holding t
 
 ### The Ribbon (signature, marketing only)
 Four flush 7px lines (rust, amber, sage, cyan) that enter from the page edge into the title logo, run along the nav, pass through the Career Story dome and come down the tour rail, with a monorail capsule that rides the line with scroll. Drawn once as an SVG over the whole page (`src/components/marketing/ride.tsx`). The title logo (`public/marketing/title_logo.svg`, with `title_logo_dark_text.svg` for light grounds) carries the same four lines stepping around the name. Under reduced motion every transition collapses to 1ms.
+
+### Sidebar line (signature, app)
+The app's one piece of signature wayfinding: the icon sidebar drawn as a short transit line, in the same world as the marketing ribbon and its monorail car.
+- **Stops:** Jobs (rust), Documents (sage) and Career Story (cyan), in that order, on an 80px sidebar. Each stop is a round marker with its icon inside and its name underneath. A page is on a stop when its path starts with that stop's path; every other page has no active stop.
+- **Marker:** A 40px opaque Dusk Sky circle with a 2px parchment rim at 30% opacity. Idle icons are mist.
+- **Active fill:** A 44px disc in the stop's line color with a 3px parchment rim. The icon on it is parchment on rust and ink on sage and cyan, for contrast. Rust alone is under 3:1 against navy, so the parchment rim carries the edge.
+- **Label:** Archivo at 11px, mist at rest, parchment and 700 when active, on a navy backing so the line breaks cleanly around it.
+- **Line:** 2px parchment at 20% opacity, from the first stop's center to the last.
+- **Capsule:** The landing page's monorail car: a 14×30px parchment pill with a 6×13px window in the destination stop's color, under the Booth drop.
+- **Layering, back to front:** the line, the capsule, the marker discs, the active fills, then icons and labels. The discs are opaque, so the capsule shows only on the line between stops, passes behind any stop on the way and sits hidden under the active stop at rest.
+- **Trip:** The active stop changes on click, not when the next page has loaded. The old fill fades out over 160ms, the capsule travels for 220ms + 200ms per row between the stops on cubic-bezier(0.65, 0, 0.35, 1), and the new fill fades in over 160ms starting 120ms before the capsule arrives (one row: 420ms trip, fill from 300ms; two rows: 620ms trip, fill from 500ms).
+- **No trip:** On first paint the active stop is already settled. With reduced motion the fill and icon color switch instantly and nothing travels. Arriving at a stop from a page with no stop, the new fill simply appears.
+- **No-stop state:** On a page that isn't one of the three sections (How we review, a missing page), no stop is active: the fill fades out and the capsule stays hidden under the stop it last served.
+- **Accessibility:** Links are named by their visible labels, and the active one has `aria-current="page"`. The line, markers, fills and capsule are decorative and hidden from assistive tech. The focus ring is the 3px amber ring, outside the link. Amber never appears on the line itself.
 
 ### Evidence and Suggestion
 Evidence is a Worn Parchment inset (10px radius) quoting the user's Document word for word, with its source cited below in Faded Ink 600. A Suggestion shows the original line in Worn Parchment and Faded Ink beside the suggested line in a 2px Weathered Cyan box, each labeled in uppercase, followed by Accept, Edit and Reject as ink pill buttons.
@@ -345,7 +373,7 @@ Evidence is a Worn Parchment inset (10px radius) quoting the user's Document wor
 - **Do** use the ink tones (sage-ink, rust-ink, cyan-ink) for colored text on parchment and pair every status color with a symbol and a word.
 - **Do** label every piece of sample content as a sample.
 - **Do** give every interactive element the 3px amber focus ring. The one exception: items inside a scrolling or clipped container (menu and select items, the scroll-area viewport, the review carousel) draw the ring inside at a -3px offset, because an outside ring would be clipped.
-- **Do** keep the app flat and quiet: palette, type and shapes only, no ribbon, grain or contours.
+- **Do** keep the app flat and quiet: palette, type and shapes only, no ribbon, grain or contours. The sidebar line is the one signature piece.
 
 ### Don't:
 - **Don't** use neon glow, chrome, synthwave grids, sunsets or primary-strength color.
