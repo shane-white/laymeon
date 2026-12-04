@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useIsMutating } from "@tanstack/react-query";
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
@@ -30,15 +30,18 @@ import { useSuggestAngles, useSuggestWhyThisCompany } from "./use-short-options"
 import {
   canGoNext,
   canOpenStep,
-  candidatesToWrite,
+  autoWrites,
   canUpdatePlan,
   changeNotes,
   earlierVersionNotice,
   highlightRows,
   isChosen,
   openingStep,
-  STEP_TITLES,
+  stepPrompt,
   STEPS,
+  stepTitle,
+  writesToStart,
+  type AutoWrite,
   type HighlightRow,
   type PlanChoices,
   type Step,
@@ -191,7 +194,7 @@ function StepHeaders({ step, choices, onOpen }: { step: Step; choices: PlanChoic
               >
                 {done ? <Check className="h-3 w-3" /> : i + 1}
               </span>
-              {STEP_TITLES[s]}
+              {stepTitle(s)}
               {s === "draft" && <span className="text-xs opacity-70">(optional)</span>}
             </button>
             {i < STEPS.length - 1 && <span className="h-px w-4 bg-border" aria-hidden />}
@@ -200,20 +203,6 @@ function StepHeaders({ step, choices, onOpen }: { step: Step; choices: PlanChoic
       })}
     </ol>
   );
-}
-
-function prompt(step: Step, company: string | null): string {
-  const them = company ?? "this company";
-  switch (step) {
-    case "highlights":
-      return `Which experience should ${them} hear about? Pick two or three. They're ranked by how well they cover what the Job must have.`;
-    case "why_this_company":
-      return `Why this role at ${them}? Pick a reason, edit one or write your own.`;
-    case "angle":
-      return "What does it all add up to? One sentence that ties the letter together.";
-    case "draft":
-      return "Here's your plan. Write a Draft from it, or write the letter yourself.";
-  }
 }
 
 /** The Letter Plan as guided steps: Highlights, Why this company, Angle, then the (optional) Draft. */
@@ -228,42 +217,35 @@ function GuidedSteps({ job, data }: { job: CoverLetterJob; data: LetterPlanRespo
   const choices: PlanChoices = { highlightCount: plan?.highlights.length ?? 0, whyThisCompany: why.text, angle: angle.text };
   const [step, setStep] = useState<Step>(() => openingStep(choices));
 
-  // Highlight candidates: written when the plan has none, and once more after the Match Report is rerun.
+  // What the tab writes on its own (see `autoWrites`), each tried once.
   const writeCandidates = useWriteHighlightCandidates(job.id);
-  const writingCandidates = useIsMutating({ mutationKey: letterPlanRequestKey(job.id, "candidates") }) > 0;
-  const generatedAt = matchReportEntry(job)?.generated_at ?? "";
-  const toWrite = candidatesToWrite({ plan, earlierVersion, startBlocker, matchReportGeneratedAt: generatedAt });
-  const tried = useRef(new Set<string>());
-  useEffect(() => {
-    if (!toWrite || writingCandidates) return;
-    const attempt = `${toWrite}|${generatedAt}`;
-    if (tried.current.has(attempt)) return;
-    tried.current.add(attempt);
-    writeCandidates.mutate({ again: toWrite === "again" });
-  }, [toWrite, generatedAt, writingCandidates, writeCandidates]);
-
-  // Options for the short parts, written the first time their step opens.
   const suggestWhy = useSuggestWhyThisCompany(job.id);
   const suggestAngles = useSuggestAngles(job.id);
+  const writingCandidates = useIsMutating({ mutationKey: letterPlanRequestKey(job.id, "candidates") }) > 0;
   const suggestingWhy = useIsMutating({ mutationKey: letterPlanRequestKey(job.id, "why-this-company") }) > 0;
   const suggestingAngles = useIsMutating({ mutationKey: letterPlanRequestKey(job.id, "angles") }) > 0;
-  const highlightIds = plan?.highlights.map((h) => h.id).join(",") ?? "";
+  const generatedAt = matchReportEntry(job)?.generated_at ?? "";
+  const writes = useMemo(
+    () => autoWrites({ step, plan, earlierVersion, startBlocker, matchReportGeneratedAt: generatedAt }),
+    [step, plan, earlierVersion, startBlocker, generatedAt],
+  );
+  const tried = useRef(new Set<string>());
+  const { mutate: mutateCandidates } = writeCandidates;
+  const { mutate: mutateWhy } = suggestWhy;
+  const { mutate: mutateAngles } = suggestAngles;
+  useEffect(() => {
+    const running = new Set<AutoWrite["request"]>();
+    if (writingCandidates) running.add("candidates");
+    if (suggestingWhy) running.add("why-this-company");
+    if (suggestingAngles) running.add("angles");
+    for (const write of writesToStart(writes, running, tried.current)) {
+      tried.current.add(write.attempt);
+      if (write.request === "candidates") mutateCandidates({ again: write.again });
+      else if (write.request === "why-this-company") mutateWhy();
+      else mutateAngles();
+    }
+  }, [writes, writingCandidates, suggestingWhy, suggestingAngles, mutateCandidates, mutateWhy, mutateAngles]);
   const enoughHighlights = (plan?.highlights.length ?? 0) >= MIN_HIGHLIGHTS;
-  const needWhy = step === "why_this_company" && !plan?.options.whyThisCompany;
-  const needAngles = step === "angle" && !!plan && enoughHighlights && !anglesAreCurrent(plan);
-  useEffect(() => {
-    if (needWhy && !suggestingWhy && !tried.current.has("why")) {
-      tried.current.add("why");
-      suggestWhy.mutate();
-    }
-  }, [needWhy, suggestingWhy, suggestWhy]);
-  useEffect(() => {
-    const attempt = `angles|${highlightIds}`;
-    if (needAngles && !suggestingAngles && !tried.current.has(attempt)) {
-      tried.current.add(attempt);
-      suggestAngles.mutate();
-    }
-  }, [needAngles, suggestingAngles, highlightIds, suggestAngles]);
 
   // A Highlight's change shows once saved; until then its row waits.
   const [savingHighlights, setSavingHighlights] = useState(0);
@@ -312,8 +294,8 @@ function GuidedSteps({ job, data }: { job: CoverLetterJob; data: LetterPlanRespo
         </nav>
 
         <div className="flex flex-col gap-1">
-          <h2 className="font-display text-base">{STEP_TITLES[step]}</h2>
-          <p className="text-sm text-muted-foreground">{prompt(step, company)}</p>
+          <h2 className="font-display text-base">{stepTitle(step)}</h2>
+          <p className="text-sm text-muted-foreground">{stepPrompt(step, company)}</p>
         </div>
 
         <div className="flex-1">

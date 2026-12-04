@@ -5,6 +5,7 @@ import {
   canGoNext,
   canOpenStep,
   candidatesToWrite,
+  autoWrites,
   canUpdatePlan,
   changeNotes,
   defaultRequirement,
@@ -12,6 +13,9 @@ import {
   highlightRows,
   openingStep,
   requirementOptions,
+  stepPrompt,
+  stepTitle,
+  writesToStart,
   type PlanChoices,
 } from "./view";
 
@@ -23,6 +27,12 @@ describe("the steps", () => {
     expect(openingStep(empty)).toBe("highlights");
     expect(openingStep({ ...empty, highlightCount: 2 })).toBe("why_this_company");
     expect(openingStep({ ...complete, angle: "  " })).toBe("angle");
+  });
+
+  it("titles each step, and asks about the company by name when it's known", () => {
+    expect(stepTitle("why_this_company")).toBe("Why this company");
+    expect(stepPrompt("why_this_company", "Acme")).toBe("Why this role at Acme? Pick a reason, edit one or write your own.");
+    expect(stepPrompt("highlights", null)).toMatch(/^Which experience should this company hear about\?/);
   });
 
   it("opens a complete plan on the Draft", () => {
@@ -165,6 +175,54 @@ describe("candidatesToWrite", () => {
   it("doesn't write them again once they're from the rerun report", () => {
     const rerun = { earlierVersion: { matchReportRerun: true, highlights: {} }, startBlocker: null, matchReportGeneratedAt: RERUN };
     expect(candidatesToWrite({ ...rerun, plan: plan({ options: { ...NO_OPTIONS, candidates: [], candidatesFrom: RERUN } }) })).toBeNull();
+  });
+});
+
+describe("what the tab writes on its own", () => {
+  const ready = { earlierVersion: null, startBlocker: null, matchReportGeneratedAt: REPORT };
+  const withCandidates = (overrides: Partial<LetterPlan> = {}) =>
+    plan({ options: { ...NO_OPTIONS, candidates: [], candidatesFrom: REPORT }, ...overrides });
+  const requests = (writes: ReturnType<typeof autoWrites>) => writes.map((w) => `${w.request}${w.again ? " again" : ""}`);
+
+  it("writes the Highlight candidates when the plan has none, from any step", () => {
+    expect(requests(autoWrites({ ...ready, step: "draft", plan: null }))).toEqual(["candidates"]);
+  });
+
+  it("writes them again once the Match Report is rerun", () => {
+    const rerun = { earlierVersion: { matchReportRerun: true, highlights: {} }, startBlocker: null, matchReportGeneratedAt: RERUN };
+    expect(requests(autoWrites({ ...rerun, step: "highlights", plan: withCandidates() }))).toEqual(["candidates again"]);
+  });
+
+  it("writes reasons for Why this company when its step opens and the plan has none", () => {
+    expect(requests(autoWrites({ ...ready, step: "why_this_company", plan: withCandidates() }))).toEqual(["why-this-company"]);
+    expect(requests(autoWrites({ ...ready, step: "highlights", plan: withCandidates() }))).toEqual([]);
+    const kept = withCandidates({ options: { ...NO_OPTIONS, candidates: [], whyThisCompany: [] } });
+    expect(requests(autoWrites({ ...ready, step: "why_this_company", plan: kept }))).toEqual([]);
+  });
+
+  it("writes Angles when their step opens with two Highlights and none written from them", () => {
+    const two = [highlight("h1", "sql", "SQL"), highlight("h2", "pay", "Payments")];
+    expect(requests(autoWrites({ ...ready, step: "angle", plan: withCandidates({ highlights: two.slice(0, 1) }) }))).toEqual([]);
+    expect(requests(autoWrites({ ...ready, step: "angle", plan: withCandidates({ highlights: two }) }))).toEqual(["angles"]);
+    const current = withCandidates({
+      highlights: two,
+      options: { ...NO_OPTIONS, candidates: [], angles: { highlightIds: ["h1", "h2"], options: ["I ship."] } },
+    });
+    expect(requests(autoWrites({ ...ready, step: "angle", plan: current }))).toEqual([]);
+  });
+
+  it("tries each write once, and Angles once per set of Highlights", () => {
+    const two = [highlight("h1", "sql", "SQL"), highlight("h2", "pay", "Payments")];
+    const first = autoWrites({ ...ready, step: "angle", plan: withCandidates({ highlights: two }) });
+    const tried = new Set(first.map((w) => w.attempt));
+    expect(writesToStart(first, new Set(), tried)).toEqual([]);
+    const other = autoWrites({ ...ready, step: "angle", plan: withCandidates({ highlights: [two[0], highlight("h3", "go", "Go")] }) });
+    expect(requests(writesToStart(other, new Set(), tried))).toEqual(["angles"]);
+  });
+
+  it("doesn't start a write while one of its kind is running", () => {
+    const writes = autoWrites({ ...ready, step: "why_this_company", plan: null });
+    expect(requests(writesToStart(writes, new Set(["candidates"]), new Set()))).toEqual(["why-this-company"]);
   });
 });
 

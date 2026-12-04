@@ -14,17 +14,11 @@ import {
   type LetterPlanState,
   type PendingHighlightOutcome,
 } from "@/lib/letter-plan/letter-plan";
+import { anglesAreCurrent } from "@/lib/letter-plan/angles-current";
 
 /** The guided steps, in order. The Draft is optional. */
 export const STEPS = ["highlights", "why_this_company", "angle", "draft"] as const;
 export type Step = (typeof STEPS)[number];
-
-export const STEP_TITLES: Record<Step, string> = {
-  highlights: "Highlights",
-  why_this_company: "Why this company",
-  angle: "Angle",
-  draft: "Draft",
-};
 
 /** What the user has chosen so far: Why this company and the Angle as typed, saved or not. */
 export interface PlanChoices {
@@ -33,19 +27,45 @@ export interface PlanChoices {
   angle: string;
 }
 
-/** Whether the step's part of the plan is chosen. The Draft is never a part to choose. */
-export function isChosen(step: Step, choices: PlanChoices): boolean {
-  switch (step) {
-    case "highlights":
-      return choices.highlightCount >= MIN_HIGHLIGHTS;
-    case "why_this_company":
-      return choices.whyThisCompany.trim() !== "";
-    case "angle":
-      return choices.angle.trim() !== "";
-    case "draft":
-      return false;
-  }
+interface StepSpec {
+  title: string;
+  /** What the step asks; `them` is the company's name, or "this company". */
+  prompt: (them: string) => string;
+  /** Whether the step's part of the plan is chosen. The Draft is never a part to choose. */
+  isChosen: (choices: PlanChoices) => boolean;
 }
+
+const STEP_SPECS: Record<Step, StepSpec> = {
+  highlights: {
+    title: "Highlights",
+    prompt: (them) =>
+      `Which experience should ${them} hear about? Pick two or three. They're ranked by how well they cover what the Job must have.`,
+    isChosen: (choices) => choices.highlightCount >= MIN_HIGHLIGHTS,
+  },
+  why_this_company: {
+    title: "Why this company",
+    prompt: (them) => `Why this role at ${them}? Pick a reason, edit one or write your own.`,
+    isChosen: (choices) => choices.whyThisCompany.trim() !== "",
+  },
+  angle: {
+    title: "Angle",
+    prompt: () => "What does it all add up to? One sentence that ties the letter together.",
+    isChosen: (choices) => choices.angle.trim() !== "",
+  },
+  draft: {
+    title: "Draft",
+    prompt: () => "Here's your plan. Write a Draft from it, or write the letter yourself.",
+    isChosen: () => false,
+  },
+};
+
+export const stepTitle = (step: Step): string => STEP_SPECS[step].title;
+
+/** What the step asks the user, naming the company when it's known. */
+export const stepPrompt = (step: Step, company: string | null): string => STEP_SPECS[step].prompt(company ?? "this company");
+
+/** Whether the step's part of the plan is chosen. The Draft is never a part to choose. */
+export const isChosen = (step: Step, choices: PlanChoices): boolean => STEP_SPECS[step].isChosen(choices);
 
 /** The step a plan opens on: the first part not chosen yet, or the Draft once all three are. */
 export function openingStep(choices: PlanChoices): Step {
@@ -142,6 +162,47 @@ export function candidatesToWrite({
   if (!earlierVersion?.matchReportRerun) return null;
   const writtenFrom = plan.options.candidatesFrom ?? plan.matchReportGeneratedAt;
   return writtenFrom === matchReportGeneratedAt ? null : "again";
+}
+
+/** A write the tab asks for on its own, without the user asking. */
+export interface AutoWrite {
+  request: "candidates" | "why-this-company" | "angles";
+  again: boolean;
+  /** It's tried once per attempt, so a failure isn't retried in a loop. */
+  attempt: string;
+}
+
+/**
+ * What the tab writes on its own now: the Highlight candidates when the plan
+ * has none, and once more after the Match Report is rerun (see
+ * `candidatesToWrite`); reasons for Why this company the first time its step
+ * opens; and Angles when their step opens with enough Highlights and none
+ * written from them (once per set of Highlights).
+ */
+export function autoWrites({
+  step,
+  plan,
+  earlierVersion,
+  startBlocker,
+  matchReportGeneratedAt,
+}: Pick<LetterPlanState, "plan" | "earlierVersion" | "startBlocker"> & { step: Step; matchReportGeneratedAt: string }): AutoWrite[] {
+  const writes: AutoWrite[] = [];
+  const candidates = candidatesToWrite({ plan, earlierVersion, startBlocker, matchReportGeneratedAt });
+  if (candidates) {
+    writes.push({ request: "candidates", again: candidates === "again", attempt: `candidates|${candidates}|${matchReportGeneratedAt}` });
+  }
+  if (step === "why_this_company" && !plan?.options.whyThisCompany) {
+    writes.push({ request: "why-this-company", again: false, attempt: "why-this-company" });
+  }
+  if (step === "angle" && plan && plan.highlights.length >= MIN_HIGHLIGHTS && !anglesAreCurrent(plan)) {
+    writes.push({ request: "angles", again: false, attempt: `angles|${plan.highlights.map((h) => h.id).join(",")}` });
+  }
+  return writes;
+}
+
+/** The writes to start: none of their kind running, and not tried before. */
+export function writesToStart(writes: AutoWrite[], running: ReadonlySet<AutoWrite["request"]>, tried: ReadonlySet<string>): AutoWrite[] {
+  return writes.filter((w) => !running.has(w.request) && !tried.has(w.attempt));
 }
 
 const COUNTS = ["", "one", "two", "three"];
