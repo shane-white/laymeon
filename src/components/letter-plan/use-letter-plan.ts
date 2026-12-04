@@ -121,3 +121,22 @@ export function useWriteHighlightCandidates(jobId: string) {
     onError: (err) => toast.error(err.message),
   });
 }
+
+/**
+ * "Update the plan" on an Earlier version: the plan takes the Job's current
+ * Match Report and its Highlights are copied in again as they are now; ones
+ * whose item or Requirement is gone stay, marked, for the user to replace.
+ */
+export function useUpdatePlan(jobId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: [...letterPlanKey(jobId), "update"],
+    mutationFn: async () =>
+      readResponse(await fetch(`/api/jobs/${jobId}/letter-plan/update`, { method: "POST" }), "Couldn't update your Letter Plan. Please try again."),
+    onSuccess: (data) => queryClient.setQueryData(letterPlanKey(jobId), data),
+    onError: (err) => {
+      toast.error(err.message);
+      void queryClient.invalidateQueries({ queryKey: letterPlanKey(jobId) });
+    },
+  });
+}

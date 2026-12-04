@@ -49,6 +49,7 @@ function fromRow(row: LetterPlanRow): LetterPlan {
 /** The columns to write for the parts given. Parts left out aren't written. */
 function partColumns(parts: Partial<LetterPlanParts>): Partial<LetterPlanRow> {
   const columns: Partial<LetterPlanRow> = {};
+  if (parts.matchReportGeneratedAt !== undefined) columns.match_report_generated_at = parts.matchReportGeneratedAt;
   if (parts.highlights !== undefined) columns.highlights = parts.highlights;
   if (parts.pendingHighlights !== undefined) columns.pending_highlights = parts.pendingHighlights;
   if (parts.whyThisCompany !== undefined) columns.why_this_company = parts.whyThisCompany;
@@ -89,7 +90,6 @@ export function supabaseLetterPlanStore(supabase: SupabaseClient, userId: string
             user_id: userId,
             user_job_id: plan.jobId,
             version: plan.version,
-            match_report_generated_at: plan.matchReportGeneratedAt,
             ...partColumns(plan),
           },
           { onConflict: "user_job_id", ignoreDuplicates: true },

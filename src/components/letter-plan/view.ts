@@ -156,6 +156,19 @@ export function earlierVersionNotice(earlierVersion: EarlierVersion): string {
   return `${why} Your choices are kept; change what you need.`;
 }
 
+/**
+ * Whether "Update the plan" would change anything: the plan takes the rerun
+ * Match Report, copies in changed items, and writes the candidates again to
+ * replace a Highlight whose item is gone. A Requirement the Match Report no
+ * longer lists is left for the user to replace.
+ */
+export function canUpdatePlan(earlierVersion: EarlierVersion): boolean {
+  return (
+    earlierVersion.matchReportRerun ||
+    Object.values(earlierVersion.highlights).some((changes) => changes.includes("item_changed") || changes.includes("item_gone"))
+  );
+}
+
 const CHANGE_NOTES: Record<HighlightChange, string> = {
   item_changed: "This item has changed in your Career Story since you chose it.",
   item_gone: "This item is no longer in your Career Story.",

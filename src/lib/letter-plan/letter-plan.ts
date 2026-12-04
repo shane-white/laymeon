@@ -150,7 +150,7 @@ export interface LetterPlan {
 /** The parts of a Letter Plan a change can save. */
 export type LetterPlanParts = Pick<
   LetterPlan,
-  "highlights" | "pendingHighlights" | "whyThisCompany" | "angle" | "suggestions" | "draft"
+  "matchReportGeneratedAt" | "highlights" | "pendingHighlights" | "whyThisCompany" | "angle" | "suggestions" | "draft"
 >;
 
 /** A Letter Plan to save. The store fills in its ID and timestamps. */

@@ -162,7 +162,7 @@ export function isComplete(plan: Pick<LetterPlan, "highlights" | "whyThisCompany
   );
 }
 
-async function loadCareerStory(deps: LetterPlanDeps): Promise<CareerProfile | null | Failure> {
+export async function loadCareerStory(deps: LetterPlanDeps): Promise<CareerProfile | null | Failure> {
   try {
     return await deps.careerStory.load();
   } catch (err) {

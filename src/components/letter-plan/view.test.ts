@@ -5,6 +5,7 @@ import {
   canGoNext,
   canOpenStep,
   candidatesToWrite,
+  canUpdatePlan,
   changeNotes,
   defaultRequirement,
   earlierVersionNotice,
@@ -164,6 +165,18 @@ describe("candidatesToWrite", () => {
   it("doesn't write them again once they're from the rerun report", () => {
     const rerun = { earlierVersion: { matchReportRerun: true, highlights: {} }, startBlocker: null, matchReportGeneratedAt: RERUN };
     expect(candidatesToWrite({ ...rerun, plan: plan({ suggestions: { ...NO_SUGGESTIONS, candidates: [], candidatesFrom: RERUN } }) })).toBeNull();
+  });
+});
+
+describe("Update the plan", () => {
+  it("is offered while updating would change something: a rerun Match Report, or a Highlight's item changed or gone", () => {
+    expect(canUpdatePlan({ matchReportRerun: true, highlights: {} })).toBe(true);
+    expect(canUpdatePlan({ matchReportRerun: false, highlights: { h1: ["item_changed"] } })).toBe(true);
+    expect(canUpdatePlan({ matchReportRerun: false, highlights: { h1: ["item_gone"] } })).toBe(true);
+  });
+
+  it("isn't offered when only the user can fix what's left: a Requirement the Match Report no longer lists", () => {
+    expect(canUpdatePlan({ matchReportRerun: false, highlights: { h1: ["requirement_gone"] } })).toBe(false);
   });
 });
 

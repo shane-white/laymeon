@@ -25,12 +25,13 @@ import { AddSomethingNew } from "./add-something-new";
 import { ChoiceStep } from "./choice-step";
 import { DraftStep } from "./draft-step";
 import { HighlightsStep } from "./highlights-step";
-import { letterPlanKey, useChangeLetterPlan, useJobLetterPlan, useWriteHighlightCandidates } from "./use-letter-plan";
+import { letterPlanKey, useChangeLetterPlan, useJobLetterPlan, useUpdatePlan, useWriteHighlightCandidates } from "./use-letter-plan";
 import { useSuggestAngles, useSuggestWhyThisCompany } from "./use-short-suggestions";
 import {
   canGoNext,
   canOpenStep,
   candidatesToWrite,
+  canUpdatePlan,
   changeNotes,
   earlierVersionNotice,
   highlightRows,
@@ -216,6 +217,7 @@ function prompt(step: Step, company: string | null): string {
 function GuidedSteps({ job, data }: { job: Pick<UserJob, "id" | "analysis_documents" | "match_report">; data: LetterPlanResponse }) {
   const { plan, earlierVersion, startBlocker, company } = data;
   const change = useChangeLetterPlan(job.id);
+  const updatePlan = useUpdatePlan(job.id);
   const saveWhy = useCallback((text: string) => void change({ kind: "why_this_company", text }), [change]);
   const saveAngle = useCallback((text: string) => void change({ kind: "angle", text }), [change]);
   const why = useSavedText(plan?.whyThisCompany ?? null, saveWhy);
@@ -290,7 +292,15 @@ function GuidedSteps({ job, data }: { job: Pick<UserJob, "id" | "analysis_docume
           <Alert className={cn(WARNING_PANEL, "text-foreground [&>svg]:text-rust-ink dark:[&>svg]:text-amber")}>
             <AlertTriangle />
             <AlertTitle>This Letter Plan is an Earlier version</AlertTitle>
-            <AlertDescription>{earlierVersionNotice(earlierVersion)}</AlertDescription>
+            <AlertDescription>
+              <p>{earlierVersionNotice(earlierVersion)}</p>
+              {canUpdatePlan(earlierVersion) && (
+                <Button size="sm" variant="outline" className="mt-2" disabled={updatePlan.isPending} onClick={() => updatePlan.mutate()}>
+                  {updatePlan.isPending && <Loader2 className="animate-spin" />}
+                  {updatePlan.isPending ? "Updating the plan…" : "Update the plan"}
+                </Button>
+              )}
+            </AlertDescription>
           </Alert>
         )}
 
