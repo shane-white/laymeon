@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { ArrowLeft, ArrowRight, Film } from "lucide-react";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { BRAND_NAME } from "@/lib/brand";
 import { DECK_CLOSE, DECK_SLIDES, type DeckSlide } from "./deck-slides";
 import { LOGO_BAND } from "./wordmark";
@@ -105,20 +106,8 @@ function HeaderLines() {
   );
 }
 
-const REDUCE_MOTION = "(prefers-reduced-motion: reduce)";
-
-function subscribeToReduceMotion(onChange: () => void) {
-  const query = window.matchMedia(REDUCE_MOTION);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
 function Recording({ slide }: { slide: DeckSlide }) {
-  const reduceMotion = useSyncExternalStore(
-    subscribeToReduceMotion,
-    () => window.matchMedia(REDUCE_MOTION).matches,
-    () => false,
-  );
+  const reduceMotion = useReducedMotion();
 
   if (!slide.media) {
     return (

@@ -89,6 +89,7 @@ spacing:
   lg: "24px"
   xl: "36px"
   section: "clamp(72px, 10vw, 136px)"
+  sidebar-row: "96px"
 components:
   button-primary:
     backgroundColor: "{colors.amber}"
@@ -156,6 +157,31 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.inset}"
     padding: "10px 14px"
+  sidebar-stop:
+    backgroundColor: "{colors.sky}"
+    textColor: "{colors.mist}"
+    rounded: "{rounded.pill}"
+    size: "40px"
+  sidebar-stop-active-jobs:
+    backgroundColor: "{colors.rust}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.pill}"
+    size: "44px"
+  sidebar-stop-active-documents:
+    backgroundColor: "{colors.sage}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    size: "44px"
+  sidebar-stop-active-career-story:
+    backgroundColor: "{colors.cyan}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    size: "44px"
+  sidebar-capsule:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.pill}"
+    width: "14px"
+    height: "30px"
 ---
 
 # Design System: Lay Me On
@@ -174,10 +200,11 @@ Rules:
 - The Sign Painter Rule. Michroma is for headings and signs only, always weight 400, never for sentences people have to read.
 - The Stretch, Don't Shrink Rule. Emphasis in Archivo comes from weight 700 and the width axis (108–112%), not from extra sizes or colors.
 - The Paper on Night Rule. Only parchment on navy gets a shadow.
-- The Plain App Rule. Grain, contours and the ribbon stay on marketing surfaces.
+- The Plain App Rule. Grain, contours and the four-line ribbon stay on marketing surfaces; the sidebar's transit line is the app's one piece of signature wayfinding.
 Elevation:
 - Booth drop: 0 18px 40px -20px rgb(0 0 0 / 0.6)
 - Panel drop: 0 28px 56px -28px rgb(0 0 0 / 0.65)
+- Capsule drop: 0 4px 8px -2px rgb(0 0 0 / 0.6), under the sidebar line's capsule only
 Don't:
 - Don't use neon glow, chrome, synthwave grids, sunsets or primary-strength color.
 - Don't add colors brighter or more saturated than the line tones, or bring back the original high-contrast palette.
@@ -194,4 +221,6 @@ Map: public/marketing/topo-hill.svg
 Map: public/marketing/topo-survey.svg
 Map: src/components/marketing/ride.tsx
 Map: public/marketing/title_logo.svg
+Map: src/components/layout/icon-sidebar.tsx
+Map: src/lib/sidebar-line
 Full: .impeccable/design-full.md (read a section when you need its detail)
