@@ -51,7 +51,7 @@ export const DECK_SLIDES: DeckSlide[] = [
     poster: "/marketing/deck/career-story.webp",
     alt: "A Career Story being built from Documents, then one accomplishment edited by hand.",
     record:
-      "Start a Rebuild and let the Career Story fill in, then edit one accomplishment and show it marked as edited by you.",
+      "Start from an empty Career Story, click Build my Career Story and let it fill in, then scroll to the accomplishments and edit one.",
   },
   {
     id: "jobs",
@@ -62,9 +62,9 @@ export const DECK_SLIDES: DeckSlide[] = [
       "Paste a job's link or its text and it's imported for you. Move each Job from Interested to Applied, Interviewing and Closed as your search goes on.",
     media: "/marketing/deck/jobs.mp4",
     poster: "/marketing/deck/jobs.webp",
-    alt: "Importing a job from a link, then dragging it from Interested to Applied.",
+    alt: "Importing a Job from its pasted text, then moving it from Interested to Applied.",
     record:
-      "Paste a job link into Add job, wait for the import, then move the new Job from Interested to Applied.",
+      "Paste a job's text into Add job, wait for the import, then move the new Job from Interested to Applied.",
   },
   {
     id: "match-report",
@@ -77,7 +77,7 @@ export const DECK_SLIDES: DeckSlide[] = [
     poster: "/marketing/deck/match-report.webp",
     alt: "A Match Report arriving, with Requirements rated and Evidence quoted from Documents.",
     record:
-      "Open a Job's Match tab as the report arrives, then expand a strong and a missing Requirement to show the Evidence and the gap.",
+      "Run Analyze on a Job's Resume Match tab and let the report arrive, then scroll to the Requirements to show strong ones with their Evidence and missing ones with what's in the Career Story.",
   },
   {
     id: "tailoring",
@@ -88,9 +88,9 @@ export const DECK_SLIDES: DeckSlide[] = [
       "Work through Suggestions one at a time, each aimed at a Requirement and backed by Evidence. Accept, edit or reject it, or say you don't have it.",
     media: "/marketing/deck/tailoring.mp4",
     poster: "/marketing/deck/tailoring.webp",
-    alt: "Working through Tailoring Suggestions: accepting one, editing another, rejecting a third.",
+    alt: "Working through Tailoring: saying you don't have one Requirement, editing one Suggestion and accepting another.",
     record:
-      "Step through three Suggestions: Accept one, Edit one, and mark one I don't have this. Finish on the updated Resume.",
+      "Step through three Suggestions: mark one I don't have this, Edit one, and Accept one. Finish on the updated Resume.",
   },
   {
     id: "interview-prep",
@@ -100,9 +100,9 @@ export const DECK_SLIDES: DeckSlide[] = [
     detail: `${BRAND_NAME} researches the company and how it interviews, then builds Practice cards with hints drawn from your own experience.`,
     media: "/marketing/deck/interview-prep.mp4",
     poster: "/marketing/deck/interview-prep.webp",
-    alt: "Interview Prep research on a company, then flipping a Practice card to see its hint.",
+    alt: "Interview Prep research on how the role interviews, then flipping a Practice card to see its hint.",
     record:
-      "Scroll the company and interview process research, then open a Deck, flip a Practice card and mark it Feels good.",
+      "Show the interview process research, then open a Deck, flip a Practice card and mark it Feels good.",
   },
   {
     id: "chat",
@@ -113,9 +113,9 @@ export const DECK_SLIDES: DeckSlide[] = [
       "Every Job has its own chat, so answers never mix up one job with another. Ask about the company or the role, and it can search the web, move the Job along or add a question to your Practice cards for you.",
     media: "/marketing/deck/chat.mp4",
     poster: "/marketing/deck/chat.webp",
-    alt: "Asking a Job's chat about the company, then having it move the Job to Interviewing and add a Practice card.",
+    alt: "Asking a Job's chat which projects fit the role, then having it move the Job to Interviewing and add a Practice card.",
     record:
-      "Open a Job's chat and ask about the company's recent news, then ask it to move the Job to Interviewing and add a question to practice.",
+      "Set a Job to Applied, open its chat and ask which of your projects fit the role, then ask it to move the Job to Interviewing and add a question to practice.",
   },
 ];
 
