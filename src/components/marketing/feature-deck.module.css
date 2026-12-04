@@ -222,10 +222,11 @@
 
 .feature {
   height: 100%;
-  max-width: 1280px;
+  max-width: 1760px;
   margin-inline: auto;
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  /* The recording takes most of the width; the copy keeps enough to read. */
+  grid-template-columns: minmax(15rem, 3fr) minmax(0, 8fr);
   align-items: center;
   gap: clamp(24px, 4vw, 56px);
 }
