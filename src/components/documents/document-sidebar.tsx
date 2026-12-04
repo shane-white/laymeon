@@ -13,6 +13,7 @@ import { useResumeReviews } from "@/hooks/use-resume-reviews";
 import { OVERALL_LABELS } from "@/components/resume-review/labels";
 import { TONE_TEXT } from "@/components/status-colors";
 import { cn } from "@/lib/utils";
+import { BRAND_NAME } from "@/lib/brand";
 import { AlertTriangle, ClipboardCheck, FileText, Lightbulb, Plus, Upload } from "lucide-react";
 
 interface DocumentSidebarProps {
@@ -55,11 +56,22 @@ function GeneratedRow({
   );
 }
 
-const SECTIONS = [
+const SECTIONS: readonly {
+  type: "resume" | "cover_letter" | "project";
+  title: string;
+  label: string;
+  /** A line under the heading. */
+  description?: string;
+}[] = [
   { type: "resume", title: "Resumes", label: "Resume" },
-  { type: "cover_letter", title: "Cover Letters", label: "Cover Letter" },
+  {
+    type: "cover_letter",
+    title: "Cover Letters",
+    label: "Cover Letter",
+    description: `${BRAND_NAME} reads your cover letters to build your Career Story.`,
+  },
   { type: "project", title: "Example Works", label: "Project" },
-] as const;
+];
 
 /** The dialog that adds a document of `type`, opened by `children`. */
 function AddDocumentDialog({
@@ -76,7 +88,7 @@ function AddDocumentDialog({
   );
 }
 
-/** Default first, then newest first (the API already returns newest first). */
+/** The Default Resume first, then newest first (the API already returns newest first). */
 function sortDocuments(docs: Document[]): Document[] {
   return [...docs].sort((a, b) => Number(b.is_default) - Number(a.is_default));
 }
@@ -105,7 +117,7 @@ export function DocumentSidebar({
             longest name; make it a block so rows truncate at the panel width. */}
         <ScrollArea className="h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!">
           <div className="p-3">
-            {SECTIONS.map(({ type, title, label }) => {
+            {SECTIONS.map(({ type, title, label, description }) => {
               const verb = type === "project" ? "Add" : "Upload";
               const docs = sortDocuments(
                 uploaded.filter((d) => d.document_type === type),
@@ -130,6 +142,9 @@ export function DocumentSidebar({
                       </AddDocumentDialog>
                     )}
                   </div>
+                  {description && (
+                    <p className="mb-1.5 px-1 text-xs text-muted-foreground">{description}</p>
+                  )}
                   {isLoading ? (
                     <Skeleton className="h-9 w-full" />
                   ) : docs.length === 0 ? (

@@ -89,9 +89,10 @@ export function ReplaceFileDialog({
           <DialogDescription>
             {description ?? (
               <>
-                Upload a new version of &ldquo;{document.display_name}&rdquo;. Its name, target role
-                {document.is_default ? ", default setting" : ""} and the jobs that use it stay the same.
-                {document.document_type === "resume" && " Reviews of the old version will be marked out of date."}
+                Upload a new version of &ldquo;{document.display_name}&rdquo;.
+                {document.document_type === "resume"
+                  ? ` Its name, target role${document.is_default ? ", default setting" : ""} and the jobs that use it stay the same. Reviews of the old version will be marked out of date.`
+                  : " Its name and target role stay the same."}
               </>
             )}
           </DialogDescription>

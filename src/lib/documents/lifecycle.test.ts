@@ -53,11 +53,17 @@ describe("adding an uploaded Resume or Cover letter", () => {
     expect(rebuild.requests).toBe(1);
   });
 
-  it("names the Document after its file when no name is given, and only the first of a type is the default", async () => {
+  it("names the Document after its file when no name is given, and only the first Resume is the default", async () => {
     const { deps } = setup();
-    await addUploadedDocument(deps, { file: pdf("first.pdf"), documentType: "cover_letter" });
-    const second = await addUploadedDocument(deps, { file: pdf("second.pdf"), documentType: "cover_letter", displayName: "  " });
+    await addUploadedDocument(deps, { file: pdf("first.pdf"), documentType: "resume" });
+    const second = await addUploadedDocument(deps, { file: pdf("second.pdf"), documentType: "resume", displayName: "  " });
     expect(second).toMatchObject({ ok: true, documents: [{ display_name: "second.pdf", is_default: false, target_role: null }] });
+  });
+
+  it("never makes a Cover letter the default, even the first", async () => {
+    const { deps } = setup();
+    const first = await addUploadedDocument(deps, { file: pdf("letter.pdf"), documentType: "cover_letter" });
+    expect(first).toMatchObject({ ok: true, documents: [{ document_type: "cover_letter", is_default: false }] });
   });
 
   it("isn't the default when a concurrent upload claimed it first", async () => {
@@ -547,7 +553,6 @@ describe("setting the Default document", () => {
     const store = memoryStore();
     store.seed({ document_type: "resume", is_default: true });
     const second = store.seed({ document_type: "resume" });
-    const letter = store.seed({ document_type: "cover_letter", is_default: true });
     const { deps, rebuild } = setup(undefined, store);
 
     expect(await setDefaultDocument(deps, second.id)).toMatchObject({
@@ -556,13 +561,14 @@ describe("setting the Default document", () => {
       changed: ["default"],
       documents: [{ id: second.id, is_default: true }],
     });
-    expect(store.documents().filter((d) => d.is_default).map((d) => d.id)).toEqual([second.id, letter.id]);
+    expect(store.documents().filter((d) => d.is_default).map((d) => d.id)).toEqual([second.id]);
     expect(rebuild.requests).toBe(0);
   });
 
   it.each([
     ["a missing Document", undefined],
     ["an Example Work", { document_type: "project", source: "written" }],
+    ["a Cover letter", { document_type: "cover_letter" }],
     ["a generated Document", { document_type: "resume", source: "generated" }],
   ] as const)("refuses %s", async (_name, doc) => {
     const store = memoryStore();

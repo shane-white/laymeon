@@ -80,7 +80,7 @@ export function memoryStore(options: MemoryStoreOptions = {}): MemoryStore {
     // Like the set_default_document Postgres function.
     async setDefault(id) {
       const target = live(id);
-      if (!target || target.source !== "uploaded" || target.document_type === "project") throw new DocumentNotFoundError();
+      if (!target || target.source !== "uploaded" || target.document_type !== "resume") throw new DocumentNotFoundError();
       docs.forEach((d, i) => {
         if (d.document_type === target.document_type && d.source === "uploaded") docs[i] = { ...d, is_default: d.id === id };
       });
