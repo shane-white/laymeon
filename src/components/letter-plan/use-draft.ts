@@ -5,7 +5,7 @@ import type { EditDraftRequest, WriteDraftRequest } from "@/lib/letter-plan/draf
 import type { DraftSettings } from "@/lib/letter-plan/draft-key";
 import type { FailureKind } from "@/lib/letter-plan/letter-plan";
 import type { LetterPlanResponse } from "@/lib/letter-plan/http";
-import { letterPlanKey } from "./use-letter-plan";
+import { letterPlanKey, letterPlanRequestKey } from "./use-letter-plan";
 
 /** A failed Draft request, with its kind (e.g. `draft_edited`, when a rewrite needs the user to confirm). */
 export class DraftError extends Error {
@@ -31,7 +31,7 @@ async function send(jobId: string, method: "POST" | "PATCH", body: unknown, fall
   return data as LetterPlanResponse;
 }
 
-const writeKey = (jobId: string) => ["letter-plan-draft", "write", jobId] as const;
+const writeKey = (jobId: string) => letterPlanRequestKey(jobId, "write-draft");
 
 /** Writes (or rewrites) the Job's Draft. Fails with a `DraftError` of kind `draft_edited` if it would replace edits unconfirmed. */
 export function useWriteDraft(jobId: string) {
@@ -51,7 +51,7 @@ export function useWriteDraft(jobId: string) {
 export function useEditDraft(jobId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationKey: ["letter-plan-draft", "edit", jobId],
+    mutationKey: letterPlanRequestKey(jobId, "edit-draft"),
     mutationFn: (request: EditDraftRequest) => send(jobId, "PATCH", request, "Couldn't save your Draft. Please try again."),
     onSuccess: (data) => queryClient.setQueryData(letterPlanKey(jobId), data),
     onError: (err) => {

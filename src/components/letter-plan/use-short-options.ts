@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { LetterPlanResponse } from "@/lib/letter-plan/http";
 import type { WriteAgainRequest } from "@/lib/letter-plan/letter-plan";
-import { letterPlanKey } from "./use-letter-plan";
+import { letterPlanKey, letterPlanRequestKey } from "./use-letter-plan";
 
 type Part = "why-this-company" | "angles";
 
@@ -21,7 +21,7 @@ const FAILED: Record<Part, string> = {
 function useSuggest(jobId: string, part: Part) {
   const queryClient = useQueryClient();
   return useMutation<LetterPlanResponse, Error, WriteAgainRequest | void>({
-    mutationKey: ["letter-plan", jobId, part],
+    mutationKey: letterPlanRequestKey(jobId, part),
     mutationFn: async (options) => {
       const res = await fetch(`/api/jobs/${jobId}/letter-plan/${part}`, {
         method: "POST",

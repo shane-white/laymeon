@@ -25,7 +25,7 @@ import { AddSomethingNew } from "./add-something-new";
 import { ChoiceStep } from "./choice-step";
 import { DraftStep } from "./draft-step";
 import { HighlightsStep } from "./highlights-step";
-import { letterPlanKey, useChangeLetterPlan, useJobLetterPlan, useUpdatePlan, useWriteHighlightCandidates } from "./use-letter-plan";
+import { letterPlanRequestKey, useChangeLetterPlan, useJobLetterPlan, useUpdatePlan, useWriteHighlightCandidates } from "./use-letter-plan";
 import { useSuggestAngles, useSuggestWhyThisCompany } from "./use-short-options";
 import {
   canGoNext,
@@ -43,6 +43,9 @@ import {
   type PlanChoices,
   type Step,
 } from "./view";
+
+/** What the Cover Letter tab needs of the Job: its Match Report, and when it was made. */
+export type CoverLetterJob = Pick<UserJob, "id" | "analysis_documents" | "match_report">;
 
 function Centered({ children }: { children: ReactNode }) {
   return <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">{children}</div>;
@@ -214,7 +217,7 @@ function prompt(step: Step, company: string | null): string {
 }
 
 /** The Letter Plan as guided steps: Highlights, Why this company, Angle, then the (optional) Draft. */
-function GuidedSteps({ job, data }: { job: Pick<UserJob, "id" | "analysis_documents" | "match_report">; data: LetterPlanResponse }) {
+function GuidedSteps({ job, data }: { job: CoverLetterJob; data: LetterPlanResponse }) {
   const { plan, earlierVersion, startBlocker, company } = data;
   const change = useChangeLetterPlan(job.id);
   const updatePlan = useUpdatePlan(job.id);
@@ -227,7 +230,7 @@ function GuidedSteps({ job, data }: { job: Pick<UserJob, "id" | "analysis_docume
 
   // Highlight candidates: written when the plan has none, and once more after the Match Report is rerun.
   const writeCandidates = useWriteHighlightCandidates(job.id);
-  const writingCandidates = useIsMutating({ mutationKey: [...letterPlanKey(job.id), "candidates"] }) > 0;
+  const writingCandidates = useIsMutating({ mutationKey: letterPlanRequestKey(job.id, "candidates") }) > 0;
   const generatedAt = matchReportEntry(job)?.generated_at ?? "";
   const toWrite = candidatesToWrite({ plan, earlierVersion, startBlocker, matchReportGeneratedAt: generatedAt });
   const tried = useRef(new Set<string>());
@@ -242,8 +245,8 @@ function GuidedSteps({ job, data }: { job: Pick<UserJob, "id" | "analysis_docume
   // Options for the short parts, written the first time their step opens.
   const suggestWhy = useSuggestWhyThisCompany(job.id);
   const suggestAngles = useSuggestAngles(job.id);
-  const suggestingWhy = useIsMutating({ mutationKey: ["letter-plan", job.id, "why-this-company"] }) > 0;
-  const suggestingAngles = useIsMutating({ mutationKey: ["letter-plan", job.id, "angles"] }) > 0;
+  const suggestingWhy = useIsMutating({ mutationKey: letterPlanRequestKey(job.id, "why-this-company") }) > 0;
+  const suggestingAngles = useIsMutating({ mutationKey: letterPlanRequestKey(job.id, "angles") }) > 0;
   const highlightIds = plan?.highlights.map((h) => h.id).join(",") ?? "";
   const enoughHighlights = (plan?.highlights.length ?? 0) >= MIN_HIGHLIGHTS;
   const needWhy = step === "why_this_company" && !plan?.options.whyThisCompany;
@@ -406,7 +409,7 @@ export function CoverLetterTab({
   matchReportRunning,
   onRunMatchReport,
 }: {
-  job: Pick<UserJob, "id" | "analysis_documents" | "match_report">;
+  job: CoverLetterJob;
   hasResume: boolean;
   matchReportRunning: boolean;
   onRunMatchReport: () => void;

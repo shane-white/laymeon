@@ -12,6 +12,12 @@ import type { LetterPlanChange } from "@/lib/letter-plan/letter-plan";
 /** The query key for a Job's Letter Plan (`user_job_listings.id`). */
 export const letterPlanKey = (jobId: string) => ["letter-plan", jobId] as const;
 
+/** A request that changes the Job's Letter Plan by writing something, or saving the Draft. */
+export type LetterPlanRequest = "candidates" | "why-this-company" | "angles" | "update" | "write-draft" | "edit-draft";
+
+/** The mutation key for one of the Job's Letter Plan requests, under `letterPlanKey`, so any tab can tell it's running. */
+export const letterPlanRequestKey = (jobId: string, request: LetterPlanRequest) => [...letterPlanKey(jobId), request] as const;
+
 async function readResponse(res: Response, fallback: string): Promise<LetterPlanResponse> {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data as { error?: string }).error || fallback);
@@ -102,7 +108,7 @@ export function useChangeLetterPlan(jobId: string) {
 export function useWriteHighlightCandidates(jobId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationKey: [...letterPlanKey(jobId), "candidates"],
+    mutationKey: letterPlanRequestKey(jobId, "candidates"),
     mutationFn: async ({ again = false }: { again?: boolean } = {}) =>
       readResponse(
         await fetch(`/api/jobs/${jobId}/letter-plan/candidates`, {
@@ -130,7 +136,7 @@ export function useWriteHighlightCandidates(jobId: string) {
 export function useUpdatePlan(jobId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationKey: [...letterPlanKey(jobId), "update"],
+    mutationKey: letterPlanRequestKey(jobId, "update"),
     mutationFn: async () =>
       readResponse(await fetch(`/api/jobs/${jobId}/letter-plan/update`, { method: "POST" }), "Couldn't update your Letter Plan. Please try again."),
     onSuccess: (data) => queryClient.setQueryData(letterPlanKey(jobId), data),
