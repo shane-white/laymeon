@@ -19,12 +19,22 @@ export interface CareerStoryRef {
 export interface CareerStoryContext {
   text: string;
   refs: Map<string, CareerStoryRef>;
+  /**
+   * Each item's own line, keyed by `itemLineKey`: its line in `text` without
+   * the short IDs of other items it points at or the "stated by the
+   * candidate" mark, so it changes only when the item itself does.
+   */
+  lines: Map<string, string>;
 }
+
+/** The key of an item's line in `CareerStoryContext.lines`. */
+export const itemLineKey = (section: CareerStoryRef["section"], key: string) => `${section}:${key}`;
 
 const join = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(" · ");
 
 export function formatCareerStoryForPrompt(profile: CareerProfile): CareerStoryContext {
   const refs = new Map<string, CareerStoryRef>();
+  const itemLines = new Map<string, string>();
   const lines: string[] = [];
   const touched = (section: ProfileSection, key: string) =>
     profile.user.added.some((a) => a.section === section && a.key === key) ||
@@ -38,11 +48,14 @@ export function formatCareerStoryForPrompt(profile: CareerProfile): CareerStoryC
     key: string,
     label: string,
     line: string,
+    /** What the line points at in other items (e.g. "used in P1"), which isn't part of the item itself. */
+    pointers = "",
   ) {
     const id = `${prefix}${index + 1}`;
     const byUser = section !== "role" && touched(section, key);
     refs.set(id, { section, key, label, byUser });
-    lines.push(`- [${id}] ${line}${mark(byUser)}`);
+    itemLines.set(itemLineKey(section, key), line);
+    lines.push(`- [${id}] ${line}${pointers}${mark(byUser)}`);
   }
 
   const positionId = new Map(profile.positions.map((p, i) => [p.key, `P${i + 1}`]));
@@ -77,12 +90,15 @@ export function formatCareerStoryForPrompt(profile: CareerProfile): CareerStoryC
     profile.skills.forEach((s, i) => {
       const duration = formatDuration(s.months);
       const jobs = s.positionKeys.map((k) => positionId.get(k)).filter(Boolean);
-      add("S", i, "skill", s.key, join(s.name, duration), join(
-        s.name,
-        s.aliases.length > 0 && `also written ${s.aliases.join(", ")}`,
-        duration,
-        jobs.length > 0 && `used in ${jobs.join(", ")}`,
-      ));
+      add(
+        "S",
+        i,
+        "skill",
+        s.key,
+        join(s.name, duration),
+        join(s.name, s.aliases.length > 0 && `also written ${s.aliases.join(", ")}`, duration),
+        jobs.length > 0 ? ` · used in ${jobs.join(", ")}` : "",
+      );
     });
   }
 
@@ -91,7 +107,7 @@ export function formatCareerStoryForPrompt(profile: CareerProfile): CareerStoryC
     profile.accomplishments.forEach((a, i) => {
       const job = a.positionKey ? positionId.get(a.positionKey) : undefined;
       const short = a.text.length > 90 ? `${a.text.slice(0, 87)}…` : a.text;
-      add("A", i, "accomplishment", a.key, short, `${a.text}${job ? ` (in ${job})` : ""}`);
+      add("A", i, "accomplishment", a.key, short, a.text, job ? ` (in ${job})` : "");
     });
   }
 
@@ -115,5 +131,5 @@ export function formatCareerStoryForPrompt(profile: CareerProfile): CareerStoryC
     profile.languages.forEach((l, i) => add("L", i, "language", l.key, join(l.language, l.level), join(l.language, l.level)));
   }
 
-  return { text: lines.join("\n"), refs };
+  return { text: lines.join("\n"), refs, lines: itemLines };
 }

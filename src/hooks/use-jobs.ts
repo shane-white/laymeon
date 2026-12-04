@@ -35,6 +35,8 @@ export interface UserJob {
   interview_suggestions: string | null;
   /** Whether the Job has an Interview Prep (fetched on its own, see `use-interview-prep.ts`). */
   has_interview_prep: boolean;
+  /** Whether the Job has a Letter Plan (fetched on its own, see `use-letter-plan.ts`). */
+  has_letter_plan: boolean;
   notes: string | null;
   resume_document_id: string | null;
   analysis_documents: Partial<Record<AnalysisType, AnalysisDocumentsEntry>> | null;

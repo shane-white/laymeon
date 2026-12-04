@@ -1,0 +1,87 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { letterPlanDeps } from "@/lib/letter-plan/deps";
+import type { LetterPlanDeps } from "@/lib/letter-plan/letter-plan";
+import {
+  careerStory,
+  letterPlanJob,
+  memoryCareerStory,
+  memoryJobs,
+  memoryLetterPlanStore,
+  requirement,
+  withReport,
+} from "@/lib/letter-plan/testing";
+import { GET, PATCH } from "./route";
+
+vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
+vi.mock("@/lib/letter-plan/deps", () => ({ letterPlanDeps: vi.fn() }));
+
+let deps: LetterPlanDeps;
+let story: ReturnType<typeof careerStory>;
+
+function signIn(user: { id: string } | null) {
+  vi.mocked(createClient).mockResolvedValue({ auth: { getUser: async () => ({ data: { user } }) } } as never);
+}
+
+const params = (id = "job-1") => ({ params: Promise.resolve({ id }) });
+const get = () => GET(new NextRequest("http://localhost/api/jobs/job-1/letter-plan"), params());
+const patch = (body: unknown) =>
+  PATCH(
+    new NextRequest("http://localhost/api/jobs/job-1/letter-plan", {
+      method: "PATCH",
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    }),
+    params(),
+  );
+
+beforeEach(() => {
+  story = careerStory();
+  const job = withReport(letterPlanJob(), { requirements: [requirement("5+ years of SQL")] });
+  deps = { jobs: memoryJobs(job), store: memoryLetterPlanStore(), careerStory: memoryCareerStory(story.profile) };
+  vi.mocked(letterPlanDeps).mockReturnValue(deps);
+  signIn({ id: "u1" });
+});
+
+describe("/api/jobs/[id]/letter-plan", () => {
+  it("needs a signed-in user", async () => {
+    signIn(null);
+    expect((await get()).status).toBe(401);
+    expect((await patch({ kind: "angle", text: "A" })).status).toBe(401);
+  });
+
+  it("gets no plan before one is made", async () => {
+    const response = await get();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ plan: null, startBlocker: null, jobTitle: "Product Manager", company: "Acme" });
+  });
+
+  it("saves changes to the plan's parts and sends the plan back", async () => {
+    const sql = story.ref("skill", "SQL");
+    await patch({ kind: "add_highlight", section: "skill", key: sql.key, requirement: "5+ years of SQL" });
+    await patch({ kind: "why_this_company", text: "Their API." });
+    const response = await patch({ kind: "angle", text: "I ship payments." });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      plan: {
+        highlights: [{ item: { section: "skill", key: sql.key }, requirement: { text: "5+ years of SQL" } }],
+        whyThisCompany: "Their API.",
+        angle: "I ship payments.",
+      },
+    });
+    expect(await (await get()).json()).toMatchObject({ plan: { angle: "I ship payments." } });
+  });
+
+  it("refuses a malformed change", async () => {
+    expect((await patch("not json")).status).toBe(400);
+    expect((await patch({ kind: "rename", text: "A" })).status).toBe(400);
+    expect((await patch({ kind: "add_highlight", section: "skill", key: "", requirement: "R" })).status).toBe(400);
+  });
+
+  it("sends a failure with its kind and status", async () => {
+    deps.jobs = memoryJobs(letterPlanJob({ matchReport: null }));
+    const response = await patch({ kind: "angle", text: "A" });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ kind: "no_match_report", error: expect.any(String) });
+  });
+});
