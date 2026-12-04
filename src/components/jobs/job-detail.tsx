@@ -37,6 +37,7 @@ import { useJobTailoring, useStartTailoring } from "@/components/tailoring/use-t
 import { usePrepareSection } from "@/components/interview-prep/use-interview-prep";
 import { TailoringTab } from "@/components/tailoring/tailoring-tab";
 import { InterviewPrepTab } from "@/components/interview-prep/interview-prep-tab";
+import { CoverLetterTab } from "@/components/letter-plan/cover-letter-tab";
 import { toast } from "sonner";
 
 interface JobDetailProps {
@@ -211,6 +212,10 @@ function JobDetailContent({ job }: { job: UserJob }) {
     level && { icon: BarChart3, label: "Level", text: level },
   ].filter((d) => !!d);
 
+  function runMatchReport() {
+    analyzeJob.mutate({ id: job.id, type: "match_analysis" }, { onError: (err) => toast.error(err.message) });
+  }
+
   function selectTab(key: TabKey) {
     setActiveTab(key);
     // Leaving Match settles its arrival: it shows the Ready header from then on.
@@ -348,12 +353,7 @@ function JobDetailContent({ job }: { job: UserJob }) {
             header={matchHeader}
             failed={matchRun === "failed"}
             legacyNotice="This is an older analysis. Re-analyze to get the new match report with a requirements checklist and search words."
-            onAnalyze={() =>
-              analyzeJob.mutate(
-                { id: job.id, type: "match_analysis" },
-                { onError: (err) => toast.error(err.message) },
-              )
-            }
+            onAnalyze={runMatchReport}
             isPending={analyzeJob.isPending && analyzeJob.variables?.type === "match_analysis"}
             hasResume={hasResume}
             generatedWith={job.analysis_documents?.match_analysis?.resume_name}
@@ -363,11 +363,13 @@ function JobDetailContent({ job }: { job: UserJob }) {
           />
         </TabsContent>
 
-        {/* The Letter Plan will live here. */}
         <TabsContent value="cover_letter_suggestions" className="flex min-h-0 flex-1 flex-col">
-          <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted-foreground">
-            <p className="max-w-sm">Soon you can plan what your cover letter will say here, then have it written.</p>
-          </div>
+          <CoverLetterTab
+            job={job}
+            hasResume={hasResume}
+            matchReportRunning={matchRun === "running"}
+            onRunMatchReport={runMatchReport}
+          />
         </TabsContent>
 
         <TabsContent value="notes" className="flex min-h-0 flex-1 flex-col">

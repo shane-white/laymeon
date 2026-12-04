@@ -22,6 +22,7 @@ type JobContent = Pick<
   | "match_report"
   | "interview_suggestions"
   | "has_interview_prep"
+  | "has_letter_plan"
   | "notes"
 >;
 
@@ -34,6 +35,7 @@ export function getTabsWithContent(job: JobContent): TabKey[] {
   const tabs: TabKey[] = [];
   if (hasText(job.match_analysis) || job.match_report) tabs.push("match_analysis");
   if (hasText(job.interview_suggestions) || job.has_interview_prep) tabs.push("interview_prep");
+  if (job.has_letter_plan) tabs.push("cover_letter_suggestions");
   if (hasText(job.notes)) tabs.push("notes");
   return tabs;
 }

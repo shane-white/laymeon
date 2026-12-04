@@ -84,6 +84,12 @@ export interface AngleSuggestions {
 /** What Lay Me On suggested for the plan, kept so it isn't written again on every visit. Null until written. */
 export interface LetterPlanSuggestions {
   candidates: HighlightCandidate[] | null;
+  /**
+   * The `generatedAt` of the Match Report the candidates were written from.
+   * Missing on candidates written before it was recorded: those are from the
+   * plan's own Match Report.
+   */
+  candidatesFrom?: string;
   whyThisCompany: WhyThisCompanySuggestion[] | null;
   angles: AngleSuggestions | null;
 }

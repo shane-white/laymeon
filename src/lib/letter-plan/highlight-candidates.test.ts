@@ -179,6 +179,12 @@ describe("writeHighlightCandidates", () => {
     expect(again).toMatchObject({ ok: true, plan: { suggestions: { candidates: [{ reason: "You built payouts." }] } } });
   });
 
+  it("records which Match Report they were written from, so a rerun report can have them written again", async () => {
+    const { deps } = setup(withReport(letterPlanJob(), { requirements }, "2026-11-20T09:00:00.000Z"));
+    const result = await writeHighlightCandidates(deps, "job-1");
+    expect(result).toMatchObject({ ok: true, plan: { suggestions: { candidatesFrom: "2026-11-20T09:00:00.000Z" } } });
+  });
+
   it("keeps the plan's other parts and Suggestions", async () => {
     const { deps } = setup();
     await changeLetterPlan(deps, "job-1", { kind: "angle", text: "I ship payments." });
