@@ -211,7 +211,7 @@ export type FailureKind =
   | "incomplete_plan"
   /** Writing the Draft again would replace the user's edits, and the request didn't confirm that. */
   | "draft_edited"
-  /** Claude couldn't write the Draft. */
+  /** Claude couldn't write the Draft or Highlight candidates. */
   | "write_failed"
   /** Claude couldn't write suggestions for the plan. */
   | "suggest_failed";

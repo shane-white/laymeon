@@ -32,7 +32,7 @@ const BLOCKER_MESSAGES: Record<StartBlocker, string> = {
 
 const SAVE_FAILED_MESSAGE = "Couldn't save your Letter Plan. Please try again.";
 
-const isFailure = (value: unknown): value is Failure =>
+export const isFailure = (value: unknown): value is Failure =>
   typeof value === "object" && value !== null && (value as { ok?: unknown }).ok === false;
 
 function startBlocker(job: LetterPlanJob): StartBlocker | null {
@@ -53,7 +53,7 @@ async function state(deps: LetterPlanDeps, job: LetterPlanJob, plan: LetterPlan 
   };
 }
 
-async function findJob(deps: LetterPlanDeps, jobId: string): Promise<LetterPlanJob | Failure> {
+export async function findJob(deps: LetterPlanDeps, jobId: string): Promise<LetterPlanJob | Failure> {
   try {
     return (await deps.jobs.find(jobId)) ?? failure("not_found", "Job not found");
   } catch (err) {

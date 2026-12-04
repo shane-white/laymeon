@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useProfile } from "@/hooks/use-profile";
 import type { UserJob } from "@/hooks/use-jobs";
@@ -92,4 +92,32 @@ export function useChangeLetterPlan(jobId: string) {
     },
     [jobId, queryClient],
   );
+}
+
+/**
+ * Writes the Job's Highlight candidates, keeping them with its Letter Plan.
+ * If the plan has them already, the server sends them back as they are
+ * unless `again` is set.
+ */
+export function useWriteHighlightCandidates(jobId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: [...letterPlanKey(jobId), "candidates"],
+    mutationFn: async ({ again = false }: { again?: boolean } = {}) =>
+      readResponse(
+        await fetch(`/api/jobs/${jobId}/letter-plan/candidates`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ again }),
+        }),
+        "Couldn't suggest Highlights. Please try again.",
+      ),
+    onSuccess: (data) => {
+      const hadPlan = !!queryClient.getQueryData<LetterPlanResponse>(letterPlanKey(jobId))?.plan;
+      queryClient.setQueryData(letterPlanKey(jobId), data);
+      // Writing them can make the plan, which the Jobs list says the Job has.
+      if (!hadPlan) void queryClient.invalidateQueries({ queryKey: ["jobs"] });
+    },
+    onError: (err) => toast.error(err.message),
+  });
 }
