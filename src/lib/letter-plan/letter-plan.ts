@@ -1,0 +1,234 @@
+/**
+ * The Letter Plan module's types and the seams it works through. The
+ * operations are in `lifecycle.ts`; the production adapters are in
+ * `supabase-store.ts`, `supabase-jobs.ts` and `deps.ts`, and the test adapters
+ * in `testing.ts`.
+ */
+import type { MatchReport, Requirement } from "@/lib/match-report/schema";
+import type { CareerStoryRef } from "@/lib/profile/for-prompt";
+import type { CareerProfile } from "@/lib/profile/schema";
+
+/** Bump when the stored shape of a Letter Plan changes. */
+export const LETTER_PLAN_VERSION = 1;
+
+/** A complete Letter Plan has two or three Highlights. */
+export const MIN_HIGHLIGHTS = 2;
+export const MAX_HIGHLIGHTS = 3;
+
+/** The most text Why this company and the Angle can hold. */
+export const MAX_WHY_THIS_COMPANY_LENGTH = 600;
+export const MAX_ANGLE_LENGTH = 300;
+
+/**
+ * The Match Report Requirement a Highlight proves, copied in as it was when
+ * chosen. Requirements have no IDs, so a rerun report is matched by `text`.
+ */
+export interface HighlightRequirement {
+  text: string;
+  importance: Requirement["importance"];
+  category: Requirement["category"];
+}
+
+/** Which Career Story item, as it was when chosen (see `careerStoryItem`). */
+export interface HighlightItem {
+  section: CareerStoryRef["section"];
+  key: string;
+  /** e.g. "SQL · 4 yrs 6 mos". */
+  label: string;
+  /** The item's line as Claude saw it. */
+  line: string;
+  /** A hash of `line`. A different hash now means the item changed. */
+  hash: string;
+}
+
+/** One Career Story item the user chose to feature, tied to the Requirement it proves. */
+export interface Highlight {
+  /** Unique across Letter Plans. */
+  id: string;
+  item: HighlightItem;
+  requirement: HighlightRequirement;
+}
+
+/**
+ * An Example Work the user just added from the Letter Plan ("Add something
+ * new"). It isn't a Career Story item until the Rebuild finishes; then it's
+ * found by the Document it cites and becomes a Highlight.
+ */
+export interface PendingHighlight {
+  documentId: string;
+  title: string;
+  requirement: HighlightRequirement;
+}
+
+/** A Career Story item proposed as a Highlight, with the Requirement it proves best. */
+export interface HighlightCandidate {
+  item: Pick<HighlightItem, "section" | "key" | "label">;
+  requirement: HighlightRequirement;
+  /** One line on why it proves the Requirement. */
+  reason: string;
+}
+
+/** A suggested reason for Why this company, and where it came from. */
+export interface WhyThisCompanySuggestion {
+  text: string;
+  source: "job_description" | "company_briefing";
+}
+
+/** Suggested Angles, and the Highlights they were written from. */
+export interface AngleSuggestions {
+  /** The IDs of the Highlights they were written from. */
+  highlightIds: string[];
+  options: string[];
+}
+
+/** What Lay Me On suggested for the plan, kept so it isn't written again on every visit. Null until written. */
+export interface LetterPlanSuggestions {
+  candidates: HighlightCandidate[] | null;
+  whyThisCompany: WhyThisCompanySuggestion[] | null;
+  angles: AngleSuggestions | null;
+}
+
+export const NO_SUGGESTIONS: LetterPlanSuggestions = { candidates: null, whyThisCompany: null, angles: null };
+
+export type DraftTone = "warm" | "direct" | "formal";
+/** Short is about 200 words; Standard about 350. */
+export type DraftLength = "short" | "standard";
+
+/** A cover letter written in prose from the Letter Plan. At most one per plan. */
+export interface Draft {
+  text: string;
+  tone: DraftTone;
+  length: DraftLength;
+  /** A key of the plan (and Tone and Length) it was written from, to tell when the plan changed since. */
+  planKey: string;
+  /** The user has edited it since it was written. */
+  edited: boolean;
+  writtenAt: string;
+}
+
+/** A saved Letter Plan: one per Job. */
+export interface LetterPlan {
+  id: string;
+  /** The Job (`user_job_listings.id`). */
+  jobId: string;
+  version: number;
+  /** The Match Report it was made from: its `generated_at`. */
+  matchReportGeneratedAt: string;
+  /** At most `MAX_HIGHLIGHTS`, in the order chosen. */
+  highlights: Highlight[];
+  pendingHighlights: PendingHighlight[];
+  /** Null until chosen. */
+  whyThisCompany: string | null;
+  /** Null until chosen. */
+  angle: string | null;
+  suggestions: LetterPlanSuggestions;
+  draft: Draft | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** The parts of a Letter Plan a change can save. */
+export type LetterPlanParts = Pick<
+  LetterPlan,
+  "highlights" | "pendingHighlights" | "whyThisCompany" | "angle" | "suggestions" | "draft"
+>;
+
+/** A Letter Plan to save. The store fills in its ID and timestamps. */
+export type NewLetterPlan = Omit<LetterPlan, "id" | "createdAt" | "updatedAt">;
+
+/** The Job's current Match Report and when it was made. */
+export interface LetterPlanMatchReport {
+  report: MatchReport;
+  generatedAt: string;
+}
+
+/** What a Letter Plan needs to know about a Job. */
+export interface LetterPlanJob {
+  id: string;
+  title: string | null;
+  company: string | null;
+  description: string | null;
+  matchReport: LetterPlanMatchReport | null;
+}
+
+/** Loads the signed-in user's Jobs. */
+export interface LetterPlanJobs {
+  /** The Job, or null if there's none. */
+  find(jobId: string): Promise<LetterPlanJob | null>;
+}
+
+/** Where the signed-in user's Letter Plans are kept. */
+export interface LetterPlanStore {
+  /** The Job's Letter Plan, or null if it has none. */
+  find(jobId: string): Promise<LetterPlan | null>;
+  /** Saves a new Letter Plan, or null if the Job already has one (another request made it first). */
+  create(plan: NewLetterPlan): Promise<LetterPlan | null>;
+  /**
+   * Saves parts of a Letter Plan, if it hasn't changed since it was read:
+   * `readAt` is the `updatedAt` it had then. Every save changes `updatedAt`.
+   * Null if it has changed, or there's no Letter Plan with that ID.
+   */
+  update(planId: string, parts: Partial<LetterPlanParts>, readAt: string): Promise<LetterPlan | null>;
+}
+
+/** The signed-in user's Career Story. */
+export interface LetterPlanCareerStory {
+  /** The Career Story, or null if it hasn't been built. */
+  load(): Promise<CareerProfile | null>;
+}
+
+export interface LetterPlanDeps {
+  jobs: LetterPlanJobs;
+  store: LetterPlanStore;
+  careerStory: LetterPlanCareerStory;
+}
+
+/** Why a Letter Plan can't be made for the Job now. */
+export type StartBlocker = "no_match_report";
+
+/**
+ * A change the user makes to one part of the plan:
+ * - `add_highlight`: feature the Career Story item, as proof of the Job's
+ *   Requirement with that text.
+ * - `remove_highlight`: stop featuring it.
+ * - `why_this_company`, `angle`: set the text; empty clears it.
+ */
+export type LetterPlanChange =
+  | { kind: "add_highlight"; section: CareerStoryRef["section"]; key: string; requirement: string }
+  | { kind: "remove_highlight"; highlightId: string }
+  | { kind: "why_this_company"; text: string }
+  | { kind: "angle"; text: string };
+
+export type FailureKind =
+  | "not_found"
+  | StartBlocker
+  | "invalid_change"
+  | "load_failed"
+  | "save_failed"
+  /** The Letter Plan kept changing while a change to it was saved. */
+  | "conflict";
+
+export interface Failure {
+  ok: false;
+  kind: FailureKind;
+  /** Shown to the user. */
+  message: string;
+}
+
+/** A Job's Letter Plan, and whether one can be made. */
+export interface LetterPlanState {
+  ok: true;
+  /** The Job's Letter Plan, or null if it has none yet. */
+  plan: LetterPlan | null;
+  /** Why making (or changing) a plan would fail, or null if it can. */
+  startBlocker: StartBlocker | null;
+  /** The Job's title and company, or null if unknown. */
+  jobTitle: string | null;
+  company: string | null;
+}
+
+export type LetterPlanResult = LetterPlanState | Failure;
+
+export function failure(kind: FailureKind, message: string): Failure {
+  return { ok: false, kind, message };
+}
