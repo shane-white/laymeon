@@ -1,9 +1,9 @@
 /**
  * The Draft step's model: the Tone and Length to show, whether a Draft can be
- * written, when it's outdated, and when rewriting it needs the user to
+ * written, when the plan changed since, and when rewriting it needs the user to
  * confirm. Pure, so the Draft step only renders what this returns.
  */
-import { isDraftOutdated, type DraftSettings } from "@/lib/letter-plan/draft-key";
+import { planChangedSinceDraft, type DraftSettings } from "@/lib/letter-plan/draft-key";
 import { MAX_HIGHLIGHTS, MIN_HIGHLIGHTS, type Draft, type DraftLength, type DraftTone, type LetterPlan } from "@/lib/letter-plan/letter-plan";
 
 /** The Tones a Draft is written in, in the order offered. */
@@ -34,15 +34,15 @@ export interface DraftState {
   /** The plan's three parts are chosen: two or three Highlights, Why this company and an Angle. */
   canWrite: boolean;
   /** The plan, or the Tone or Length chosen, changed since the Draft was written. False without a Draft. */
-  outdated: boolean;
+  planChanged: boolean;
 }
 
 /** What the Draft step offers for the saved plan, with the Tone and Length the user has chosen. */
 export function draftState(plan: LetterPlan | null, settings: DraftSettings): DraftState {
-  if (!plan) return { canWrite: false, outdated: false };
+  if (!plan) return { canWrite: false, planChanged: false };
   const count = plan.highlights.length;
   const canWrite = count >= MIN_HIGHLIGHTS && count <= MAX_HIGHLIGHTS && !!plan.whyThisCompany?.trim() && !!plan.angle?.trim();
-  return { canWrite, outdated: isDraftOutdated(plan, settings) };
+  return { canWrite, planChanged: planChangedSinceDraft(plan, settings) };
 }
 
 /**

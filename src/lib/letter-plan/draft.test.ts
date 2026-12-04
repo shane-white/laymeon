@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isDraftOutdated } from "./draft-key";
+import { planChangedSinceDraft } from "./draft-key";
 import { editDraft, writeDraft, type DraftDeps, type DraftRequest, type DraftWriter } from "./draft";
 import { changeLetterPlan } from "./lifecycle";
 import {
@@ -62,7 +62,7 @@ describe("writeDraft", () => {
     const result = await writeDraft(deps, "job-1", warmShort);
     expect(result).toMatchObject({ ok: true, plan: { draft: { text: "Letter 1", tone: "warm", length: "short", edited: false } } });
     if (!result.ok) throw new Error("expected a plan");
-    expect(isDraftOutdated(result.plan!)).toBe(false);
+    expect(planChangedSinceDraft(result.plan!)).toBe(false);
     expect(result.plan!.draft!.writtenAt).toEqual(expect.any(String));
     expect(writer.requests).toHaveLength(1);
   });
@@ -98,10 +98,10 @@ describe("writeDraft", () => {
     const { deps, store } = await setup();
     await writeDraft(deps, "job-1", warmShort);
     await changeLetterPlan(deps, "job-1", { kind: "angle", text: "I make payments simple." });
-    expect(isDraftOutdated(store.plans()[0])).toBe(true);
+    expect(planChangedSinceDraft(store.plans()[0])).toBe(true);
     const result = await writeDraft(deps, "job-1", { tone: "direct", length: "short" });
     expect(result).toMatchObject({ ok: true, plan: { draft: { text: "Letter 2", tone: "direct", edited: false } } });
-    expect(isDraftOutdated(store.plans()[0])).toBe(false);
+    expect(planChangedSinceDraft(store.plans()[0])).toBe(false);
   });
 
   it("won't replace the user's edits unless the request confirms it", async () => {
@@ -122,7 +122,7 @@ describe("writeDraft", () => {
     const result = await writeDraft(deps, "job-1", warmShort);
     expect(result).toMatchObject({ ok: true, plan: { whyThisCompany: "Their docs are great.", draft: { text: "Letter 1" } } });
     // It was written from the plan before the change, so it says so.
-    expect(isDraftOutdated(store.plans()[0])).toBe(true);
+    expect(planChangedSinceDraft(store.plans()[0])).toBe(true);
   });
 
   it("fails without throwing when the writer fails, and keeps the Draft it had", async () => {
@@ -135,12 +135,12 @@ describe("writeDraft", () => {
 });
 
 describe("editDraft", () => {
-  it("saves the user's edit and marks the Draft edited, without making it outdated", async () => {
+  it("saves the user's edit and marks the Draft edited, without saying the plan changed", async () => {
     const { deps, store } = await setup();
     await writeDraft(deps, "job-1", warmShort);
     const result = await editCurrent(deps, "job-1", "Dear Acme,\n\nMy own words.");
     expect(result).toMatchObject({ ok: true, plan: { draft: { text: "Dear Acme,\n\nMy own words.", edited: true, tone: "warm" } } });
-    expect(isDraftOutdated(store.plans()[0])).toBe(false);
+    expect(planChangedSinceDraft(store.plans()[0])).toBe(false);
   });
 
   it("doesn't count saving the same text as an edit", async () => {

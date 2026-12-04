@@ -2,7 +2,7 @@
  * The Letter Plan and its Draft as context for the Job chat (LAY-195), so it
  * can coach on them. The chat reads them only; it has no tools to change them.
  */
-import { isDraftOutdated } from "./draft-key";
+import { planChangedSinceDraft } from "./draft-key";
 import {
   MAX_HIGHLIGHTS,
   MIN_HIGHLIGHTS,
@@ -70,7 +70,7 @@ function draftSection(plan: LetterPlan): string {
   const notes = [`Tone: ${TONES[draft.tone]}. Length: ${LENGTHS[draft.length]}.`];
   if (draft.edited) notes.push("The user has edited it since it was written.");
   notes.push(
-    isDraftOutdated(plan)
+    planChangedSinceDraft(plan)
       ? "The plan has changed since it was written, so it may not match the plan above."
       : "Written from the plan as it is now.",
   );

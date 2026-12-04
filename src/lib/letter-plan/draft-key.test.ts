@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftPlanKey, isDraftOutdated } from "./draft-key";
+import { draftPlanKey, planChangedSinceDraft } from "./draft-key";
 import type { Draft, Highlight, LetterPlan } from "./letter-plan";
 
 function highlight(id: string, hash: string, requirement = "5+ years of SQL"): Highlight {
@@ -29,47 +29,47 @@ function written(from: KeyedPlan, settings = warmShort, edited = false): KeyedPl
   return { ...from, draft };
 }
 
-describe("isDraftOutdated", () => {
+describe("planChangedSinceDraft", () => {
   it("is false without a Draft", () => {
-    expect(isDraftOutdated(plan())).toBe(false);
+    expect(planChangedSinceDraft(plan())).toBe(false);
   });
 
   it("is false when nothing changed since the Draft was written, even after the user edited it", () => {
-    expect(isDraftOutdated(written(plan()))).toBe(false);
-    expect(isDraftOutdated(written(plan(), warmShort, true))).toBe(false);
+    expect(planChangedSinceDraft(written(plan()))).toBe(false);
+    expect(planChangedSinceDraft(written(plan(), warmShort, true))).toBe(false);
   });
 
   it("is true when Why this company or the Angle changed", () => {
     const p = written(plan());
-    expect(isDraftOutdated({ ...p, whyThisCompany: "Their docs." })).toBe(true);
-    expect(isDraftOutdated({ ...p, angle: "I build things." })).toBe(true);
+    expect(planChangedSinceDraft({ ...p, whyThisCompany: "Their docs." })).toBe(true);
+    expect(planChangedSinceDraft({ ...p, angle: "I build things." })).toBe(true);
   });
 
   it("is true when a Highlight was added, removed, reordered or tied to another Requirement", () => {
     const p = written(plan());
     const [a, b] = p.highlights;
-    expect(isDraftOutdated({ ...p, highlights: [a] })).toBe(true);
-    expect(isDraftOutdated({ ...p, highlights: [a, b, highlight("ux", "h3")] })).toBe(true);
-    expect(isDraftOutdated({ ...p, highlights: [b, a] })).toBe(true);
-    expect(isDraftOutdated({ ...p, highlights: [a, { ...b, requirement: { ...b.requirement, text: "Other" } }] })).toBe(true);
+    expect(planChangedSinceDraft({ ...p, highlights: [a] })).toBe(true);
+    expect(planChangedSinceDraft({ ...p, highlights: [a, b, highlight("ux", "h3")] })).toBe(true);
+    expect(planChangedSinceDraft({ ...p, highlights: [b, a] })).toBe(true);
+    expect(planChangedSinceDraft({ ...p, highlights: [a, { ...b, requirement: { ...b.requirement, text: "Other" } }] })).toBe(true);
   });
 
   it("is true when a Highlight's Career Story item changed", () => {
     const p = written(plan());
     const [a, b] = p.highlights;
-    expect(isDraftOutdated({ ...p, highlights: [a, { ...b, item: { ...b.item, hash: "h2-changed" } }] })).toBe(true);
+    expect(planChangedSinceDraft({ ...p, highlights: [a, { ...b, item: { ...b.item, hash: "h2-changed" } }] })).toBe(true);
   });
 
   it("is false when a Highlight is the same item again under a new ID", () => {
     const p = written(plan());
     const [a, b] = p.highlights;
-    expect(isDraftOutdated({ ...p, highlights: [a, { ...b, id: "readded" }] })).toBe(false);
+    expect(planChangedSinceDraft({ ...p, highlights: [a, { ...b, id: "readded" }] })).toBe(false);
   });
 
   it("compares against the Tone and Length the user has chosen, if given", () => {
     const p = written(plan());
-    expect(isDraftOutdated(p, warmShort)).toBe(false);
-    expect(isDraftOutdated(p, { tone: "formal", length: "short" })).toBe(true);
-    expect(isDraftOutdated(p, { tone: "warm", length: "standard" })).toBe(true);
+    expect(planChangedSinceDraft(p, warmShort)).toBe(false);
+    expect(planChangedSinceDraft(p, { tone: "formal", length: "short" })).toBe(true);
+    expect(planChangedSinceDraft(p, { tone: "warm", length: "standard" })).toBe(true);
   });
 });

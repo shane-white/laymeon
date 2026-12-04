@@ -112,7 +112,7 @@ export function DraftStep({ jobId, plan }: { jobId: string; plan: LetterPlan | n
   const pending = usePendingDraftWrite(jobId);
   const writing = pending !== null;
   const [settings, setSettings] = useState<DraftSettings>(() => draftSettingsFor(plan, pending));
-  const { canWrite, outdated } = draftState(plan, settings);
+  const { canWrite, planChanged } = draftState(plan, settings);
   const draft = plan?.draft ?? null;
   const text = useDraftText(jobId, draft);
   const [confirming, setConfirming] = useState(false);
@@ -171,7 +171,7 @@ export function DraftStep({ jobId, plan }: { jobId: string; plan: LetterPlan | n
         </div>
       ) : (
         <>
-          {(outdated || writing || confirming) && (
+          {(planChanged || writing || confirming) && (
             <div className={cn("flex flex-wrap items-center gap-2 rounded-md border p-2 text-sm", WARNING_PANEL)} role="status">
               {writing ? (
                 <span className="flex flex-1 items-center gap-2">

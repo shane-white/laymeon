@@ -1,7 +1,7 @@
 /**
  * Writing, editing and rewriting a Letter Plan's Draft. Like the rest of the
  * module, operations never throw. The Draft never updates itself: it's only
- * written when the user asks, and `isDraftOutdated` (in `draft-key.ts`) tells
+ * written when the user asks, and `planChangedSinceDraft` (in `draft-key.ts`) tells
  * when the plan changed since.
  */
 import { draftPlanKey, type DraftSettings } from "./draft-key";
@@ -85,7 +85,7 @@ export async function writeDraft(deps: DraftDeps, jobId: string, request: WriteD
   }
   if (!text) return failure("write_failed", "Couldn't write your Draft. Please try again.");
 
-  // Keyed by the plan it was written from: if the plan changed meanwhile, the Draft says it's outdated.
+  // Keyed by the plan it was written from: if the plan changed meanwhile, the Draft says the plan changed since.
   const draft: Omit<Draft, "writtenAt"> = { text, ...settings, planKey: draftPlanKey(plan, settings), edited: false };
   return updateLetterPlan(deps, jobId, (latest) =>
     replacesEdits(latest.draft, request)

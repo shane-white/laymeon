@@ -80,22 +80,22 @@ describe("draftState", () => {
     expect(draftState(null, settings).canWrite).toBe(false);
   });
 
-  it("isn't outdated without a Draft, or with one written from the plan and settings as they are", () => {
-    expect(draftState(plan(), settings).outdated).toBe(false);
+  it("doesn't say the plan changed without a Draft, or with one written from the plan and settings as they are", () => {
+    expect(draftState(plan(), settings).planChanged).toBe(false);
     const p = plan();
-    expect(draftState(plan({ draft: draftOf(p) }), settings).outdated).toBe(false);
+    expect(draftState(plan({ draft: draftOf(p) }), settings).planChanged).toBe(false);
   });
 
-  it("is outdated once the plan changed since the Draft was written", () => {
+  it("says the plan changed once it did since the Draft was written", () => {
     const p = plan();
-    expect(draftState(plan({ draft: draftOf(p), angle: "I scale payments." }), settings).outdated).toBe(true);
-    expect(draftState(plan({ draft: draftOf(p), highlights: [highlight("h1", "sql"), highlight("h3", "go")] }), settings).outdated).toBe(true);
+    expect(draftState(plan({ draft: draftOf(p), angle: "I scale payments." }), settings).planChanged).toBe(true);
+    expect(draftState(plan({ draft: draftOf(p), highlights: [highlight("h1", "sql"), highlight("h3", "go")] }), settings).planChanged).toBe(true);
   });
 
-  it("is outdated once the user picks another Tone or Length than the Draft's", () => {
+  it("says the plan changed once the user picks another Tone or Length than the Draft's", () => {
     const p = plan({ draft: draftOf(plan()) });
-    expect(draftState(p, { tone: "warm", length: "short" }).outdated).toBe(true);
-    expect(draftState(p, { tone: "direct", length: "standard" }).outdated).toBe(true);
+    expect(draftState(p, { tone: "warm", length: "short" }).planChanged).toBe(true);
+    expect(draftState(p, { tone: "direct", length: "standard" }).planChanged).toBe(true);
   });
 });
 

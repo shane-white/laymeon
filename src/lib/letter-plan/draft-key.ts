@@ -33,7 +33,7 @@ export function draftPlanKey(plan: KeyedPlan, settings: DraftSettings): string {
  * count a change to those; by default, the Draft's own are used. False
  * without a Draft.
  */
-export function isDraftOutdated(plan: KeyedPlan & Pick<LetterPlan, "draft">, settings?: DraftSettings): boolean {
+export function planChangedSinceDraft(plan: KeyedPlan & Pick<LetterPlan, "draft">, settings?: DraftSettings): boolean {
   if (!plan.draft) return false;
   return draftPlanKey(plan, settings ?? plan.draft) !== plan.draft.planKey;
 }
