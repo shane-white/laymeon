@@ -5,6 +5,7 @@
  * `supabase-jobs.ts`, `claude-steps.ts` and `deps.ts`, and the test adapters
  * in `testing.ts`.
  */
+import type { AddedExampleWork, ExampleWorkInput, ExampleWorks } from "@/lib/documents/example-works";
 import type { CareerStoryRef, MatchReport, Requirement } from "@/lib/match-report/schema";
 import type { CareerProfile } from "@/lib/profile/schema";
 
@@ -243,22 +244,9 @@ export interface TailoringSteps {
   writeSuggestions(markdown: string, requests: SuggestionRequest[]): Promise<WrittenSuggestion[]>;
 }
 
-/** A written Example Work, as the user gives it for a gap. */
-export interface ExampleWorkInput {
-  title: string;
-  description: string;
-}
-
-/** The outcome of adding an Example Work. */
-export type AddedExampleWork =
-  | { ok: true; documentId: string; title: string }
-  /** `invalid`: the user can fix it (for example, too long, or too many Example Works). */
-  | { ok: false; invalid: boolean; message: string };
-
-/** Adds the signed-in user's written Example Works, through the Document lifecycle (which requests a Rebuild). */
-export interface TailoringExampleWorks {
-  add(input: ExampleWorkInput): Promise<AddedExampleWork>;
-}
+/** A gap's Example Work is added like any written Example Work (see `@/lib/documents/example-works`). */
+export type { AddedExampleWork, ExampleWorkInput };
+export type TailoringExampleWorks = ExampleWorks;
 
 export interface TailoringDeps {
   jobs: TailoringJobs;

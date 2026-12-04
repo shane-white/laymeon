@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle } from "@/components/check-circle";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { UserJob } from "@/hooks/use-jobs";
-import type { StartBlocker } from "@/lib/tailoring/tailoring";
+import type { TailoringResponse } from "@/lib/tailoring/http";
+import type { FailureKind, StartBlocker } from "@/lib/tailoring/tailoring";
 import { ExampleWorkPrompt } from "./example-work-prompt";
 import { TailoringOutputs } from "./tailoring-outputs";
 import { TailoringView } from "./tailoring-view";
@@ -223,11 +224,20 @@ export function TailoringTab({
       outputs={(props) => <TailoringOutputs tailoring={tailoring} resumeName={resumeName} company={company} {...props} />}
       onDecide={decide}
       gapPrompt={({ item }) => (
-        <ExampleWorkPrompt
+        <ExampleWorkPrompt<TailoringResponse>
           key={item.id}
-          jobId={job.id}
-          itemId={item.id}
-          itemText={item.target.text}
+          idPrefix={`example-work-${item.id}`}
+          intro={
+            <>
+              Your Resume and Career Story don&rsquo;t show <em className="font-medium">{item.target.text}</em>. If
+              you&rsquo;ve done this, or something close to it, describe a project that shows it.
+            </>
+          }
+          url={`/api/jobs/${job.id}/tailoring/example-work`}
+          body={{ itemId: item.id }}
+          submitLabel="Save and write a Suggestion"
+          busyLabel="Writing a Suggestion…"
+          savedAnywayKind={"step_failed" satisfies FailureKind}
           onDone={(state) => queryClient.setQueryData(tailoringKey(job.id), state)}
         />
       )}

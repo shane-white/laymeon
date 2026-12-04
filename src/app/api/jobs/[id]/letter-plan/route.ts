@@ -2,16 +2,21 @@ import { type NextRequest } from "next/server";
 import { requestBody, signedInUser, unauthorized } from "@/lib/http";
 import { letterPlanDeps } from "@/lib/letter-plan/deps";
 import { changeRequestSchema, letterPlanResponse } from "@/lib/letter-plan/http";
-import { changeLetterPlan, getLetterPlan } from "@/lib/letter-plan/lifecycle";
+import { changeLetterPlan } from "@/lib/letter-plan/lifecycle";
+import { resolvePendingHighlights } from "@/lib/letter-plan/pending-highlights";
 
 type Params = { params: Promise<{ id: string }> };
 
-/** The Job's Letter Plan, or null if it has none yet, and whether one can be made. */
+/**
+ * The Job's Letter Plan, or null if it has none yet, and whether one can be
+ * made. Pending Highlights whose Example Work the Career Story has been
+ * rebuilt from become Highlights first.
+ */
 export async function GET(_request: NextRequest, { params }: Params) {
   const { supabase, user } = await signedInUser();
   if (!user) return unauthorized();
   const { id } = await params;
-  return letterPlanResponse(await getLetterPlan(letterPlanDeps(supabase, user.id), id));
+  return letterPlanResponse(await resolvePendingHighlights(letterPlanDeps(supabase, user.id), id));
 }
 
 /**

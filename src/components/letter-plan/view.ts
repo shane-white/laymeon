@@ -165,3 +165,22 @@ const CHANGE_NOTES: Record<HighlightChange, string> = {
 export function changeNotes(changes: HighlightChange[]): string[] {
   return changes.map((change) => CHANGE_NOTES[change]);
 }
+
+/** The Requirements "Add something new" offers to show: must-haves first, in the Match Report's order within each. */
+export function requirementOptions<R extends HighlightRequirement>(requirements: R[]): R[] {
+  return [...requirements].sort((a, b) => Number(b.importance === "must_have") - Number(a.importance === "must_have"));
+}
+
+/**
+ * The Requirement "Add something new" starts on (its text): the first
+ * must-have no chosen or pending Highlight covers, else the first
+ * Requirement none covers, else the first. Null if there are none.
+ */
+export function defaultRequirement(
+  requirements: HighlightRequirement[],
+  plan: Pick<LetterPlan, "highlights" | "pendingHighlights"> | null,
+): string | null {
+  const covered = new Set([...(plan?.highlights ?? []), ...(plan?.pendingHighlights ?? [])].map((h) => h.requirement.text));
+  const options = requirementOptions(requirements);
+  return (options.find((r) => !covered.has(r.text)) ?? options[0])?.text ?? null;
+}

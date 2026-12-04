@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { Highlight, HighlightCandidate, LetterPlan } from "@/lib/letter-plan/letter-plan";
 import { NO_SUGGESTIONS } from "@/lib/letter-plan/letter-plan";
-import { canGoNext, canOpenStep, candidatesToWrite, changeNotes, earlierVersionNotice, highlightRows, openingStep, type PlanChoices } from "./view";
+import {
+  canGoNext,
+  canOpenStep,
+  candidatesToWrite,
+  changeNotes,
+  defaultRequirement,
+  earlierVersionNotice,
+  highlightRows,
+  openingStep,
+  requirementOptions,
+  type PlanChoices,
+} from "./view";
 
 const empty: PlanChoices = { highlightCount: 0, whyThisCompany: "", angle: "" };
 const complete: PlanChoices = { highlightCount: 2, whyThisCompany: "Their payments API.", angle: "I ship payments." };
@@ -180,5 +191,29 @@ describe("changeNotes", () => {
       "The Match Report no longer lists this Requirement.",
     ]);
     expect(changeNotes(["item_changed"])).toEqual(["This item has changed in your Career Story since you chose it."]);
+  });
+});
+
+describe("Add something new", () => {
+  const niceToHave = (text: string) => ({ text, importance: "nice_to_have" as const, category: "skill" as const });
+  const requirements = [niceToHave("Kafka"), mustHave("SQL"), mustHave("Payments"), mustHave("Go")];
+
+  it("lists the Requirements must-haves first, keeping the Match Report's order within each", () => {
+    expect(requirementOptions(requirements).map((r) => r.text)).toEqual(["SQL", "Payments", "Go", "Kafka"]);
+  });
+
+  it("defaults to the first must-have no chosen or pending Highlight covers", () => {
+    const p = plan({
+      highlights: [highlight("h1", "sql", "SQL")],
+      pendingHighlights: [{ documentId: "doc-9", title: "Ledger", requirement: mustHave("Payments") }],
+    });
+    expect(defaultRequirement(requirements, p)).toBe("Go");
+  });
+
+  it("defaults to the first Requirement left when every must-have is covered, and the first one when all are", () => {
+    const covered = plan({ highlights: [highlight("h1", "sql", "SQL"), highlight("h2", "pay", "Payments"), highlight("h3", "go", "Go")] });
+    expect(defaultRequirement(requirements, covered)).toBe("Kafka");
+    expect(defaultRequirement([mustHave("SQL")], plan({ highlights: [highlight("h1", "sql", "SQL")] }))).toBe("SQL");
+    expect(defaultRequirement([], null)).toBeNull();
   });
 });

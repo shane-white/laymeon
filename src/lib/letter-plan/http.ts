@@ -16,6 +16,7 @@ export const changeRequestSchema = z.discriminatedUnion("kind", [
     requirement: z.string().min(1),
   }),
   z.object({ kind: z.literal("remove_highlight"), highlightId: z.string().min(1) }),
+  z.object({ kind: z.literal("remove_pending_highlight"), documentId: z.string().min(1) }),
   z.object({ kind: z.literal("why_this_company"), text: z.string() }),
   z.object({ kind: z.literal("angle"), text: z.string() }),
 ]) satisfies z.ZodType<LetterPlanChange>;
