@@ -51,7 +51,7 @@ export const DECK_SLIDES: DeckSlide[] = [
     poster: "/marketing/deck/career-story.webp",
     alt: "A Career Story being built from Documents, then one accomplishment edited by hand.",
     record:
-      "Start a Rebuild and let the Career Story fill in, then edit one accomplishment and show it marked as edited by you.",
+      "Start from an empty Career Story, click Build my Career Story and let it fill in, then scroll to the accomplishments and edit one.",
   },
   {
     id: "jobs",
@@ -62,9 +62,9 @@ export const DECK_SLIDES: DeckSlide[] = [
       "Paste a job's link or its text and it's imported for you. Move each Job from Interested to Applied, Interviewing and Closed as your search goes on.",
     media: "/marketing/deck/jobs.mp4",
     poster: "/marketing/deck/jobs.webp",
-    alt: "Importing a job from its pasted listing, then moving it from Interested to Applied.",
+    alt: "Importing a Job from its pasted text, then moving it from Interested to Applied.",
     record:
-      "Paste a job listing into Add job, wait for the import, then move the new Job from Interested to Applied.",
+      "Paste a job's text into Add job, wait for the import, then move the new Job from Interested to Applied.",
   },
   {
     id: "match-report",
@@ -77,7 +77,7 @@ export const DECK_SLIDES: DeckSlide[] = [
     poster: "/marketing/deck/match-report.webp",
     alt: "A Match Report arriving, with Requirements rated and Evidence quoted from Documents.",
     record:
-      "Run Analyze on a Job's Match tab and let the report arrive, then scroll to the Requirements to show strong ones with their Evidence and missing ones with what's in the Career Story.",
+      "Run Analyze on a Job's Resume Match tab and let the report arrive, then scroll to the Requirements to show strong ones with their Evidence and missing ones with what's in the Career Story.",
   },
   {
     id: "tailoring",
@@ -90,7 +90,7 @@ export const DECK_SLIDES: DeckSlide[] = [
     poster: "/marketing/deck/tailoring.webp",
     alt: "Working through Tailoring: saying you don't have one Requirement, editing one Suggestion and accepting another.",
     record:
-      "Step through three Suggestions: Accept one, Edit one, and mark one I don't have this. Finish on the updated Resume.",
+      "Step through three Suggestions: mark one I don't have this, Edit one, and Accept one. Finish on the updated Resume.",
   },
   {
     id: "interview-prep",
@@ -115,7 +115,7 @@ export const DECK_SLIDES: DeckSlide[] = [
     poster: "/marketing/deck/chat.webp",
     alt: "Asking a Job's chat which projects fit the role, then having it move the Job to Interviewing and add a Practice card.",
     record:
-      "Open a Job's chat and ask which of your projects fit the role, then ask it to move the Job to Interviewing and add a question to practice.",
+      "Set a Job to Applied, open its chat and ask which of your projects fit the role, then ask it to move the Job to Interviewing and add a question to practice.",
   },
 ];
 
