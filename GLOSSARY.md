@@ -149,3 +149,9 @@ A Resume's text as software that screens applications reads it, shown next to wh
 
 **Read further**:
 Sources a person has checked, linked from a Resume Review's checks for users who want more detail.
+
+### Navigation
+
+**Sidebar line**:
+The app's main navigation drawn as a short transit line. Its stops are the sections Jobs, Documents and Career Story; they are not the Route's Stops, which are steps for one Job.
+_Avoid_: Calling a sidebar stop just "Stop"

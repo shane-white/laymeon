@@ -89,6 +89,7 @@ spacing:
   lg: "24px"
   xl: "36px"
   section: "clamp(72px, 10vw, 136px)"
+  sidebar-row: "96px"
 components:
   button-primary:
     backgroundColor: "{colors.amber}"
@@ -161,8 +162,19 @@ components:
     textColor: "{colors.mist}"
     rounded: "{rounded.pill}"
     size: "40px"
-  sidebar-stop-active:
+  sidebar-stop-active-jobs:
+    backgroundColor: "{colors.rust}"
     textColor: "{colors.paper}"
+    rounded: "{rounded.pill}"
+    size: "44px"
+  sidebar-stop-active-documents:
+    backgroundColor: "{colors.sage}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    size: "44px"
+  sidebar-stop-active-career-story:
+    backgroundColor: "{colors.cyan}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.pill}"
     size: "44px"
   sidebar-capsule:
@@ -293,6 +305,7 @@ Depth is tonal: parchment panels lift off the navy because they are light on dar
 ### Shadow Vocabulary
 - **Booth drop** (`box-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.6)`): Under the ticket-booth field on navy.
 - **Panel drop** (`box-shadow: 0 28px 56px -28px rgb(0 0 0 / 0.65)`): Under demo panels and other parchment cards on navy.
+- **Capsule drop** (`box-shadow: 0 4px 8px -2px rgb(0 0 0 / 0.6)`): Under the sidebar line's capsule only. The Booth drop's -20px spread is wider than the 14px pill, so on the capsule it would leave no shadow at all.
 
 Texture is part of depth on marketing surfaces only: a fine print grain (an inline SVG noise, paper specks on navy, ink specks on parchment), topographic contours that peak in a hill under the hero guide map (`public/marketing/topo-hill.svg`) and relax into an even survey tile down the page (`public/marketing/topo-survey.svg`).
 
@@ -306,7 +319,7 @@ Texture is part of depth on marketing surfaces only: a fine print grain (an inli
 
 Everything a hand would touch is round: buttons, the booth field, chips, map signs and decisions are full pills (999px); stop markers and rating dots are circles. Containers soften by size: demo panels 20px, practice cards 16px, tiles, stop signs and list rows 12px, inset quotes 10px. Small focus targets (nav links, the brand link) get 4–6px so their focus ring hugs them.
 
-Borders are drawn, not hairline-faint: 1.5px for rules and tiles, 2px for outlined buttons, stop signs and the Suggested box, 4px for stop-marker rims. Lines are thick and flush, as on a transit map. The isometric guide map uses flat-toned prisms, domes and towers with three tones per form (top, left, right) and no outlines.
+Borders are drawn, not hairline-faint: 1.5px for rules and tiles, 2px for outlined buttons, stop signs and the Suggested box, 4px for stop-marker rims. The sidebar line is the exception: its smaller markers take a 2px rim and its active fills a 3px rim. Lines are thick and flush, as on a transit map. The isometric guide map uses flat-toned prisms, domes and towers with three tones per form (top, left, right) and no outlines.
 
 ## Components
 
@@ -348,15 +361,15 @@ Four flush 7px lines (rust, amber, sage, cyan) that enter from the page edge int
 
 ### Sidebar line (signature, app)
 The app's one piece of signature wayfinding: the icon sidebar drawn as a short transit line, in the same world as the marketing ribbon and its monorail car.
-- **Stops:** Jobs (rust), Documents (sage) and Career Story (cyan), in that order, on an 80px sidebar. Each stop is a round marker with its icon inside and its name underneath. A page is on a stop when its path starts with that stop's path; every other page has no active stop.
+- **Stops:** Jobs (rust), Documents (sage) and Career Story (cyan), in that order, on an 80px sidebar, 96px apart center to center. Each stop is a round marker with its icon inside and its name underneath. The spacing leaves 34px of open line between one stop's label and the next stop's fill, so the 30px capsule shows whole as it passes. A page is on a stop when its path starts with that stop's path; every other page has no active stop.
 - **Marker:** A 40px opaque Dusk Sky circle with a 2px parchment rim at 30% opacity. Idle icons are mist.
 - **Active fill:** A 44px disc in the stop's line color with a 3px parchment rim. The icon on it is parchment on rust and ink on sage and cyan, for contrast. Rust alone is under 3:1 against navy, so the parchment rim carries the edge.
 - **Label:** Archivo at 11px, mist at rest, parchment and 700 when active, on a navy backing so the line breaks cleanly around it.
 - **Line:** 2px parchment at 20% opacity, from the first stop's center to the last.
-- **Capsule:** The landing page's monorail car: a 14×30px parchment pill with a 6×13px window in the destination stop's color, under the Booth drop.
+- **Capsule:** The landing page's monorail car: a 14×30px parchment pill with a 6×13px window in the destination stop's color, under the Capsule drop (`0 4px 8px -2px rgb(0 0 0 / 0.6)`): the Booth drop's -20px spread would erase the shadow on a pill this narrow.
 - **Layering, back to front:** the line, the capsule, the marker discs, the active fills, then icons and labels. The discs are opaque, so the capsule shows only on the line between stops, passes behind any stop on the way and sits hidden under the active stop at rest.
-- **Trip:** The active stop changes on click, not when the next page has loaded. The old fill fades out over 160ms, the capsule travels for 220ms + 200ms per row between the stops on cubic-bezier(0.65, 0, 0.35, 1), and the new fill fades in over 160ms starting 120ms before the capsule arrives (one row: 420ms trip, fill from 300ms; two rows: 620ms trip, fill from 500ms).
-- **No trip:** On first paint the active stop is already settled. With reduced motion the fill and icon color switch instantly and nothing travels. Arriving at a stop from a page with no stop, the new fill simply appears.
+- **Trip:** The active stop changes on click, not when the next page has loaded. The old fill and icon color fade out over 160ms (ease-in), the capsule travels for 220ms + 200ms per row between the stops on cubic-bezier(0.65, 0, 0.35, 1), and the new fill and icon color fade in over 160ms (ease-out) starting 120ms before the capsule arrives (one row: 420ms trip, fill from 300ms; two rows: 620ms trip, fill from 500ms).
+- **No trip:** On first paint the active stop is already settled. With reduced motion nothing transitions: the fill and icon color switch instantly and the capsule jumps. Arriving at a stop from a page with no stop, the new fill simply appears.
 - **No-stop state:** On a page that isn't one of the three sections (How we review, a missing page), no stop is active: the fill fades out and the capsule stays hidden under the stop it last served.
 - **Accessibility:** Links are named by their visible labels, and the active one has `aria-current="page"`. The line, markers, fills and capsule are decorative and hidden from assistive tech. The focus ring is the 3px amber ring, outside the link. Amber never appears on the line itself.
 

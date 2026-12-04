@@ -5,7 +5,7 @@
  */
 
 /** A color token from globals.css, used as `var(--<name>)`. */
-export type LineColor = "rust" | "sage" | "cyan";
+type LineColor = "rust" | "sage" | "cyan";
 
 export interface SidebarStop {
   key: "jobs" | "documents" | "career_story";
@@ -28,15 +28,40 @@ export const SIDEBAR_STOPS = [
 export type SidebarStopKey = SidebarStop["key"];
 
 /** The stop a path is on: the stop's own path or one nested under it. Null for any other path. */
-export function stopForPath(path: string): SidebarStopKey | null {
+export function sidebarStopForPath(path: string): SidebarStopKey | null {
   const stop = SIDEBAR_STOPS.find((s) => path === s.path || path.startsWith(`${s.path}/`));
   return stop?.key ?? null;
 }
 
+/** A stop's row on the line, counted from 0 at the top. */
+export function rowOf(stop: SidebarStopKey): number {
+  return SIDEBAR_STOPS.findIndex((s) => s.key === stop);
+}
+
+/** A stop the user clicked, and the path they clicked it on. */
+export interface SidebarPick {
+  stop: SidebarStopKey;
+  from: string;
+}
+
+/**
+ * The pick still standing on `path`. A click holds only until the path
+ * changes; after that the pick is gone for good, so a later return to the
+ * same path (Back) goes by the path again.
+ */
+export function pickOnPath(pick: SidebarPick | null, path: string): SidebarPick | null {
+  return pick && pick.from === path ? pick : null;
+}
+
+/** The active stop: a standing click's stop, otherwise the stop the path is on. */
+export function activeSidebarStop(path: string, pick: SidebarPick | null): SidebarStopKey | null {
+  return pickOnPath(pick, path)?.stop ?? sidebarStopForPath(path);
+}
+
 /** How a fill or icon color fades out or in, in ms. */
-export const FADE = 160;
+const FADE = 160;
 /** The capsule's easing along the line. */
-export const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
 
 /** One change of the active stop. Times are in ms. */
 export interface Trip {
@@ -53,9 +78,6 @@ export interface Trip {
   ease: string;
 }
 
-function rowOf(stop: SidebarStopKey): number {
-  return SIDEBAR_STOPS.findIndex((s) => s.key === stop);
-}
 
 /**
  * The trip for a change of the active stop from `from` to `to`, where null is

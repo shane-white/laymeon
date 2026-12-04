@@ -7,7 +7,6 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type MouseEvent,
   type RefObject,
 } from "react";
@@ -24,20 +23,24 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { BRAND_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { clearJobChats } from "@/lib/chat/job-chat-store";
 import {
   SIDEBAR_STOPS,
-  stopForPath,
+  activeSidebarStop,
+  pickOnPath,
+  rowOf,
   tripBetween,
+  type SidebarPick,
   type SidebarStopKey,
   type Trip,
 } from "@/lib/sidebar-line";
 
 /*
- * The icon sidebar as a transit line (DESIGN.md, "Sidebar line"). Back to
+ * The icon sidebar as a transit line (.impeccable/design-full.md, "Sidebar line"). Back to
  * front: the line, the capsule, the opaque marker discs, the active fills,
  * then the links' icons and labels. The discs hide the capsule whenever it
  * sits under a stop, so it is seen only on the line between stops.
@@ -49,31 +52,15 @@ const ICONS: Record<SidebarStopKey, LucideIcon> = {
   career_story: BookUser,
 };
 
-/** One stop's row: its marker and the label under it. */
-const ROW = 70;
+/**
+ * One stop's row: its marker and the label under it. Tall enough that the
+ * whole capsule shows on the line between a label and the next stop's fill.
+ */
+const ROW = 96;
 const MARKER = 40;
 const FILL = 44;
 const CAPSULE = { width: 14, height: 30 };
-const WINDOW = { width: 6, height: 13 };
-
-const rowOf = (key: SidebarStopKey) =>
-  SIDEBAR_STOPS.findIndex((s) => s.key === key);
-
-const REDUCE_MOTION = "(prefers-reduced-motion: reduce)";
-
-function subscribeToReduceMotion(onChange: () => void) {
-  const query = window.matchMedia(REDUCE_MOTION);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
-function useReducedMotion() {
-  return useSyncExternalStore(
-    subscribeToReduceMotion,
-    () => window.matchMedia(REDUCE_MOTION).matches,
-    () => false,
-  );
-}
+const CAPSULE_WINDOW = { width: 6, height: 13 };
 
 /**
  * The active stop. A click picks it at once, before the next page loads; the
@@ -81,15 +68,14 @@ function useReducedMotion() {
  */
 function useActiveStop() {
   const pathname = usePathname();
-  const [picked, setPicked] = useState<{
-    key: SidebarStopKey;
-    from: string;
-  } | null>(null);
-  const active =
-    picked && picked.from === pathname ? picked.key : stopForPath(pathname);
+  const [pick, setPick] = useState<SidebarPick | null>(null);
+  // Drop the pick for good once the path has moved on, during render so the
+  // new path's frame already goes by the path.
+  const standing = pickOnPath(pick, pathname);
+  if (standing !== pick) setPick(standing);
   return {
-    active,
-    pick: (key: SidebarStopKey) => setPicked({ key, from: pathname }),
+    active: activeSidebarStop(pathname, standing),
+    pick: (stop: SidebarStopKey) => setPick({ stop, from: pathname }),
   };
 }
 
@@ -150,7 +136,11 @@ function useLine(
 }
 
 /** How a stop's fill and icon color change on this trip. */
-function fadeFor(trip: Trip | null, arriving: boolean, property: string) {
+function fadeFor(
+  trip: Trip | null,
+  arriving: boolean,
+  property: "opacity" | "color",
+) {
   if (!trip) return "none";
   if (!arriving) return `${property} ${trip.fade}ms ease-in`;
   return `${property} ${trip.fade}ms ease-out ${trip.travels ? trip.arrive : 0}ms`;
@@ -191,8 +181,8 @@ function TransitLine() {
           <span
             className="rounded-full"
             style={{
-              width: WINDOW.width,
-              height: WINDOW.height,
+              width: CAPSULE_WINDOW.width,
+              height: CAPSULE_WINDOW.height,
               background: `var(--${at.color})`,
             }}
           />
@@ -296,7 +286,7 @@ export function IconSidebar() {
           alt={BRAND_NAME}
           width={32}
           height={32}
-          className="mb-4 size-8"
+          className="mb-2 size-8"
         />
         <TransitLine />
         <Tooltip>

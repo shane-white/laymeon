@@ -89,6 +89,7 @@ spacing:
   lg: "24px"
   xl: "36px"
   section: "clamp(72px, 10vw, 136px)"
+  sidebar-row: "96px"
 components:
   button-primary:
     backgroundColor: "{colors.amber}"
@@ -161,8 +162,19 @@ components:
     textColor: "{colors.mist}"
     rounded: "{rounded.pill}"
     size: "40px"
-  sidebar-stop-active:
+  sidebar-stop-active-jobs:
+    backgroundColor: "{colors.rust}"
     textColor: "{colors.paper}"
+    rounded: "{rounded.pill}"
+    size: "44px"
+  sidebar-stop-active-documents:
+    backgroundColor: "{colors.sage}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    size: "44px"
+  sidebar-stop-active-career-story:
+    backgroundColor: "{colors.cyan}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.pill}"
     size: "44px"
   sidebar-capsule:
@@ -192,6 +204,7 @@ Rules:
 Elevation:
 - Booth drop: 0 18px 40px -20px rgb(0 0 0 / 0.6)
 - Panel drop: 0 28px 56px -28px rgb(0 0 0 / 0.65)
+- Capsule drop: 0 4px 8px -2px rgb(0 0 0 / 0.6), under the sidebar line's capsule only
 Don't:
 - Don't use neon glow, chrome, synthwave grids, sunsets or primary-strength color.
 - Don't add colors brighter or more saturated than the line tones, or bring back the original high-contrast palette.
@@ -208,4 +221,6 @@ Map: public/marketing/topo-hill.svg
 Map: public/marketing/topo-survey.svg
 Map: src/components/marketing/ride.tsx
 Map: public/marketing/title_logo.svg
+Map: src/components/layout/icon-sidebar.tsx
+Map: src/lib/sidebar-line
 Full: .impeccable/design-full.md (read a section when you need its detail)
