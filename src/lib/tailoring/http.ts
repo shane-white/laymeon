@@ -1,7 +1,8 @@
 /** Sends a Tailoring operation's result from a route, and reads what routes are sent. */
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import type { Decision, ExampleWorkInput, FailureKind, TailoringResult, TailoringState } from "./tailoring";
+import type { ExampleWorkInput } from "@/lib/documents/example-works";
+import type { Decision, FailureKind, TailoringResult, TailoringState } from "./tailoring";
 
 /** What a successful Tailoring request sends back. */
 export type TailoringResponse = Omit<TailoringState, "ok">;

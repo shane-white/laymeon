@@ -5,7 +5,7 @@
  * `supabase-jobs.ts`, `claude-steps.ts` and `deps.ts`, and the test adapters
  * in `testing.ts`.
  */
-import type { AddedExampleWork, ExampleWorkInput, ExampleWorks } from "@/lib/documents/example-works";
+import type { ExampleWorks } from "@/lib/documents/example-works";
 import type { CareerStoryRef, MatchReport, Requirement } from "@/lib/match-report/schema";
 import type { CareerProfile } from "@/lib/profile/schema";
 
@@ -244,16 +244,13 @@ export interface TailoringSteps {
   writeSuggestions(markdown: string, requests: SuggestionRequest[]): Promise<WrittenSuggestion[]>;
 }
 
-/** A gap's Example Work is added like any written Example Work (see `@/lib/documents/example-works`). */
-export type { AddedExampleWork, ExampleWorkInput };
-export type TailoringExampleWorks = ExampleWorks;
-
 export interface TailoringDeps {
   jobs: TailoringJobs;
   store: TailoringStore;
   steps: TailoringSteps;
   careerStory: TailoringCareerStory;
-  exampleWorks: TailoringExampleWorks;
+  /** A gap's Example Work is added like any written Example Work. */
+  exampleWorks: ExampleWorks;
 }
 
 /** Why a Tailoring can't be started. */
