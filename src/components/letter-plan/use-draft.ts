@@ -1,7 +1,8 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
 import type { WriteDraftRequest } from "@/lib/letter-plan/draft";
+import type { DraftSettings } from "@/lib/letter-plan/draft-key";
 import type { FailureKind } from "@/lib/letter-plan/letter-plan";
 import type { LetterPlanResponse } from "@/lib/letter-plan/http";
 import { letterPlanKey } from "./use-letter-plan";
@@ -30,11 +31,13 @@ async function send(jobId: string, method: "POST" | "PATCH", body: unknown, fall
   return data as LetterPlanResponse;
 }
 
+const writeKey = (jobId: string) => ["letter-plan-draft", "write", jobId] as const;
+
 /** Writes (or rewrites) the Job's Draft. Fails with a `DraftError` of kind `draft_edited` if it would replace edits unconfirmed. */
 export function useWriteDraft(jobId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationKey: ["letter-plan-draft", "write", jobId],
+    mutationKey: writeKey(jobId),
     mutationFn: (request: WriteDraftRequest) => send(jobId, "POST", request, "Couldn't write your Draft. Please try again."),
     onSuccess: (data) => queryClient.setQueryData(letterPlanKey(jobId), data),
   });
@@ -48,4 +51,14 @@ export function useEditDraft(jobId: string) {
     mutationFn: (text: string) => send(jobId, "PATCH", { text }, "Couldn't save your Draft. Please try again."),
     onSuccess: (data) => queryClient.setQueryData(letterPlanKey(jobId), data),
   });
+}
+
+/** The Tone and Length the Job's Draft is being written with, if it's being written now (from any tab), else null. */
+export function usePendingDraftWrite(jobId: string): DraftSettings | null {
+  const pending = useMutationState({
+    filters: { mutationKey: writeKey(jobId), status: "pending" },
+    select: (mutation) => mutation.state.variables as WriteDraftRequest,
+  });
+  const last = pending.at(-1);
+  return last ? { tone: last.tone, length: last.length } : null;
 }

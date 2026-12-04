@@ -22,6 +22,7 @@ import {
 } from "@/lib/letter-plan/letter-plan";
 import { cn } from "@/lib/utils";
 import { ChoiceStep } from "./choice-step";
+import { DraftStep } from "./draft-step";
 import { HighlightsStep } from "./highlights-step";
 import { letterPlanKey, useChangeLetterPlan, useJobLetterPlan, useWriteHighlightCandidates } from "./use-letter-plan";
 import { useSuggestAngles, useSuggestWhyThisCompany } from "./use-short-suggestions";
@@ -206,7 +207,7 @@ function prompt(step: Step, company: string | null): string {
     case "angle":
       return "What does it all add up to? One sentence that ties the letter together.";
     case "draft":
-      return "Here's your plan. Write your cover letter from it.";
+      return "Here's your plan. Write a Draft from it, or write the letter yourself.";
   }
 }
 
@@ -356,7 +357,7 @@ function GuidedSteps({ job, data }: { job: Pick<UserJob, "id" | "analysis_docume
           {step === "draft" && (
             <div className="flex flex-col gap-4">
               <PlanSummary plan={plan} earlierVersion={earlierVersion} choices={choices} />
-              {/* The Draft (LAY-196) goes here: Tone, Length, Write a Draft, then the Draft itself. */}
+              <DraftStep jobId={job.id} plan={plan} />
             </div>
           )}
         </div>
