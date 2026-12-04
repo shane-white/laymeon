@@ -29,7 +29,7 @@ import { statusColors, statusIcon, statusLabel } from "@/lib/jobs/statuses";
 import { JobDescriptionTab } from "@/components/jobs/job-description-tab";
 import { AnalysisTab } from "@/components/jobs/analysis-tab";
 import { NotesTab } from "@/components/jobs/notes-tab";
-import { JobDocumentSelect } from "@/components/jobs/job-document-select";
+import { JobResumeSelect } from "@/components/jobs/job-resume-select";
 import { RouteStrip } from "@/components/jobs/route-strip";
 import { useJobRoute } from "@/components/jobs/use-job-route";
 import { MatchArrival, MatchReady, NextStepButton } from "@/components/jobs/match-arrival";
@@ -317,8 +317,7 @@ function JobDetailContent({ job }: { job: UserJob }) {
           </a>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <JobDocumentSelect job={job} type="resume" documents={uploadedDocuments} />
-          <JobDocumentSelect job={job} type="cover_letter" documents={uploadedDocuments} />
+          <JobResumeSelect job={job} documents={uploadedDocuments} />
         </div>
       </div>
 

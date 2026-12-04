@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickDocument, describeDocument, type JobDocument } from "./resolve-job-documents";
+import { pickResume, describeDocument, type JobDocument } from "./resolve-job-resume";
 
 function doc(overrides: Partial<JobDocument>): JobDocument {
   return {
@@ -16,28 +16,23 @@ function doc(overrides: Partial<JobDocument>): JobDocument {
 
 const pm = doc({ id: "pm", display_name: "PM Resume", is_default: true });
 const data = doc({ id: "data", display_name: "Data Resume" });
-const letter = doc({ id: "letter", document_type: "cover_letter", is_default: true });
-const docs = [pm, data, letter];
+const resumes = [pm, data];
 
-describe("pickDocument", () => {
-  it("uses the selected document", () => {
-    expect(pickDocument("data", docs, "resume")).toBe(data);
+describe("pickResume", () => {
+  it("uses the selected Resume", () => {
+    expect(pickResume("data", resumes)).toBe(data);
   });
 
   it("falls back to the default when nothing is selected", () => {
-    expect(pickDocument(null, docs, "resume")).toBe(pm);
+    expect(pickResume(null, resumes)).toBe(pm);
   });
 
   it("falls back to the default when the selection is gone", () => {
-    expect(pickDocument("deleted", docs, "resume")).toBe(pm);
+    expect(pickResume("deleted", resumes)).toBe(pm);
   });
 
-  it("ignores a selection of the wrong type", () => {
-    expect(pickDocument("letter", docs, "resume")).toBe(pm);
-  });
-
-  it("returns null when there is no document of that type", () => {
-    expect(pickDocument(null, [letter], "resume")).toBeNull();
+  it("returns null when there is no Resume", () => {
+    expect(pickResume(null, [])).toBeNull();
   });
 });
 

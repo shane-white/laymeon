@@ -30,6 +30,7 @@ import {
   useSetDefaultDocument,
   type Document,
 } from "@/hooks/use-documents";
+import { canBeDefault } from "@/lib/documents/document";
 import { cn } from "@/lib/utils";
 import { FileText, FileUp, Loader2, MoreHorizontal, Pencil, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -57,10 +58,10 @@ export function DocumentListItem({
   const setDefault = useSetDefaultDocument();
   const deleteDocument = useDeleteDocument();
   const typeLabel = typeLabels[document.document_type];
-  // Projects have no default.
-  const canBeDefault = document.document_type !== "project";
+  const isExampleWork = document.document_type === "project";
+  const defaultable = canBeDefault(document.document_type);
   // Only uploaded resumes and cover letters have a file to replace.
-  const canReplaceFile = canBeDefault && document.source === "uploaded";
+  const canReplaceFile = !isExampleWork && document.source === "uploaded";
 
   function handleSetDefault() {
     setDefault.mutate(document.id, {
@@ -103,7 +104,7 @@ export function DocumentListItem({
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">
             <TruncatedText text={document.display_name} className="font-medium" />
-            {document.is_default && (
+            {defaultable && document.is_default && (
               <Badge variant="secondary" className="h-4 shrink-0 px-1.5 text-[10px]">
                 Default
               </Badge>
@@ -131,7 +132,7 @@ export function DocumentListItem({
           <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
             <DropdownMenuItem onSelect={() => setEditOpen(true)}>
               <Pencil className="h-4 w-4" />
-              {canBeDefault ? "Edit details" : "Edit project"}
+              {isExampleWork ? "Edit project" : "Edit details"}
             </DropdownMenuItem>
             {canReplaceFile && (
               <DropdownMenuItem onSelect={() => setReplaceOpen(true)}>
@@ -139,7 +140,7 @@ export function DocumentListItem({
                 Replace file
               </DropdownMenuItem>
             )}
-            {canBeDefault && !document.is_default && (
+            {defaultable && !document.is_default && (
               <DropdownMenuItem onSelect={handleSetDefault}>
                 <Star className="h-4 w-4" />
                 Set as default
@@ -173,7 +174,7 @@ export function DocumentListItem({
             <DialogTitle>Delete {typeLabel}?</DialogTitle>
             <DialogDescription>
               &ldquo;{document.display_name}&rdquo; will be removed.
-              {document.is_default &&
+              {defaultable && document.is_default &&
                 ` This is your default ${typeLabel}. Your most recently uploaded ${typeLabel} will become the default, and jobs using the default will switch to it.`}
             </DialogDescription>
           </DialogHeader>

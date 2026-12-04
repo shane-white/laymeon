@@ -6,6 +6,11 @@
  */
 
 export type DocumentType = "resume" | "cover_letter" | "project";
+
+/** Whether a Document of this type can be the Default document. Only a Resume can. */
+export function canBeDefault(documentType: DocumentType): boolean {
+  return documentType === "resume";
+}
 /** "written" is an Example Work typed into the app, with no file. */
 export type DocumentSource = "uploaded" | "generated" | "written";
 

@@ -1,8 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { anthropic, CLAUDE_MODEL, getResponseText } from "@/lib/anthropic/client";
 import { generateMatchReport } from "@/lib/match-report/generate";
-import { resolveJobDocuments } from "@/lib/documents/resolve-job-documents";
+import { resolveJobResume } from "@/lib/documents/resolve-job-resume";
 import type { AnalysisDocumentsEntry } from "@/lib/jobs/analysis-documents";
+import { careerStoryPromptSection } from "@/lib/profile/prompt-section";
 import { loadProfile } from "@/lib/profile/rebuild";
 import { resumeContentHash } from "@/lib/resume-review/content-hash";
 import { NextResponse, type NextRequest } from "next/server";
@@ -18,11 +19,13 @@ export const maxDuration = 300;
 
 // match_analysis returns a structured report instead (see generateMatchReport).
 const PROMPTS: Record<Exclude<AnalysisType, "match_analysis">, string> = {
-  cover_letter_suggestions: `Based on the resume and job description below, provide suggestions for writing a compelling cover letter for this role. Include:
+  cover_letter_suggestions: `Based on the resume, the candidate's Career Story (when there is one) and the job description below, provide suggestions for writing a compelling cover letter for this role. Include:
 - Key points to address
 - How to frame relevant experience
 - Company-specific talking points to include
 - Opening and closing suggestions
+
+Use the Career Story as extra context: it can show experience, skills and achievements the resume leaves out that this role would value. Don't mention the Career Story itself in your response.
 
 Be specific and actionable. Format your response in markdown.`,
 };
@@ -56,7 +59,6 @@ export async function POST(
     .select(`
       id,
       resume_document_id,
-      cover_letter_document_id,
       analysis_documents,
       custom_job_title,
       job_listing:job_listings (
@@ -73,10 +75,10 @@ export async function POST(
     return NextResponse.json({ error: "Job not found" }, { status: 404 });
   }
 
-  // The job's selected resume and cover letter, or the defaults.
-  let resume, coverLetter;
+  // The Job's selected Resume, or the default.
+  let resume;
   try {
-    ({ resume, coverLetter } = await resolveJobDocuments(supabase, user.id, userJob));
+    ({ resume } = await resolveJobResume(supabase, user.id, userJob));
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     return NextResponse.json({ error: message }, { status: 500 });
@@ -98,8 +100,6 @@ export async function POST(
       // The Resume's Source material, so a Tailoring can tell whether the
       // Match Report is an Earlier version.
       resume_content_hash: resumeContentHash(resume.storage_path, resume.target_role, resume.parsed_markdown),
-      cover_letter_id: coverLetter?.id ?? null,
-      cover_letter_name: coverLetter?.display_name ?? null,
       generated_at: new Date().toISOString(),
     } satisfies AnalysisDocumentsEntry,
   };
@@ -160,6 +160,9 @@ export async function POST(
     }
   }
 
+  // Like the Match Report, it shows what this resume could add.
+  const careerStory = await careerStoryPromptSection(() => loadProfile(supabase, user.id), analysisType);
+
   try {
     const response = await anthropic.messages.create({
       model: CLAUDE_MODEL,
@@ -176,18 +179,9 @@ export async function POST(
 ## Resume
 
 ${resume.parsed_markdown}
-${
-  coverLetter?.parsed_markdown
-    ? `
----
 
-## Current Cover Letter
-
-${coverLetter.parsed_markdown}
-`
-    : ""
-}
 ---
+${careerStory ? `\n${careerStory}\n\n---\n` : ""}
 
 ## Job Description
 

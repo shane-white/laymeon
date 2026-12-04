@@ -14,8 +14,8 @@ import { formatMatchReportForPrompt } from "@/lib/match-report/format";
 import type { MatchReport } from "@/lib/match-report/schema";
 import {
   describeDocument,
-  resolveJobDocuments,
-} from "@/lib/documents/resolve-job-documents";
+  resolveJobResume,
+} from "@/lib/documents/resolve-job-resume";
 import { shouldOfferInterviewPrep } from "@/lib/interview-prep/offer";
 import { formatInterviewPrepForChat } from "@/lib/interview-prep/chat";
 import { interviewPrepDeps } from "@/lib/interview-prep/deps";
@@ -24,6 +24,8 @@ import { addOwnQuestion, MAX_QUESTION_CHARS } from "@/lib/interview-prep/practic
 import { withStuckResearchFailed } from "@/lib/interview-prep/sections";
 import { supabaseInterviewPrepStore } from "@/lib/interview-prep/supabase-store";
 import { BRAND_NAME } from "@/lib/brand";
+import { careerStoryPromptSection } from "@/lib/profile/prompt-section";
+import { loadProfile } from "@/lib/profile/rebuild";
 
 // Adding a Practice card waits for its hint: one more Claude call.
 export const maxDuration = 120;
@@ -59,7 +61,7 @@ export async function POST(req: Request) {
       `
       id, status, custom_job_title, custom_job_company,
       match_analysis, match_report, cover_letter_suggestions,
-      interview_suggestions, notes, resume_document_id, cover_letter_document_id,
+      interview_suggestions, notes, resume_document_id,
       job_listing:job_listings (
         id, url, extracted_job_title, extracted_company_name, description
       )
@@ -74,12 +76,12 @@ export async function POST(req: Request) {
     return new Response("Job not found", { status: 404 });
   }
 
-  // The job's selected resume and cover letter, or the defaults.
-  const { resume, coverLetter } = await resolveJobDocuments(
-    supabase,
-    user.id,
-    userJob,
-  );
+  // The Job's selected Resume, or the default.
+  const { resume } = await resolveJobResume(supabase, user.id, userJob);
+
+  // The Career Story (with the user's removals left out), the same context the
+  // Cover Letter tab uses. A problem loading it shouldn't stop the chat.
+  const careerStory = await careerStoryPromptSection(() => loadProfile(supabase, user.id), "chat");
 
   const listing = userJob.job_listing as unknown as {
     id: string;
@@ -107,8 +109,8 @@ export async function POST(req: Request) {
   if (resume?.parsed_markdown) {
     systemPrompt += `\n\n## User's Resume: ${describeDocument(resume)}\n${resume.parsed_markdown}`;
   }
-  if (coverLetter?.parsed_markdown) {
-    systemPrompt += `\n\n## User's Cover Letter: ${describeDocument(coverLetter)}\n${coverLetter.parsed_markdown}`;
+  if (careerStory) {
+    systemPrompt += `\n\n${careerStory}\n\nUse the Career Story as extra context, for example when suggesting what a cover letter could say.`;
   }
 
   systemPrompt += `\n\n## Current Job

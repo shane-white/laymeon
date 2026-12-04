@@ -5,6 +5,7 @@
  * request and send back the result (see `http.ts`).
  */
 import {
+  canBeDefault,
   DefaultTakenError,
   DocumentNotFoundError,
   failure,
@@ -143,7 +144,8 @@ export interface UploadInput {
 
 /**
  * Adds an uploaded Resume or Cover letter. The file is checked, read, stored
- * and then saved; the first of its type becomes the Default document.
+ * and then saved; the first Resume becomes the Default document. A Cover
+ * letter is never the default: it's only Source material for the Career Story.
  */
 export async function addUploadedDocument(deps: DocumentDeps, input: UploadInput): Promise<DocumentResult> {
   const { documentType } = input;
@@ -184,7 +186,7 @@ export async function addUploadedDocument(deps: DocumentDeps, input: UploadInput
       storage_bucket: UPLOAD_BUCKET,
       storage_path: path,
       parsed_markdown: markdown,
-      is_default: existing === 0,
+      is_default: canBeDefault(documentType) && existing === 0,
     },
   ]);
   if (isFailure(docs)) return docs;

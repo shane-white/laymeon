@@ -160,7 +160,6 @@ export async function seedPersona(persona: PersonaName): Promise<string> {
         interview_suggestions: null,
         resume_suggestions: null,
         resume_document_id: null,
-        cover_letter_document_id: null,
         analysis_documents: null,
         deleted_at: null,
       })),
