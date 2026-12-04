@@ -24,7 +24,6 @@ export async function GET() {
       match_analysis,
       match_report,
       match_report_seen_at,
-      cover_letter_suggestions,
       interview_suggestions,
       notes,
       resume_document_id,

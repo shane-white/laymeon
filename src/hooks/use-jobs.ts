@@ -31,7 +31,6 @@ export interface UserJob {
    * been. Null if it hasn't been seen.
    */
   match_report_seen_at: string | null;
-  cover_letter_suggestions: string | null;
   /** The older free-text Interview Suggestions, shown read-only until the Job has an Interview Prep. */
   interview_suggestions: string | null;
   /** Whether the Job has an Interview Prep (fetched on its own, see `use-interview-prep.ts`). */
@@ -223,7 +222,6 @@ export function useUpdateJob() {
 
 export type AnalysisType =
   | "match_analysis"
-  | "cover_letter_suggestions"
   | "interview_suggestions";
 
 export function useAnalyzeJob() {

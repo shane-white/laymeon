@@ -43,20 +43,9 @@ interface JobDetailProps {
   job: UserJob | null;
 }
 
-/** What the Resume Match and Cover Letter tabs say before and while they're generated. */
-const ANALYSIS_OPTIONS = {
-  match_analysis: {
-    analyzeLabel: "Analyze",
-    reanalyzeLabel: "Re-analyze",
-    description:
-      "Click 'Analyze' to see how well your resume matches this job: must-have requirements, search words recruiters use, and what to fix first. Requires an uploaded resume.",
-  },
-  cover_letter_suggestions: {
-    analyzeLabel: "Get Suggestions",
-    reanalyzeLabel: "Regenerate",
-    description: "Click 'Get Suggestions' to get cover letter suggestions for this job. Requires an uploaded resume.",
-  },
-} as const;
+/** What the Resume Match tab says before the Match Report is made. */
+const MATCH_DESCRIPTION =
+  "Click 'Analyze' to see how well your resume matches this job: must-have requirements, search words recruiters use, and what to fix first. Requires an uploaded resume.";
 
 /**
  * What this browser remembers about a Job's tabs, in localStorage: the open
@@ -350,40 +339,36 @@ function JobDetailContent({ job }: { job: UserJob }) {
           <InterviewPrepTab job={job} />
         </TabsContent>
 
-        {(["match_analysis", "cover_letter_suggestions"] as const).map((type) => {
-          const opt = ANALYSIS_OPTIONS[type];
-          return (
-            <TabsContent key={type} value={type} className="flex min-h-0 flex-1 flex-col">
-              <AnalysisTab
-                content={job[type]}
-                {...(type === "match_analysis" && {
-                  report: job.match_report,
-                  job,
-                  madeFrom,
-                  header: matchHeader,
-                  failed: matchRun === "failed",
-                  legacyNotice:
-                    "This is an older analysis. Re-analyze to get the new match report with a requirements checklist and search words.",
-                })}
-                onAnalyze={() =>
-                  analyzeJob.mutate(
-                    { id: job.id, type },
-                    { onError: (err) => toast.error(err.message) },
-                  )
-                }
-                isPending={
-                  analyzeJob.isPending &&
-                  analyzeJob.variables?.type === type
-                }
-                hasResume={hasResume}
-                generatedWith={job.analysis_documents?.[type]?.resume_name}
-                analyzeLabel={opt.analyzeLabel}
-                reanalyzeLabel={opt.reanalyzeLabel}
-                description={opt.description}
-              />
-            </TabsContent>
-          );
-        })}
+        <TabsContent value="match_analysis" className="flex min-h-0 flex-1 flex-col">
+          <AnalysisTab
+            content={job.match_analysis}
+            report={job.match_report}
+            job={job}
+            madeFrom={madeFrom}
+            header={matchHeader}
+            failed={matchRun === "failed"}
+            legacyNotice="This is an older analysis. Re-analyze to get the new match report with a requirements checklist and search words."
+            onAnalyze={() =>
+              analyzeJob.mutate(
+                { id: job.id, type: "match_analysis" },
+                { onError: (err) => toast.error(err.message) },
+              )
+            }
+            isPending={analyzeJob.isPending && analyzeJob.variables?.type === "match_analysis"}
+            hasResume={hasResume}
+            generatedWith={job.analysis_documents?.match_analysis?.resume_name}
+            analyzeLabel="Analyze"
+            reanalyzeLabel="Re-analyze"
+            description={MATCH_DESCRIPTION}
+          />
+        </TabsContent>
+
+        {/* The Letter Plan will live here. */}
+        <TabsContent value="cover_letter_suggestions" className="flex min-h-0 flex-1 flex-col">
+          <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted-foreground">
+            <p className="max-w-sm">Soon you can plan what your cover letter will say here, then have it written.</p>
+          </div>
+        </TabsContent>
 
         <TabsContent value="notes" className="flex min-h-0 flex-1 flex-col">
           <NotesTab userJobId={job.id} content={job.notes} />
