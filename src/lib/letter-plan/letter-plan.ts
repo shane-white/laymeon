@@ -217,11 +217,30 @@ export interface Failure {
   message: string;
 }
 
+/**
+ * How a Highlight differs from what it was chosen from:
+ * - `item_changed`: its Career Story item has changed since.
+ * - `item_gone`: the Career Story no longer has its item (a reworded
+ *   accomplishment reads as gone).
+ * - `requirement_gone`: the rerun Match Report has no Requirement with its text.
+ */
+export type HighlightChange = "item_changed" | "item_gone" | "requirement_gone";
+
+/** How a Letter Plan (and its Draft) is an Earlier version (see `earlier-version.ts`). */
+export interface EarlierVersion {
+  /** The Job's Match Report has been rerun since the plan was made. */
+  matchReportRerun: boolean;
+  /** The Highlights that differ, by ID; the ones left out are as they were. */
+  highlights: Record<string, HighlightChange[]>;
+}
+
 /** A Job's Letter Plan, and whether one can be made. */
 export interface LetterPlanState {
   ok: true;
   /** The Job's Letter Plan, or null if it has none yet. */
   plan: LetterPlan | null;
+  /** How the plan is an Earlier version, or null if it isn't (or there's no plan). The user's choices are kept either way. */
+  earlierVersion: EarlierVersion | null;
   /** Why making (or changing) a plan would fail, or null if it can. */
   startBlocker: StartBlocker | null;
   /** The Job's title and company, or null if unknown. */
