@@ -1,0 +1,37 @@
+/**
+ * Telling when a Letter Plan (and its Draft) is an Earlier version: its Match
+ * Report has been rerun since it was made, or a Career Story item behind one
+ * of its Highlights has changed or is gone. Only the chosen items count, so a
+ * Rebuild that leaves them as they were flags nothing.
+ */
+import { careerStoryItem } from "@/lib/profile/career-story-hash";
+import type { CareerProfile } from "@/lib/profile/schema";
+import type { EarlierVersion, HighlightChange, LetterPlan, LetterPlanJob } from "./letter-plan";
+
+/** How the plan's Highlight differs from the Career Story and Match Report now; empty if it doesn't. */
+function highlightChanges(highlight: LetterPlan["highlights"][number], job: LetterPlanJob, profile: CareerProfile | null): HighlightChange[] {
+  const changes: HighlightChange[] = [];
+  const item = profile && careerStoryItem(profile, highlight.item.section, highlight.item.key);
+  if (!item) changes.push("item_gone");
+  else if (item.hash !== highlight.item.hash) changes.push("item_changed");
+  // Requirements have no IDs, so the rerun report's are matched by text.
+  if (!job.matchReport?.report.requirements.some((r) => r.text === highlight.requirement.text)) {
+    changes.push("requirement_gone");
+  }
+  return changes;
+}
+
+/**
+ * How the plan is an Earlier version, or null if it isn't. `profile` is the
+ * Career Story now (null if it hasn't been built); it's only read when the
+ * plan has Highlights.
+ */
+export function earlierVersion(plan: LetterPlan, job: LetterPlanJob, profile: CareerProfile | null): EarlierVersion | null {
+  const matchReportRerun = plan.matchReportGeneratedAt !== job.matchReport?.generatedAt;
+  const highlights: EarlierVersion["highlights"] = {};
+  for (const highlight of plan.highlights) {
+    const changes = highlightChanges(highlight, job, profile);
+    if (changes.length > 0) highlights[highlight.id] = changes;
+  }
+  return matchReportRerun || Object.keys(highlights).length > 0 ? { matchReportRerun, highlights } : null;
+}

@@ -53,7 +53,7 @@ describe("/api/jobs/[id]/letter-plan", () => {
   it("gets no plan before one is made", async () => {
     const response = await get();
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ plan: null, startBlocker: null, jobTitle: "Product Manager", company: "Acme" });
+    expect(await response.json()).toEqual({ plan: null, earlierVersion: null, startBlocker: null, jobTitle: "Product Manager", company: "Acme" });
   });
 
   it("saves changes to the plan's parts and sends the plan back", async () => {
