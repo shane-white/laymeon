@@ -1,8 +1,11 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useProfile } from "@/hooks/use-profile";
+import type { UserJob } from "@/hooks/use-jobs";
+import { matchReportEntry } from "@/lib/jobs/analysis-documents";
 import type { LetterPlanResponse } from "@/lib/letter-plan/http";
 import type { LetterPlanChange } from "@/lib/letter-plan/letter-plan";
 
@@ -21,6 +24,29 @@ export function useLetterPlan(jobId: string) {
     queryKey: letterPlanKey(jobId),
     queryFn: async () => readResponse(await fetch(`/api/jobs/${jobId}/letter-plan`), "Couldn't load this Job's Letter Plan."),
   });
+}
+
+/**
+ * The Job's Letter Plan, reloaded when what it's checked against changes, so
+ * it says when it's an Earlier version: the Job's Match Report (rerun) or the
+ * Career Story (a Rebuild or a User change).
+ */
+export function useJobLetterPlan(job: Pick<UserJob, "id" | "analysis_documents">) {
+  const queryClient = useQueryClient();
+  const query = useLetterPlan(job.id);
+  const { data: careerStory } = useProfile();
+  const profile = careerStory?.profile;
+  const story = careerStory === undefined ? undefined : `${profile?.builtAt}|${JSON.stringify(profile?.user ?? null)}`;
+  const sources = `${matchReportEntry(job)?.generated_at}|${story ?? ""}`;
+  const last = useRef({ sources, storyLoaded: story !== undefined });
+  useEffect(() => {
+    const before = last.current;
+    last.current = { sources, storyLoaded: story !== undefined };
+    // The Career Story finishing its first load isn't a change.
+    if (before.sources === sources || !before.storyLoaded) return;
+    void queryClient.invalidateQueries({ queryKey: letterPlanKey(job.id) });
+  }, [sources, story, job.id, queryClient]);
+  return query;
 }
 
 const CHANGE_FAILED = "Couldn't save your Letter Plan. Please try again.";
