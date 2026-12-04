@@ -27,7 +27,10 @@ export interface CandidateMatch {
 
 /**
  * The candidates Claude's matches point at, mapped back to Career Story items
- * and Requirements in code.
+ * and Requirements in code (matches pointing at neither, repeated items and
+ * blank reasons are dropped), best first: must-haves first; within them,
+ * each Requirement's best proof before more proofs of one already covered;
+ * then strong proof before partial. At most `MAX_CANDIDATES`.
  */
 export function rankCandidates(
   matches: CandidateMatch[],
