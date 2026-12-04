@@ -210,6 +210,14 @@ describe("Add something new", () => {
     expect(defaultRequirement(requirements, p)).toBe("Go");
   });
 
+  it("doesn't count an Example Work that didn't become a Highlight as covering its Requirement", () => {
+    const p = plan({
+      highlights: [highlight("h1", "sql", "SQL")],
+      pendingHighlights: [{ documentId: "doc-9", title: "Ledger", requirement: mustHave("Payments"), outcome: "nothing_to_feature" }],
+    });
+    expect(defaultRequirement(requirements, p)).toBe("Payments");
+  });
+
   it("defaults to the first Requirement left when every must-have is covered, and the first one when all are", () => {
     const covered = plan({ highlights: [highlight("h1", "sql", "SQL"), highlight("h2", "pay", "Payments"), highlight("h3", "go", "Go")] });
     expect(defaultRequirement(requirements, covered)).toBe("Kafka");

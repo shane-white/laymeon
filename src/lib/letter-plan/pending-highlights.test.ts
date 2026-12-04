@@ -143,11 +143,34 @@ describe("resolvePendingHighlights", () => {
     ]);
   });
 
-  it("drops the pending Highlight when the Rebuild read its Example Work but found nothing to feature", async () => {
+  it("keeps a note, until dismissed, when the Rebuild read its Example Work but found nothing to feature", async () => {
     const { deps, careerStory: story } = await added();
     const { profile } = careerStory();
     story.set({ ...profile, sources: [...profile.sources, { documentId: "example-work-1", documentName: "Ledger migration", documentType: "project", asOf: "2026-12-04" }] });
-    expect(await resolvePendingHighlights(deps, "job-1")).toMatchObject({ ok: true, plan: { highlights: [], pendingHighlights: [] } });
+    expect(await resolvePendingHighlights(deps, "job-1")).toMatchObject({
+      ok: true,
+      plan: { highlights: [], pendingHighlights: [{ documentId: "example-work-1", title: "Ledger migration", outcome: "nothing_to_feature" }] },
+    });
+    // It stays after a reload, and isn't resolved again.
+    expect(await resolvePendingHighlights(deps, "job-1")).toMatchObject({
+      plan: { pendingHighlights: [{ documentId: "example-work-1", outcome: "nothing_to_feature" }] },
+    });
+    expect(await changeLetterPlan(deps, "job-1", { kind: "remove_pending_highlight", documentId: "example-work-1" })).toMatchObject({
+      plan: { pendingHighlights: [] },
+    });
+  });
+
+  it("keeps a note when the item the Example Work became is already a Highlight", async () => {
+    const { deps, careerStory: story } = await added();
+    const rebuilt = withExampleWork(careerStory().profile, "example-work-1", "Moved 2M ledgers to Kafka with no downtime");
+    const item = rebuilt.accomplishments.at(-1)!;
+    // The user chose the item themselves before the plan resolved the pending Highlight.
+    story.set({ ...rebuilt, sources: careerStory().profile.sources });
+    await changeLetterPlan(deps, "job-1", { kind: "add_highlight", section: "accomplishment", key: item.key, requirement: "Kafka" });
+    story.set(rebuilt);
+    const result = await resolvePendingHighlights(deps, "job-1");
+    expect(result).toMatchObject({ ok: true, plan: { pendingHighlights: [{ documentId: "example-work-1", outcome: "already_highlight" }] } });
+    expect(result.ok && result.plan?.highlights).toHaveLength(1);
   });
 
   it("leaves a plan with nothing pending as it is", async () => {

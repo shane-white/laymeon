@@ -62,7 +62,17 @@ export interface PendingHighlight {
   documentId: string;
   title: string;
   requirement: HighlightRequirement;
+  /**
+   * Set once the Rebuild has read the Example Work but it didn't become a
+   * Highlight, kept so the user is told until they dismiss it:
+   * - `nothing_to_feature`: the Career Story has no item citing it.
+   * - `already_highlight`: the item citing it is already a Highlight.
+   * Missing while it waits for the Rebuild.
+   */
+  outcome?: PendingHighlightOutcome;
 }
+
+export type PendingHighlightOutcome = "nothing_to_feature" | "already_highlight";
 
 /** A Career Story item proposed as a Highlight, with the Requirement it proves best. */
 export interface HighlightCandidate {
@@ -202,7 +212,8 @@ export type StartBlocker = "no_match_report";
  *   Requirement with that text.
  * - `remove_highlight`: stop featuring it.
  * - `remove_pending_highlight`: stop waiting for the Example Work added from
- *   the plan to become a Highlight. The Example Work stays.
+ *   the plan to become a Highlight, or dismiss the note on why it didn't. The
+ *   Example Work stays.
  * - `why_this_company`, `angle`: set the text; empty clears it.
  */
 export type LetterPlanChange =

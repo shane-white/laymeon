@@ -12,6 +12,7 @@ import {
   type HighlightRequirement,
   type LetterPlan,
   type LetterPlanState,
+  type PendingHighlightOutcome,
 } from "@/lib/letter-plan/letter-plan";
 
 /** The guided steps, in order. The Draft is optional. */
@@ -173,14 +174,25 @@ export function requirementOptions<R extends HighlightRequirement>(requirements:
 
 /**
  * The Requirement "Add something new" starts on (its text): the first
- * must-have no chosen or pending Highlight covers, else the first
+ * must-have no chosen or waiting pending Highlight covers, else the first
  * Requirement none covers, else the first. Null if there are none.
  */
 export function defaultRequirement(
   requirements: HighlightRequirement[],
   plan: Pick<LetterPlan, "highlights" | "pendingHighlights"> | null,
 ): string | null {
-  const covered = new Set([...(plan?.highlights ?? []), ...(plan?.pendingHighlights ?? [])].map((h) => h.requirement.text));
+  const waiting = (plan?.pendingHighlights ?? []).filter((p) => !p.outcome);
+  const covered = new Set([...(plan?.highlights ?? []), ...waiting].map((h) => h.requirement.text));
   const options = requirementOptions(requirements);
   return (options.find((r) => !covered.has(r.text)) ?? options[0])?.text ?? null;
+}
+
+const PENDING_OUTCOME_NOTES: Record<PendingHighlightOutcome, string> = {
+  nothing_to_feature: "Your Example Work is in your Career Story, but nothing in it could be featured as a Highlight.",
+  already_highlight: "Your Example Work is in your Career Story, and what it shows is already one of your Highlights.",
+};
+
+/** What an Example Work added from the plan says once the Rebuild read it but it didn't become a Highlight. */
+export function pendingOutcomeNote(outcome: PendingHighlightOutcome): string {
+  return PENDING_OUTCOME_NOTES[outcome];
 }

@@ -93,22 +93,26 @@ function itemCiting(profile: CareerProfile, documentId: string): HighlightItem |
 /**
  * What resolving the plan's pending Highlights against the Career Story
  * changes, or null if nothing: each Example Work the Career Story has been
- * rebuilt from stops being pending, and the item that shows it becomes a
+ * rebuilt from stops waiting, and the item that shows it becomes a
  * Highlight for its Requirement, or a candidate if the plan already has
- * three. One the Rebuild found nothing in to feature is dropped.
+ * three. One the Rebuild found nothing in to feature, or whose item is
+ * already a Highlight, stays with an `outcome`, so the user is told until
+ * they dismiss it.
  */
 export function resolvedParts(plan: LetterPlan, profile: CareerProfile): Partial<LetterPlanParts> | null {
   const read = new Set(profile.sources.map((s) => s.documentId));
-  const resolved = plan.pendingHighlights.filter((p) => read.has(p.documentId));
-  if (resolved.length === 0) return null;
+  const resolving = (p: PendingHighlight) => !p.outcome && read.has(p.documentId);
+  if (!plan.pendingHighlights.some(resolving)) return null;
 
   const highlights = [...plan.highlights];
   let candidates = plan.suggestions.candidates;
   const same = (a: Pick<HighlightItem, "section" | "key">, b: Pick<HighlightItem, "section" | "key">) =>
     a.section === b.section && a.key === b.key;
-  for (const pending of resolved) {
+  const pendingHighlights = plan.pendingHighlights.flatMap((pending): PendingHighlight[] => {
+    if (!resolving(pending)) return [pending];
     const item = itemCiting(profile, pending.documentId);
-    if (!item || highlights.some((h) => same(h.item, item))) continue;
+    if (!item) return [{ ...pending, outcome: "nothing_to_feature" }];
+    if (highlights.some((h) => same(h.item, item))) return [{ ...pending, outcome: "already_highlight" }];
     if (highlights.length < MAX_HIGHLIGHTS) {
       highlights.push({ id: crypto.randomUUID(), item, requirement: pending.requirement });
     } else if (!candidates?.some((c) => same(c.item, item))) {
@@ -119,10 +123,11 @@ export function resolvedParts(plan: LetterPlan, profile: CareerProfile): Partial
       };
       candidates = [candidate, ...(candidates ?? [])];
     }
-  }
+    return [];
+  });
   return {
     highlights,
-    pendingHighlights: plan.pendingHighlights.filter((p) => !read.has(p.documentId)),
+    pendingHighlights,
     ...(candidates !== plan.suggestions.candidates && { suggestions: { ...plan.suggestions, candidates } }),
   };
 }
@@ -135,7 +140,7 @@ export function resolvedParts(plan: LetterPlan, profile: CareerProfile): Partial
  */
 export async function resolvePendingHighlights(deps: LetterPlanDeps, jobId: string): Promise<LetterPlanResult> {
   const current = await getLetterPlan(deps, jobId);
-  if (!current.ok || !current.plan?.pendingHighlights.length) return current;
+  if (!current.ok || !current.plan?.pendingHighlights.some((p) => !p.outcome)) return current;
 
   let profile: CareerProfile | null;
   try {

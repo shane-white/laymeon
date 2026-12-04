@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Loader2, Plus } from "lucide-react";
+import { AlertTriangle, Info, Loader2, Plus } from "lucide-react";
 import { ExampleWorkPrompt } from "@/components/tailoring/example-work-prompt";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -11,9 +11,12 @@ import { useProfile } from "@/hooks/use-profile";
 import type { LetterPlanResponse } from "@/lib/letter-plan/http";
 import type { HighlightRequirement, LetterPlan, LetterPlanChange, PendingHighlight } from "@/lib/letter-plan/letter-plan";
 import { letterPlanKey } from "./use-letter-plan";
-import { defaultRequirement, requirementOptions } from "./view";
+import { defaultRequirement, pendingOutcomeNote, requirementOptions } from "./view";
 
-/** An Example Work added from the plan, waiting for the Rebuild to make it a Highlight. */
+/**
+ * An Example Work added from the plan: waiting for the Rebuild to make it a
+ * Highlight, or, once the Rebuild read it, why it didn't become one.
+ */
 function PendingTile({
   pending,
   failed,
@@ -24,9 +27,13 @@ function PendingTile({
   failed: boolean;
   onRemove: () => void;
 }) {
+  const { outcome } = pending;
+  const waiting = !outcome && !failed;
   return (
-    <li className="flex gap-3 rounded-md border border-dashed p-3 text-sm" aria-busy={!failed}>
-      {failed ? (
+    <li className="flex gap-3 rounded-md border border-dashed p-3 text-sm" aria-busy={waiting}>
+      {outcome ? (
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+      ) : failed ? (
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rust-ink dark:text-amber" aria-hidden />
       ) : (
         <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-muted-foreground" aria-hidden />
@@ -34,17 +41,19 @@ function PendingTile({
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">{pending.title}</span>
         <span className="mt-0.5 block text-muted-foreground">
-          {failed
-            ? "Your Career Story couldn't be updated with it. Rebuild it on the Career Story screen, or remove this."
-            : "Adding it to your Career Story. It becomes a Highlight when that's done."}
+          {outcome
+            ? pendingOutcomeNote(outcome)
+            : failed
+              ? "Your Career Story couldn't be updated with it. Rebuild it on the Career Story screen, or remove this."
+              : "Adding it to your Career Story. It becomes a Highlight when that's done."}
         </span>
         <span className="mt-1 block text-xs">
           Proves: <span className="font-semibold">{pending.requirement.text}</span>
         </span>
       </span>
-      {failed && (
+      {!waiting && (
         <Button variant="ghost" size="sm" className="self-start" onClick={onRemove}>
-          Remove
+          {outcome ? "Dismiss" : "Remove"}
         </Button>
       )}
     </li>
@@ -80,7 +89,7 @@ export function AddSomethingNew({
   return (
     <div className="flex flex-col gap-2">
       {pending.length > 0 && (
-        <ul className="flex flex-col gap-2" aria-label="Being added to your Career Story">
+        <ul className="flex flex-col gap-2" aria-label="Added to your Career Story">
           {pending.map((p) => (
             <PendingTile
               key={p.documentId}

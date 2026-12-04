@@ -52,10 +52,11 @@ function highlightsBlock(plan: LetterPlan, earlier: EarlierVersion | null): stri
     const mark = changes?.length ? ` [Earlier version: ${changes.map((c) => HIGHLIGHT_CHANGES[c]).join("; ")}]` : "";
     lines.push(`${i + 1}. ${h.item.line}${mark}\n   Proves: ${requirementLine(h.requirement)}`);
   });
-  if (plan.pendingHighlights.length) {
+  const waiting = plan.pendingHighlights.filter((p) => !p.outcome);
+  if (waiting.length) {
     lines.push(
       "Example Work the user just added from the plan:",
-      ...plan.pendingHighlights.map(
+      ...waiting.map(
         (p) => `- ${p.title}, for "${p.requirement.text}": becomes a Highlight when the Career Story Rebuild finishes.`,
       ),
     );
