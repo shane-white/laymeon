@@ -146,19 +146,13 @@ export async function suggestWhyThisCompany(
   jobId: string,
   options: SuggestOptions = {},
 ): Promise<LetterPlanResult> {
+  const current = await getLetterPlan(deps, jobId);
+  if (!current.ok) return current;
+  if (current.plan?.suggestions.whyThisCompany && !options.again) return current;
+  if (current.startBlocker) return failure(current.startBlocker, "Run a Match Report for this Job first.");
+
   const job = await findJob(deps, jobId);
   if (isFailure(job)) return job;
-  let plan: LetterPlan | null;
-  try {
-    plan = await deps.store.find(jobId);
-  } catch (err) {
-    console.error("Couldn't load a Letter Plan for suggestions", err);
-    return failure("load_failed", "Couldn't load this Job's Letter Plan. Please try again.");
-  }
-  if (plan?.suggestions.whyThisCompany && !options.again) {
-    return { ok: true, plan, startBlocker: job.matchReport ? null : "no_match_report", jobTitle: job.title, company: job.company };
-  }
-  if (!job.matchReport) return failure("no_match_report", "Run a Match Report for this Job first.");
 
   const description = job.description?.trim() || null;
   const briefing = await findBriefing(deps, jobId);
