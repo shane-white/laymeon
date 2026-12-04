@@ -15,12 +15,25 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useReplaceDocumentFile, type Document } from "@/hooks/use-documents";
+import { canBeDefault } from "@/lib/documents/document";
 
 const typeLabels: Record<Document["document_type"], string> = {
   resume: "resume",
   cover_letter: "cover letter",
   project: "project",
 };
+
+/** "name, target role, default setting and the jobs that use it": what a Replace keeps. */
+function keptList(document: Document): string {
+  const kept = [
+    "name",
+    "target role",
+    ...(canBeDefault(document.document_type) && document.is_default ? ["default setting"] : []),
+    // Only a Resume is used by Jobs.
+    ...(document.document_type === "resume" ? ["the jobs that use it"] : []),
+  ];
+  return `${kept.slice(0, -1).join(", ")} and ${kept[kept.length - 1]}`;
+}
 
 /** Uploads a new version of a resume or cover letter in place of the old file. */
 export function ReplaceFileDialog({
@@ -45,6 +58,7 @@ export function ReplaceFileDialog({
   const [file, setFile] = useState<File | null>(null);
   const replace = useReplaceDocumentFile();
   const typeLabel = typeLabels[document.document_type];
+  const isResume = document.document_type === "resume";
 
   const onDrop = useCallback((accepted: File[]) => setFile(accepted[0] ?? null), []);
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -89,10 +103,8 @@ export function ReplaceFileDialog({
           <DialogDescription>
             {description ?? (
               <>
-                Upload a new version of &ldquo;{document.display_name}&rdquo;.
-                {document.document_type === "resume"
-                  ? ` Its name, target role${document.is_default ? ", default setting" : ""} and the jobs that use it stay the same. Reviews of the old version will be marked out of date.`
-                  : " Its name and target role stay the same."}
+                Upload a new version of &ldquo;{document.display_name}&rdquo;. Its {keptList(document)} stay the same.
+                {isResume && " Reviews of the old version will be marked out of date."}
               </>
             )}
           </DialogDescription>

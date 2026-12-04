@@ -13,38 +13,32 @@ export interface JobDocument {
   storage_path: string | null;
 }
 
-export interface JobDocuments {
+export interface JobResume {
   resume: JobDocument | null;
 }
 
-export interface JobDocumentSelection {
+export interface JobResumeSelection {
   resume_document_id: string | null;
 }
 
 /**
- * Picks the selected document of `type` from the user's live uploaded
- * documents, falling back to the default when nothing is selected or the
- * selection is gone (deleted, or the wrong type).
+ * Picks the selected Resume from the user's live uploaded Resumes, falling
+ * back to the default when nothing is selected or the selection is gone.
  */
-export function pickDocument<T extends JobDocument>(
-  selectedId: string | null,
-  docs: T[],
-  type: DocumentType,
-): T | null {
-  const ofType = docs.filter((d) => d.document_type === type);
+export function pickResume<T extends JobDocument>(selectedId: string | null, resumes: T[]): T | null {
   if (selectedId) {
-    const selected = ofType.find((d) => d.id === selectedId);
+    const selected = resumes.find((d) => d.id === selectedId);
     if (selected) return selected;
   }
-  return ofType.find((d) => d.is_default) ?? null;
+  return resumes.find((d) => d.is_default) ?? null;
 }
 
 /** Loads the Resume a Job uses. A Job never uses a Cover letter: those only feed the Career Story. */
-export async function resolveJobDocuments(
+export async function resolveJobResume(
   supabase: SupabaseClient,
   userId: string,
-  job: JobDocumentSelection,
-): Promise<JobDocuments> {
+  job: JobResumeSelection,
+): Promise<JobResume> {
   const { data, error } = await supabase
     .from("documents")
     .select("id, document_type, display_name, target_role, is_default, parsed_markdown, storage_path")
@@ -55,10 +49,7 @@ export async function resolveJobDocuments(
 
   if (error) throw new Error(`Failed to load documents: ${error.message}`);
 
-  const docs = (data ?? []) as JobDocument[];
-  return {
-    resume: pickDocument(job.resume_document_id, docs, "resume"),
-  };
+  return { resume: pickResume(job.resume_document_id, (data ?? []) as JobDocument[]) };
 }
 
 /** "PM Resume (targeting Product Manager)" or just the name. */

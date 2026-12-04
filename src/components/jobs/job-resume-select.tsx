@@ -15,14 +15,14 @@ import { toast } from "sonner";
 // Radix Select doesn't allow an empty value, so "use the default" gets a sentinel.
 const DEFAULT_VALUE = "__default__";
 
-interface JobDocumentSelectProps {
+interface JobResumeSelectProps {
   job: UserJob;
   /** The user's live uploaded documents of all types. */
   documents: Document[];
 }
 
 /** Picks the Resume a Job uses. A Job never uses a Cover letter. */
-export function JobDocumentSelect({ job, documents }: JobDocumentSelectProps) {
+export function JobResumeSelect({ job, documents }: JobResumeSelectProps) {
   const updateJob = useUpdateJob();
 
   const options = documents.filter((d) => d.document_type === "resume");

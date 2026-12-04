@@ -12,6 +12,7 @@ import { useDocuments, type Document } from "@/hooks/use-documents";
 import { useResumeReviews } from "@/hooks/use-resume-reviews";
 import { OVERALL_LABELS } from "@/components/resume-review/labels";
 import { TONE_TEXT } from "@/components/status-colors";
+import type { DocumentType } from "@/lib/documents/document";
 import { cn } from "@/lib/utils";
 import { BRAND_NAME } from "@/lib/brand";
 import { AlertTriangle, ClipboardCheck, FileText, Lightbulb, Plus, Upload } from "lucide-react";
@@ -57,7 +58,7 @@ function GeneratedRow({
 }
 
 const SECTIONS: readonly {
-  type: "resume" | "cover_letter" | "project";
+  type: DocumentType;
   title: string;
   label: string;
   /** A line under the heading. */

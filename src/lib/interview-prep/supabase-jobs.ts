@@ -1,6 +1,6 @@
 /** The signed-in user's Jobs in production, as an Interview Prep needs them. */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { resolveJobDocuments } from "@/lib/documents/resolve-job-documents";
+import { resolveJobResume } from "@/lib/documents/resolve-job-resume";
 import type { InterviewPrepJob, InterviewPrepJobs } from "./interview-prep";
 
 interface JobRow {
@@ -28,7 +28,7 @@ export function supabaseInterviewPrepJobs(supabase: SupabaseClient, userId: stri
       if (error) throw new Error(`Couldn't load the Job: ${error.message}`);
       if (!job) return null;
 
-      const { resume } = await resolveJobDocuments(supabase, userId, job);
+      const { resume } = await resolveJobResume(supabase, userId, job);
       return {
         id: job.id,
         title: job.custom_job_title || job.job_listing?.extracted_job_title || null,

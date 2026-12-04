@@ -1,6 +1,6 @@
 /** The signed-in user's Jobs in production, as a Tailoring needs them. */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { pickDocument, type JobDocument } from "@/lib/documents/resolve-job-documents";
+import { pickResume, type JobDocument } from "@/lib/documents/resolve-job-resume";
 import { matchReportEntry, type AnalysisDocumentsEntry } from "@/lib/jobs/analysis-documents";
 import { matchReportSchema } from "@/lib/match-report/schema";
 import { resumeContentHash } from "@/lib/resume-review/content-hash";
@@ -60,7 +60,7 @@ export function supabaseTailoringJobs(supabase: SupabaseClient, userId: string):
         .eq("document_type", "resume")
         .is("deleted_at", null);
       if (docsError) throw new Error(`Couldn't load the Job's Resume: ${docsError.message}`);
-      const resume = pickDocument(job.resume_document_id, (docs ?? []) as ResumeRow[], "resume");
+      const resume = pickResume(job.resume_document_id, (docs ?? []) as ResumeRow[]);
 
       return {
         id: job.id,

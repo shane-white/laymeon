@@ -5,6 +5,7 @@
  * request and send back the result (see `http.ts`).
  */
 import {
+  canBeDefault,
   DefaultTakenError,
   DocumentNotFoundError,
   failure,
@@ -185,7 +186,7 @@ export async function addUploadedDocument(deps: DocumentDeps, input: UploadInput
       storage_bucket: UPLOAD_BUCKET,
       storage_path: path,
       parsed_markdown: markdown,
-      is_default: documentType === "resume" && existing === 0,
+      is_default: canBeDefault(documentType) && existing === 0,
     },
   ]);
   if (isFailure(docs)) return docs;

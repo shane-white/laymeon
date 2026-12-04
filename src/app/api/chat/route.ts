@@ -14,8 +14,8 @@ import { formatMatchReportForPrompt } from "@/lib/match-report/format";
 import type { MatchReport } from "@/lib/match-report/schema";
 import {
   describeDocument,
-  resolveJobDocuments,
-} from "@/lib/documents/resolve-job-documents";
+  resolveJobResume,
+} from "@/lib/documents/resolve-job-resume";
 import { shouldOfferInterviewPrep } from "@/lib/interview-prep/offer";
 import { formatInterviewPrepForChat } from "@/lib/interview-prep/chat";
 import { interviewPrepDeps } from "@/lib/interview-prep/deps";
@@ -24,7 +24,7 @@ import { addOwnQuestion, MAX_QUESTION_CHARS } from "@/lib/interview-prep/practic
 import { withStuckResearchFailed } from "@/lib/interview-prep/sections";
 import { supabaseInterviewPrepStore } from "@/lib/interview-prep/supabase-store";
 import { BRAND_NAME } from "@/lib/brand";
-import { formatCareerStoryForPrompt } from "@/lib/profile/for-prompt";
+import { careerStoryPromptSection } from "@/lib/profile/prompt-section";
 import { loadProfile } from "@/lib/profile/rebuild";
 
 // Adding a Practice card waits for its hint: one more Claude call.
@@ -77,14 +77,11 @@ export async function POST(req: Request) {
   }
 
   // The Job's selected Resume, or the default.
-  const { resume } = await resolveJobDocuments(supabase, user.id, userJob);
+  const { resume } = await resolveJobResume(supabase, user.id, userJob);
 
   // The Career Story (with the user's removals left out), the same context the
   // Cover Letter tab uses. A problem loading it shouldn't stop the chat.
-  const profile = await loadProfile(supabase, user.id).catch((err) => {
-    console.error("Couldn't load the Career Story for chat", err);
-    return null;
-  });
+  const careerStory = await careerStoryPromptSection(() => loadProfile(supabase, user.id), "chat");
 
   const listing = userJob.job_listing as unknown as {
     id: string;
@@ -112,8 +109,8 @@ export async function POST(req: Request) {
   if (resume?.parsed_markdown) {
     systemPrompt += `\n\n## User's Resume: ${describeDocument(resume)}\n${resume.parsed_markdown}`;
   }
-  if (profile) {
-    systemPrompt += `\n\n## User's Career Story (not the resume)\nBuilt from all the user's documents and their own edits. Use it as extra context, for example when suggesting what a cover letter could say. Don't mention its item IDs (P1, S3…).\n${formatCareerStoryForPrompt(profile).text}`;
+  if (careerStory) {
+    systemPrompt += `\n\n${careerStory}\n\nUse the Career Story as extra context, for example when suggesting what a cover letter could say.`;
   }
 
   systemPrompt += `\n\n## Current Job

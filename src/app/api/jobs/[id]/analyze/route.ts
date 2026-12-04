@@ -1,9 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { anthropic, CLAUDE_MODEL, getResponseText } from "@/lib/anthropic/client";
 import { generateMatchReport } from "@/lib/match-report/generate";
-import { resolveJobDocuments } from "@/lib/documents/resolve-job-documents";
+import { resolveJobResume } from "@/lib/documents/resolve-job-resume";
 import type { AnalysisDocumentsEntry } from "@/lib/jobs/analysis-documents";
-import { formatCareerStoryForPrompt } from "@/lib/profile/for-prompt";
+import { careerStoryPromptSection } from "@/lib/profile/prompt-section";
 import { loadProfile } from "@/lib/profile/rebuild";
 import { resumeContentHash } from "@/lib/resume-review/content-hash";
 import { NextResponse, type NextRequest } from "next/server";
@@ -19,13 +19,13 @@ export const maxDuration = 300;
 
 // match_analysis returns a structured report instead (see generateMatchReport).
 const PROMPTS: Record<Exclude<AnalysisType, "match_analysis">, string> = {
-  cover_letter_suggestions: `Based on the resume and job description below, provide suggestions for writing a compelling cover letter for this role. Include:
+  cover_letter_suggestions: `Based on the resume, the candidate's Career Story (when there is one) and the job description below, provide suggestions for writing a compelling cover letter for this role. Include:
 - Key points to address
 - How to frame relevant experience
 - Company-specific talking points to include
 - Opening and closing suggestions
 
-The candidate may also have a Career Story, built from all their documents and their own edits. Use it as extra context: it can show experience, skills and achievements the resume leaves out that this role would value. Items marked "stated by the candidate" are the candidate's own statement. Don't mention the Career Story or its item IDs (P1, S3…) in your response.
+Use the Career Story as extra context: it can show experience, skills and achievements the resume leaves out that this role would value. Don't mention the Career Story itself in your response.
 
 Be specific and actionable. Format your response in markdown.`,
 };
@@ -78,7 +78,7 @@ export async function POST(
   // The Job's selected Resume, or the default.
   let resume;
   try {
-    ({ resume } = await resolveJobDocuments(supabase, user.id, userJob));
+    ({ resume } = await resolveJobResume(supabase, user.id, userJob));
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     return NextResponse.json({ error: message }, { status: 500 });
@@ -117,15 +117,14 @@ export async function POST(
     );
   }
 
-  // The Career Story (with the user's removals left out) shows what this
-  // resume could add. A problem loading it shouldn't stop the analysis.
-  const profile = await loadProfile(supabase, user.id).catch((err) => {
-    console.error(`Couldn't load the Career Story for ${analysisType}`, err);
-    return null;
-  });
-
   if (analysisType === "match_analysis") {
     try {
+      // The Career Story (with the user's removals left out) shows what this
+      // resume could add. A problem loading it shouldn't stop the report.
+      const profile = await loadProfile(supabase, user.id).catch((err) => {
+        console.error("Couldn't load the Career Story for a match report", err);
+        return null;
+      });
       const report = await generateMatchReport(
         {
           resume: resume.parsed_markdown,
@@ -161,6 +160,9 @@ export async function POST(
     }
   }
 
+  // Like the Match Report, it shows what this resume could add.
+  const careerStory = await careerStoryPromptSection(() => loadProfile(supabase, user.id), analysisType);
+
   try {
     const response = await anthropic.messages.create({
       model: CLAUDE_MODEL,
@@ -179,12 +181,7 @@ export async function POST(
 ${resume.parsed_markdown}
 
 ---
-
-## Career Story (not the resume)
-
-${(profile && formatCareerStoryForPrompt(profile).text) || "No Career Story."}
-
----
+${careerStory ? `\n${careerStory}\n\n---\n` : ""}
 
 ## Job Description
 

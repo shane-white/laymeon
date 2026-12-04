@@ -15,7 +15,7 @@ A Document that summarizes the user's experience for applications. A user can ke
 _Avoid_: CV, résumé
 
 **Cover letter**:
-A Document written to accompany an application. Lay Me On uses the user's Cover letters only as material for the Career Story; a Job never uses one directly.
+A Document written to accompany an application. Lay Me On uses the user's Cover letters only as Source material for the Career Story; a Job never uses one directly.
 
 **Example Work**:
 A Document describing one project the user did, typed in or split out of a file the user uploaded.
@@ -38,7 +38,7 @@ The parts of a Document that say something about the user's experience: its text
 Adding, replacing, editing or deleting a Document. A Document change that touches Source material calls for a Rebuild.
 
 **Replace**:
-Swapping an uploaded Document's file for a new one while it keeps its name, Target role, Default document setting and Jobs.
+Swapping an uploaded Document's file for a new one while it keeps its name and Target role. A Resume also keeps its Default document setting and the Jobs that use it.
 _Avoid_: Re-upload, update
 
 **Earlier version**:
