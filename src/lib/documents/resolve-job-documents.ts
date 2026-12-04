@@ -15,12 +15,10 @@ export interface JobDocument {
 
 export interface JobDocuments {
   resume: JobDocument | null;
-  coverLetter: JobDocument | null;
 }
 
 export interface JobDocumentSelection {
   resume_document_id: string | null;
-  cover_letter_document_id: string | null;
 }
 
 /**
@@ -41,7 +39,7 @@ export function pickDocument<T extends JobDocument>(
   return ofType.find((d) => d.is_default) ?? null;
 }
 
-/** Loads the resume and cover letter a job uses. */
+/** Loads the Resume a Job uses. A Job never uses a Cover letter: those only feed the Career Story. */
 export async function resolveJobDocuments(
   supabase: SupabaseClient,
   userId: string,
@@ -52,6 +50,7 @@ export async function resolveJobDocuments(
     .select("id, document_type, display_name, target_role, is_default, parsed_markdown, storage_path")
     .eq("user_id", userId)
     .eq("source", "uploaded")
+    .eq("document_type", "resume")
     .is("deleted_at", null);
 
   if (error) throw new Error(`Failed to load documents: ${error.message}`);
@@ -59,7 +58,6 @@ export async function resolveJobDocuments(
   const docs = (data ?? []) as JobDocument[];
   return {
     resume: pickDocument(job.resume_document_id, docs, "resume"),
-    coverLetter: pickDocument(job.cover_letter_document_id, docs, "cover_letter"),
   };
 }
 

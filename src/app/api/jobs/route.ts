@@ -28,7 +28,6 @@ export async function GET() {
       interview_suggestions,
       notes,
       resume_document_id,
-      cover_letter_document_id,
       analysis_documents,
       sort_order,
       created_at,

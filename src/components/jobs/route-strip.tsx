@@ -36,7 +36,7 @@ const STOP_LABEL: Record<StopKey, string> = {
 export const EXTRA_TAB_INFO: Record<ExtraTabKey, { label: string; description: string }> = {
   cover_letter_suggestions: {
     label: "Cover Letter",
-    description: "Ideas for a cover letter for this Job, from your Resume.",
+    description: "Ideas for a cover letter for this Job, from your Resume and Career Story.",
   },
   notes: { label: "Notes", description: "Your own notes on this Job: contacts, dates, what you heard." },
 };

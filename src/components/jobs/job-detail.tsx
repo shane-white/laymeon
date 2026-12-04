@@ -317,8 +317,7 @@ function JobDetailContent({ job }: { job: UserJob }) {
           </a>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <JobDocumentSelect job={job} type="resume" documents={uploadedDocuments} />
-          <JobDocumentSelect job={job} type="cover_letter" documents={uploadedDocuments} />
+          <JobDocumentSelect job={job} documents={uploadedDocuments} />
         </div>
       </div>
 

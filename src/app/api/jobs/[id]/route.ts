@@ -22,14 +22,12 @@ export async function PATCH(
     custom_job_company,
     notes,
     resume_document_id,
-    cover_letter_document_id,
   } = body as {
     status?: string;
     custom_job_title?: string;
     custom_job_company?: string;
     notes?: string;
     resume_document_id?: string | null;
-    cover_letter_document_id?: string | null;
   };
 
   if (status) {
@@ -41,33 +39,26 @@ export async function PATCH(
 
   const updates: Record<string, string | null> = {};
 
-  // A selected document must be one of this user's live uploads of that type.
-  const selections = [
-    ["resume_document_id", resume_document_id, "resume"],
-    ["cover_letter_document_id", cover_letter_document_id, "cover_letter"],
-  ] as const;
-  for (const [field, docId, documentType] of selections) {
-    if (docId === undefined) continue;
-    if (docId === null) {
-      updates[field] = null;
-      continue;
-    }
-    if (typeof docId !== "string") {
-      return NextResponse.json({ error: `Invalid ${field}` }, { status: 400 });
+  // A selected Resume must be one of this user's live uploaded Resumes.
+  if (resume_document_id === null) {
+    updates.resume_document_id = null;
+  } else if (resume_document_id !== undefined) {
+    if (typeof resume_document_id !== "string") {
+      return NextResponse.json({ error: "Invalid resume_document_id" }, { status: 400 });
     }
     const { data: doc } = await supabase
       .from("documents")
       .select("id")
-      .eq("id", docId)
+      .eq("id", resume_document_id)
       .eq("user_id", user.id)
-      .eq("document_type", documentType)
+      .eq("document_type", "resume")
       .eq("source", "uploaded")
       .is("deleted_at", null)
       .maybeSingle();
     if (!doc) {
-      return NextResponse.json({ error: `Invalid ${field}` }, { status: 400 });
+      return NextResponse.json({ error: "Invalid resume_document_id" }, { status: 400 });
     }
-    updates[field] = docId;
+    updates.resume_document_id = resume_document_id;
   }
 
   if (status) updates.status = status;

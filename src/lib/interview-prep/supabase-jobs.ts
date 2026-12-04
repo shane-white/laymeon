@@ -8,7 +8,6 @@ interface JobRow {
   custom_job_title: string | null;
   custom_job_company: string | null;
   resume_document_id: string | null;
-  cover_letter_document_id: string | null;
   interview_suggestions: string | null;
   job_listing: { extracted_job_title: string | null; extracted_company_name: string | null; description: string | null } | null;
 }
@@ -19,7 +18,7 @@ export function supabaseInterviewPrepJobs(supabase: SupabaseClient, userId: stri
       const { data: job, error } = await supabase
         .from("user_job_listings")
         .select(
-          `id, custom_job_title, custom_job_company, resume_document_id, cover_letter_document_id, interview_suggestions,
+          `id, custom_job_title, custom_job_company, resume_document_id, interview_suggestions,
           job_listing:job_listings ( extracted_job_title, extracted_company_name, description )`,
         )
         .eq("id", jobId)

@@ -38,7 +38,6 @@ export interface UserJob {
   has_interview_prep: boolean;
   notes: string | null;
   resume_document_id: string | null;
-  cover_letter_document_id: string | null;
   analysis_documents: Partial<Record<AnalysisType, AnalysisDocumentsEntry>> | null;
   /** The user's drag order. Lower shows first. */
   sort_order: number;
@@ -204,7 +203,6 @@ export function useUpdateJob() {
       custom_job_title?: string;
       custom_job_company?: string;
       resume_document_id?: string | null;
-      cover_letter_document_id?: string | null;
     }) => {
       const res = await fetch(`/api/jobs/${id}`, {
         method: "PATCH",
