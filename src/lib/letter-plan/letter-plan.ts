@@ -206,7 +206,13 @@ export type FailureKind =
   | "load_failed"
   | "save_failed"
   /** The Letter Plan kept changing while a change to it was saved. */
-  | "conflict";
+  | "conflict"
+  /** A Draft needs two or three Highlights, Why this company and an Angle. */
+  | "incomplete_plan"
+  /** Writing the Draft again would replace the user's edits, and the request didn't confirm that. */
+  | "draft_edited"
+  /** Claude couldn't write the Draft. */
+  | "write_failed";
 
 export interface Failure {
   ok: false;
