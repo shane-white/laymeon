@@ -147,7 +147,7 @@ export async function writeHighlightCandidates(
       candidates = rankCandidates(matches, context.refs, requirements);
     } catch (err) {
       console.error("Couldn't write Highlight candidates", err);
-      return failure("load_failed", WRITE_FAILED_MESSAGE);
+      return failure("write_failed", WRITE_FAILED_MESSAGE);
     }
   }
 

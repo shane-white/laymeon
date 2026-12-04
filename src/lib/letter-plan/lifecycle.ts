@@ -24,6 +24,7 @@ import {
   type LetterPlanState,
   type StartBlocker,
 } from "./letter-plan";
+import { earlierVersion } from "./earlier-version";
 
 const BLOCKER_MESSAGES: Record<StartBlocker, string> = {
   no_match_report: "Run a Match Report for this Job first.",
@@ -38,8 +39,18 @@ function startBlocker(job: LetterPlanJob): StartBlocker | null {
   return job.matchReport ? null : "no_match_report";
 }
 
-function state(job: LetterPlanJob, plan: LetterPlan | null): LetterPlanState {
-  return { ok: true, plan, startBlocker: startBlocker(job), jobTitle: job.title, company: job.company };
+/** The Job's Letter Plan and how it stands. The Career Story is loaded only to check the plan's Highlights. */
+async function state(deps: LetterPlanDeps, job: LetterPlanJob, plan: LetterPlan | null): Promise<LetterPlanState | Failure> {
+  const profile = plan && plan.highlights.length > 0 ? await loadCareerStory(deps) : null;
+  if (isFailure(profile)) return profile;
+  return {
+    ok: true,
+    plan,
+    earlierVersion: plan ? earlierVersion(plan, job, profile) : null,
+    startBlocker: startBlocker(job),
+    jobTitle: job.title,
+    company: job.company,
+  };
 }
 
 export async function findJob(deps: LetterPlanDeps, jobId: string): Promise<LetterPlanJob | Failure> {
@@ -66,7 +77,7 @@ export async function getLetterPlan(deps: LetterPlanDeps, jobId: string): Promis
   if (isFailure(job)) return job;
   const plan = await findPlan(deps, job);
   if (isFailure(plan)) return plan;
-  return state(job, plan);
+  return state(deps, job, plan);
 }
 
 /** The Job's Letter Plan, made (empty, from its current Match Report) if it has none. */
@@ -127,7 +138,7 @@ export async function updateLetterPlan(deps: LetterPlanDeps, jobId: string, upda
       console.error("Couldn't save a change to a Letter Plan", err);
       return failure("save_failed", SAVE_FAILED_MESSAGE);
     }
-    if (saved) return state(job, saved);
+    if (saved) return state(deps, job, saved);
     if (attempt >= CHANGE_RETRIES) {
       return failure("conflict", "Your Letter Plan kept changing while this was saved. Reload the page and try again.");
     }

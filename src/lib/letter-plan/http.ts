@@ -27,6 +27,9 @@ const STATUS: Record<FailureKind, number> = {
   load_failed: 500,
   save_failed: 500,
   conflict: 409,
+  incomplete_plan: 409,
+  draft_edited: 409,
+  write_failed: 502,
 };
 
 /** A success is sent as a `LetterPlanResponse`; a failure as `{ error, kind }` with the status for its kind. */
@@ -34,6 +37,6 @@ export function letterPlanResponse(result: LetterPlanResult): NextResponse {
   if (!result.ok) {
     return NextResponse.json({ error: result.message, kind: result.kind }, { status: STATUS[result.kind] });
   }
-  const { plan, startBlocker, jobTitle, company } = result;
-  return NextResponse.json({ plan, startBlocker, jobTitle, company } satisfies LetterPlanResponse);
+  const { plan, earlierVersion, startBlocker, jobTitle, company } = result;
+  return NextResponse.json({ plan, earlierVersion, startBlocker, jobTitle, company } satisfies LetterPlanResponse);
 }

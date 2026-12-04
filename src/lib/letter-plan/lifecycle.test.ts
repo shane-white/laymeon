@@ -25,6 +25,7 @@ describe("getLetterPlan", () => {
     expect(await getLetterPlan(deps, "job-1")).toEqual({
       ok: true,
       plan: null,
+      earlierVersion: null,
       startBlocker: null,
       jobTitle: "Product Manager",
       company: "Acme",

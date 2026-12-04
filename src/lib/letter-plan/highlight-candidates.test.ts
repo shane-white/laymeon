@@ -203,7 +203,7 @@ describe("writeHighlightCandidates", () => {
   it("fails without throwing or saving when Claude can't write them", async () => {
     const t = setup();
     t.answer(new Error("Claude is down"));
-    expect(await writeHighlightCandidates(t.deps, "job-1")).toMatchObject({ ok: false, kind: "load_failed" });
+    expect(await writeHighlightCandidates(t.deps, "job-1")).toMatchObject({ ok: false, kind: "write_failed" });
     expect(t.store.plans()).toEqual([]);
   });
 
