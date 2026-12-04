@@ -18,6 +18,7 @@ const emptyJob = {
   match_report: null,
   interview_suggestions: null,
   has_interview_prep: false,
+  has_letter_plan: false,
   notes: null,
 };
 
@@ -47,12 +48,17 @@ describe("getTabsWithContent", () => {
         match_report: null,
         interview_suggestions: "i",
         has_interview_prep: false,
+        has_letter_plan: true,
         notes: "n",
       }),
-    ).toEqual(["match_analysis", "interview_prep", "notes"]);
+    ).toEqual(["match_analysis", "interview_prep", "cover_letter_suggestions", "notes"]);
   });
 
-  it("never shows the Cover Letter tab from saved content: it opens only when added", () => {
+  it("shows the Cover Letter tab once the Job has a Letter Plan", () => {
+    expect(getTabsWithContent({ ...emptyJob, has_letter_plan: true })).toEqual(["cover_letter_suggestions"]);
+  });
+
+  it("doesn't show the Cover Letter tab for old Cover Letter suggestions", () => {
     const legacyJob = { ...emptyJob, cover_letter_suggestions: "old suggestions" };
     expect(getTabsWithContent(legacyJob)).toEqual([]);
   });

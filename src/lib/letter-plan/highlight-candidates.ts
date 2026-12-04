@@ -157,6 +157,6 @@ export async function writeHighlightCandidates(
     if (current.matchReport?.generatedAt !== generatedAt) {
       return failure("conflict", "This Job's Match Report changed while Highlights were suggested. Please try again.");
     }
-    return { suggestions: { ...plan.suggestions, candidates } };
+    return { suggestions: { ...plan.suggestions, candidates, candidatesFrom: generatedAt } };
   });
 }

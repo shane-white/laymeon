@@ -10,6 +10,7 @@
  */
 import { z } from "zod";
 import type { CompanyData } from "@/lib/interview-prep/interview-prep";
+import { anglesAreCurrent } from "./angles-current";
 import { getLetterPlan, updateLetterPlan } from "./lifecycle";
 import {
   failure,
@@ -18,7 +19,6 @@ import {
   MIN_HIGHLIGHTS,
   type Failure,
   type Highlight,
-  type LetterPlan,
   type LetterPlanDeps,
   type LetterPlanJob,
   type LetterPlanResult,
@@ -76,16 +76,8 @@ export const suggestRequestSchema = z.object({ again: z.boolean().optional() }) 
 const isFailure = (value: unknown): value is Failure =>
   typeof value === "object" && value !== null && (value as { ok?: unknown }).ok === false;
 
-/** Whether the plan's suggested Angles were written from its current Highlights. */
-export function anglesAreCurrent(plan: {
-  highlights: Pick<Highlight, "id">[];
-  suggestions: { angles: Pick<NonNullable<LetterPlan["suggestions"]["angles"]>, "highlightIds"> | null };
-}): boolean {
-  const angles = plan.suggestions.angles;
-  if (!angles) return false;
-  const ids = new Set(angles.highlightIds);
-  return ids.size === plan.highlights.length && plan.highlights.every((h) => ids.has(h.id));
-}
+// Kept in its own module so the Cover Letter tab can use it without the server code here.
+export { anglesAreCurrent } from "./angles-current";
 
 async function findJob(deps: LetterPlanDeps, jobId: string): Promise<LetterPlanJob | Failure> {
   try {
