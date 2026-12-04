@@ -25,12 +25,17 @@ export async function POST(request: NextRequest, { params }: Params) {
   return letterPlanResponse(await writeDraft(draftDeps(supabase, user.id), id, parsed.body));
 }
 
-/** Saves the user's edit to the Job's Draft. The JSON body is `{ text }`; the response is the plan. */
+/**
+ * Saves the user's edit to the Job's Draft. The JSON body is
+ * `{ text, writtenAt }`, the `writtenAt` of the Draft edited; if the Draft has
+ * been written again since, nothing is saved (409, kind `conflict`). The
+ * response is the plan.
+ */
 export async function PATCH(request: NextRequest, { params }: Params) {
   const { supabase, user } = await signedInUser();
   if (!user) return unauthorized();
   const { id } = await params;
   const parsed = await requestBody(request, editDraftRequestSchema);
   if (!parsed.ok) return parsed.response;
-  return letterPlanResponse(await editDraft(draftDeps(supabase, user.id), id, parsed.body.text));
+  return letterPlanResponse(await editDraft(draftDeps(supabase, user.id), id, parsed.body));
 }

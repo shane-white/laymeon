@@ -38,6 +38,16 @@ export interface WriteDraftRequest extends DraftSettings {
 
 const EDITED_MESSAGE = "This replaces your edits to the Draft. Confirm to rewrite it.";
 
+/**
+ * Now, or just after the Draft being replaced was written if that's not
+ * earlier: `writtenAt` tells Drafts apart, so an edit to one is never saved
+ * into the next (see `editDraft`).
+ */
+function writtenAfter(previous: Draft | null): string {
+  const before = previous ? Date.parse(previous.writtenAt) : NaN;
+  return new Date(Number.isNaN(before) ? Date.now() : Math.max(Date.now(), before + 1)).toISOString();
+}
+
 /** Whether writing now would replace the user's edits without their say-so. */
 const replacesEdits = (draft: Draft | null, request: WriteDraftRequest) => !!draft?.edited && !request.replaceEdits;
 
@@ -76,15 +86,30 @@ export async function writeDraft(deps: DraftDeps, jobId: string, request: WriteD
   if (!text) return failure("write_failed", "Couldn't write your Draft. Please try again.");
 
   // Keyed by the plan it was written from: if the plan changed meanwhile, the Draft says it's outdated.
-  const draft: Draft = { text, ...settings, planKey: draftPlanKey(plan, settings), edited: false, writtenAt: new Date().toISOString() };
+  const draft: Omit<Draft, "writtenAt"> = { text, ...settings, planKey: draftPlanKey(plan, settings), edited: false };
   return updateLetterPlan(deps, jobId, (latest) =>
-    replacesEdits(latest.draft, request) ? failure("draft_edited", EDITED_MESSAGE) : { draft },
+    replacesEdits(latest.draft, request)
+      ? failure("draft_edited", EDITED_MESSAGE)
+      : { draft: { ...draft, writtenAt: writtenAfter(latest.draft) } },
   );
 }
 
-/** Saves the user's edit to the Job's Draft. Saving the same text isn't an edit. */
-export async function editDraft(deps: LetterPlanDeps, jobId: string, text: string): Promise<LetterPlanResult> {
-  const trimmed = text.trim();
+/** The user's edit to the Draft they're looking at. */
+export interface EditDraftRequest {
+  text: string;
+  /** The `writtenAt` of the Draft the user edited. */
+  writtenAt: string;
+}
+
+const REWRITTEN_MESSAGE = "Your Draft was rewritten, so this edit wasn't saved.";
+
+/**
+ * Saves the user's edit to the Job's Draft. Saving the same text isn't an
+ * edit. Refused (`conflict`) if the Draft has been written again since the
+ * one the user edited, so a late edit never replaces a newer Draft.
+ */
+export async function editDraft(deps: LetterPlanDeps, jobId: string, request: EditDraftRequest): Promise<LetterPlanResult> {
+  const trimmed = request.text.trim();
   if (!trimmed) return failure("invalid_change", "A Draft can't be empty.");
   if (trimmed.length > MAX_DRAFT_LENGTH) {
     return failure("invalid_change", `A Draft can be at most ${MAX_DRAFT_LENGTH.toLocaleString("en-US")} characters.`);
@@ -95,6 +120,7 @@ export async function editDraft(deps: LetterPlanDeps, jobId: string, text: strin
 
   return updateLetterPlan(deps, jobId, (plan) => {
     if (!plan.draft) return noDraft();
+    if (plan.draft.writtenAt !== request.writtenAt) return failure("conflict", REWRITTEN_MESSAGE);
     if (plan.draft.text === trimmed) return {};
     return { draft: { ...plan.draft, text: trimmed, edited: true } };
   });

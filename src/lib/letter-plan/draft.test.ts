@@ -50,6 +50,12 @@ async function setup({ complete = true, writer = fakeWriter() } = {}) {
 
 const warmShort = { tone: "warm", length: "short" } as const;
 
+/** Edits the Job's Draft as it is now (the edit carries when that Draft was written). */
+async function editCurrent(deps: DraftDeps, jobId: string, text: string) {
+  const writtenAt = (await deps.store.find(jobId))?.draft?.writtenAt ?? "never";
+  return editDraft(deps, jobId, { text, writtenAt });
+}
+
 describe("writeDraft", () => {
   it("writes a Draft from the complete plan and saves it, unedited", async () => {
     const { deps, writer } = await setup();
@@ -101,7 +107,7 @@ describe("writeDraft", () => {
   it("won't replace the user's edits unless the request confirms it", async () => {
     const { deps, writer } = await setup();
     await writeDraft(deps, "job-1", warmShort);
-    await editDraft(deps, "job-1", "My own words.");
+    await editCurrent(deps, "job-1", "My own words.");
     expect(await writeDraft(deps, "job-1", warmShort)).toMatchObject({ ok: false, kind: "draft_edited" });
     expect(writer.requests).toHaveLength(1);
     expect(await writeDraft(deps, "job-1", { ...warmShort, replaceEdits: true })).toMatchObject({
@@ -132,7 +138,7 @@ describe("editDraft", () => {
   it("saves the user's edit and marks the Draft edited, without making it outdated", async () => {
     const { deps, store } = await setup();
     await writeDraft(deps, "job-1", warmShort);
-    const result = await editDraft(deps, "job-1", "Dear Acme,\n\nMy own words.");
+    const result = await editCurrent(deps, "job-1", "Dear Acme,\n\nMy own words.");
     expect(result).toMatchObject({ ok: true, plan: { draft: { text: "Dear Acme,\n\nMy own words.", edited: true, tone: "warm" } } });
     expect(isDraftOutdated(store.plans()[0])).toBe(false);
   });
@@ -140,19 +146,31 @@ describe("editDraft", () => {
   it("doesn't count saving the same text as an edit", async () => {
     const { deps } = await setup();
     await writeDraft(deps, "job-1", warmShort);
-    expect(await editDraft(deps, "job-1", "Letter 1")).toMatchObject({ ok: true, plan: { draft: { edited: false } } });
+    expect(await editCurrent(deps, "job-1", "Letter 1")).toMatchObject({ ok: true, plan: { draft: { edited: false } } });
   });
 
   it("refuses an empty or overlong Draft", async () => {
     const { deps } = await setup();
     await writeDraft(deps, "job-1", warmShort);
-    expect(await editDraft(deps, "job-1", "   ")).toMatchObject({ ok: false, kind: "invalid_change" });
-    expect(await editDraft(deps, "job-1", "x".repeat(10_001))).toMatchObject({ ok: false, kind: "invalid_change" });
+    expect(await editCurrent(deps, "job-1", "   ")).toMatchObject({ ok: false, kind: "invalid_change" });
+    expect(await editCurrent(deps, "job-1", "x".repeat(10_001))).toMatchObject({ ok: false, kind: "invalid_change" });
+  });
+
+  it("refuses an edit to a Draft that has since been rewritten, keeping the new Draft", async () => {
+    const { deps } = await setup();
+    const first = await writeDraft(deps, "job-1", warmShort);
+    if (!first.ok) throw new Error("expected a plan");
+    await writeDraft(deps, "job-1", { tone: "formal", length: "short" });
+    expect(await editDraft(deps, "job-1", { text: "Late words.", writtenAt: first.plan!.draft!.writtenAt })).toMatchObject({
+      ok: false,
+      kind: "conflict",
+    });
+    expect((await deps.store.find("job-1"))!.draft).toMatchObject({ text: "Letter 2", edited: false });
   });
 
   it("can't edit a Draft that hasn't been written", async () => {
     const { deps } = await setup();
-    expect(await editDraft(deps, "job-1", "My words.")).toMatchObject({ ok: false, kind: "not_found" });
-    expect(await editDraft(deps, "job-2", "My words.")).toMatchObject({ ok: false, kind: "not_found" });
+    expect(await editCurrent(deps, "job-1", "My words.")).toMatchObject({ ok: false, kind: "not_found" });
+    expect(await editCurrent(deps, "job-2", "My words.")).toMatchObject({ ok: false, kind: "not_found" });
   });
 });

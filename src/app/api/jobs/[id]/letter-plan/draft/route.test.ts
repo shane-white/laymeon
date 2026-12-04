@@ -65,9 +65,11 @@ describe("/api/jobs/[id]/letter-plan/draft", () => {
   it("writes the Draft, saves edits, and asks before a rewrite replaces them", async () => {
     const written = await write({ tone: "warm", length: "short" });
     expect(written.status).toBe(200);
-    expect(await written.json()).toMatchObject({ plan: { draft: { text: "Letter 1", tone: "warm", length: "short", edited: false } } });
+    const writtenPlan = await written.json();
+    expect(writtenPlan).toMatchObject({ plan: { draft: { text: "Letter 1", tone: "warm", length: "short", edited: false } } });
+    const { writtenAt } = writtenPlan.plan.draft;
 
-    const edited = await edit({ text: "My own words." });
+    const edited = await edit({ text: "My own words.", writtenAt });
     expect(await edited.json()).toMatchObject({ plan: { draft: { text: "My own words.", edited: true } } });
 
     const refused = await write({ tone: "formal", length: "standard" });
@@ -76,12 +78,18 @@ describe("/api/jobs/[id]/letter-plan/draft", () => {
 
     const rewritten = await write({ tone: "formal", length: "standard", replaceEdits: true });
     expect(await rewritten.json()).toMatchObject({ plan: { draft: { text: "Letter 2", tone: "formal", edited: false } } });
+
+    // A late edit to the first Draft doesn't replace the rewritten one.
+    const late = await edit({ text: "Late words.", writtenAt });
+    expect(late.status).toBe(409);
+    expect(await late.json()).toMatchObject({ kind: "conflict" });
   });
 
   it("refuses a malformed request", async () => {
     expect((await write("not json")).status).toBe(400);
     expect((await write({ tone: "casual", length: "short" })).status).toBe(400);
     expect((await edit({})).status).toBe(400);
+    expect((await edit({ text: "No Draft named." })).status).toBe(400);
   });
 
   it("sends a failure with its kind and status", async () => {

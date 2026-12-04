@@ -6,6 +6,7 @@ import { AlertTriangle, Copy, Loader2, RotateCcw, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { TONE_TEXT, WARNING_PANEL } from "@/components/status-colors";
+import type { EditDraftRequest } from "@/lib/letter-plan/draft";
 import type { DraftSettings } from "@/lib/letter-plan/draft-key";
 import type { Draft, LetterPlan } from "@/lib/letter-plan/letter-plan";
 import { cn } from "@/lib/utils";
@@ -14,8 +15,9 @@ import { draftSettingsFor, draftState, LENGTHS, rewriteReplacesEdits, TONES, wor
 
 /**
  * The Draft's text as the user edits it, saved a moment after they stop
- * typing and on leaving the step. Saves go one at a time, in order. A newly
- * written Draft replaces the text.
+ * typing and on leaving the step. Saves go one at a time, in order, each for
+ * the Draft that was shown when it was typed. A newly written Draft replaces
+ * the text.
  */
 function useDraftText(jobId: string, draft: Draft | null) {
   const edit = useEditDraft(jobId);
@@ -27,7 +29,7 @@ function useDraftText(jobId: string, draft: Draft | null) {
   }
 
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const waiting = useRef<string | null>(null);
+  const waiting = useRef<EditDraftRequest | null>(null);
   const saving = useRef<Promise<unknown>>(Promise.resolve());
   const { mutateAsync } = edit;
 
@@ -37,18 +39,23 @@ function useDraftText(jobId: string, draft: Draft | null) {
     waiting.current = null;
     if (next === null) return;
     saving.current = saving.current.then(() =>
-      mutateAsync(next).catch((err: unknown) => toast.error(err instanceof Error ? err.message : "Couldn't save your Draft.")),
+      mutateAsync(next).catch((err: unknown) => {
+        // The Draft was written again meanwhile: the plan reloads with the new one.
+        if (err instanceof DraftError && err.kind === "conflict") return;
+        toast.error(err instanceof Error ? err.message : "Couldn't save your Draft.");
+      }),
     );
   }, [mutateAsync]);
 
   const change = useCallback(
     (next: string) => {
       setText(next);
-      waiting.current = next;
+      if (!writtenAt) return;
+      waiting.current = { text: next, writtenAt };
       clearTimeout(timer.current);
       timer.current = setTimeout(flush, 800);
     },
-    [flush],
+    [flush, writtenAt],
   );
 
   /** Drops edits not saved yet, and resolves once those already sent are saved. */
@@ -114,7 +121,8 @@ export function DraftStep({ jobId, plan }: { jobId: string; plan: LetterPlan | n
   async function writeDraft(replaceEdits: boolean) {
     setConfirming(false);
     setFailed(null);
-    if (replaceEdits) await text.discard();
+    // An edit not sent yet would land on the new Draft's text: drop it.
+    await text.discard();
     write.mutate(
       { ...settings, replaceEdits },
       {

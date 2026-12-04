@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
-import type { WriteDraftRequest } from "@/lib/letter-plan/draft";
+import type { EditDraftRequest, WriteDraftRequest } from "@/lib/letter-plan/draft";
 import type { DraftSettings } from "@/lib/letter-plan/draft-key";
 import type { FailureKind } from "@/lib/letter-plan/letter-plan";
 import type { LetterPlanResponse } from "@/lib/letter-plan/http";
@@ -43,13 +43,20 @@ export function useWriteDraft(jobId: string) {
   });
 }
 
-/** Saves the user's edit to the Job's Draft. */
+/**
+ * Saves the user's edit to the Draft written at `writtenAt`. If the Draft has
+ * been written again since, it fails with a `DraftError` of kind `conflict`
+ * and the plan is reloaded, showing the newer Draft.
+ */
 export function useEditDraft(jobId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ["letter-plan-draft", "edit", jobId],
-    mutationFn: (text: string) => send(jobId, "PATCH", { text }, "Couldn't save your Draft. Please try again."),
+    mutationFn: (request: EditDraftRequest) => send(jobId, "PATCH", request, "Couldn't save your Draft. Please try again."),
     onSuccess: (data) => queryClient.setQueryData(letterPlanKey(jobId), data),
+    onError: (err) => {
+      if (err instanceof DraftError && err.kind === "conflict") void queryClient.invalidateQueries({ queryKey: letterPlanKey(jobId) });
+    },
   });
 }
 
