@@ -114,14 +114,13 @@ function JobDetailContent({ job }: { job: UserJob }) {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabKey>(() => {
     const last = parseStoredTab(tabStorage.read(lastTabKey(job.id)));
-    // The Match Report as last loaded in this page, else the Job's old field
-    // until the Jobs list says whether the Job's Resume has one.
+    // The Match Report as last loaded in this page, else the Jobs list's rating of it.
     const loaded = queryClient.getQueryData<MatchReportResponse>(matchReportKey(job.id));
     return getOpeningTab({
       requested: initialRequest,
       // A tab closed on this device since doesn't open.
       last: last && openTabs.includes(last) ? last : null,
-      hasMatchReport: loaded ? !!loaded.matchReport : !!job.match_report,
+      hasMatchReport: loaded ? !!loaded.matchReport : !!job.match_rating,
     });
   });
   const matchReportQuery = useMatchReport(job);

@@ -11,11 +11,10 @@ import {
   withTabClosed,
   type TabKey,
 } from "./tabs";
-import type { MatchReport } from "@/lib/match-report/schema";
 
 const emptyJob = {
   match_analysis: null,
-  match_report: null,
+  match_rating: null,
   interview_suggestions: null,
   has_interview_prep: false,
   has_letter_plan: false,
@@ -31,9 +30,9 @@ describe("getTabsWithContent", () => {
     expect(getTabsWithContent({ ...emptyJob, notes: "   ", interview_suggestions: "" })).toEqual([]);
   });
 
-  it("shows the match tab for a structured report without legacy text", () => {
+  it("shows the match tab when the Job's Resume has a Match Report", () => {
     expect(
-      getTabsWithContent({ ...emptyJob, match_report: {} as MatchReport }),
+      getTabsWithContent({ ...emptyJob, match_rating: "weak" }),
     ).toEqual(["match_analysis"]);
   });
 
@@ -45,7 +44,7 @@ describe("getTabsWithContent", () => {
     expect(
       getTabsWithContent({
         match_analysis: "a",
-        match_report: null,
+        match_rating: null,
         interview_suggestions: "i",
         has_interview_prep: false,
         has_letter_plan: true,
