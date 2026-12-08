@@ -30,6 +30,7 @@ export function letterPlanJob(overrides: Partial<LetterPlanJob> = {}): LetterPla
     title: "Product Manager",
     company: "Acme",
     description: "Acme builds payments software.",
+    resumeId: "resume-1",
     matchReport: { report: emptyMatchReport(), generatedAt: "2026-11-02T00:00:00.000Z" },
     ...overrides,
   };

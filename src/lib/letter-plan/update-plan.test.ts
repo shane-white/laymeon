@@ -56,6 +56,16 @@ describe("updatePlan", () => {
     expect(asked).toHaveLength(0);
   });
 
+  it("takes the Match Report of the Resume the Job switched to", async () => {
+    const { deps, job, jobs } = await setup();
+    jobs.set({ ...withReport(job, { requirements: REQUIREMENTS }, RERUN), resumeId: "resume-2" });
+    expect(await updatePlan(deps, "job-1")).toMatchObject({
+      ok: true,
+      earlierVersion: null,
+      plan: { matchReportGeneratedAt: RERUN, matchReportResumeId: "resume-2" },
+    });
+  });
+
   it("leaves a Highlight whose Requirement is gone in place, still marked", async () => {
     const { deps, job, jobs, payments } = await setup();
     jobs.set(withReport(job, { requirements: [REQUIREMENTS[0]] }, RERUN));

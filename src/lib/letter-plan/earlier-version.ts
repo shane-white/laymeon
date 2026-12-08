@@ -1,7 +1,8 @@
 /**
  * Telling when a Letter Plan (and its Draft) is an Earlier version: its Match
- * Report has been rerun since it was made, or a Career Story item behind one
- * of its Highlights has changed or is gone. Only the chosen items count, so a
+ * Report has been rerun since it was made, the Job has switched to another
+ * Resume (whose Match Report, if any, isn't the plan's), or a Career Story item
+ * behind one of its Highlights has changed or is gone. Only the chosen items count, so a
  * Rebuild that leaves them as they were flags nothing.
  */
 import { careerStoryItem, isCurrentItemHash } from "@/lib/profile/career-story-hash";
@@ -28,11 +29,15 @@ function highlightChanges(highlight: LetterPlan["highlights"][number], job: Lett
  * plan has Highlights.
  */
 export function earlierVersion(plan: LetterPlan, job: LetterPlanJob, profile: CareerProfile | null): EarlierVersion | null {
-  const matchReportRerun = plan.matchReportGeneratedAt !== job.matchReport?.generatedAt;
+  // A plan made before its Resume was recorded can only tell that the Match Report changed.
+  const otherResume = plan.matchReportResumeId !== null && plan.matchReportResumeId !== job.resumeId;
+  const matchReportRerun = !otherResume && plan.matchReportGeneratedAt !== job.matchReport?.generatedAt;
   const highlights: EarlierVersion["highlights"] = {};
   for (const highlight of plan.highlights) {
     const changes = highlightChanges(highlight, job, profile);
     if (changes.length > 0) highlights[highlight.id] = changes;
   }
-  return matchReportRerun || Object.keys(highlights).length > 0 ? { matchReportRerun, highlights } : null;
+  return matchReportRerun || otherResume || Object.keys(highlights).length > 0
+    ? { matchReportRerun, otherResume, highlights }
+    : null;
 }

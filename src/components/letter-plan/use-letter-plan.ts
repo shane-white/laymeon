@@ -4,9 +4,8 @@ import { useCallback, useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useProfile } from "@/hooks/use-profile";
-import type { UserJob } from "@/hooks/use-jobs";
-import { matchReportEntry } from "@/lib/jobs/analysis-documents";
 import type { LetterPlanResponse } from "@/lib/letter-plan/http";
+import type { MatchReportResponse } from "@/lib/match-report/http";
 import type { LetterPlanChange } from "@/lib/letter-plan/letter-plan";
 
 /** The query key for a Job's Letter Plan (`user_job_listings.id`). */
@@ -34,24 +33,25 @@ export function useLetterPlan(jobId: string) {
 
 /**
  * The Job's Letter Plan, reloaded when what it's checked against changes, so
- * it says when it's an Earlier version: the Job's Match Report (rerun) or the
- * Career Story (a Rebuild or a User change).
+ * it says when it's an Earlier version: the Job's Match Report (rerun, or
+ * another Resume's after a Resume switch) or the Career Story (a Rebuild or a
+ * User change). `matchReport` is the Job's Match Report as last loaded.
  */
-export function useJobLetterPlan(job: Pick<UserJob, "id" | "analysis_documents">) {
+export function useJobLetterPlan(jobId: string, matchReport: MatchReportResponse | undefined) {
   const queryClient = useQueryClient();
-  const query = useLetterPlan(job.id);
+  const query = useLetterPlan(jobId);
   const { data: careerStory } = useProfile();
   const profile = careerStory?.profile;
   const story = careerStory === undefined ? undefined : `${profile?.builtAt}|${JSON.stringify(profile?.user ?? null)}`;
-  const sources = `${matchReportEntry(job)?.generated_at}|${story ?? ""}`;
+  const sources = `${matchReport?.resume?.id}|${matchReport?.matchReport?.generatedAt}|${story ?? ""}`;
   const last = useRef({ sources, storyLoaded: story !== undefined });
   useEffect(() => {
     const before = last.current;
     last.current = { sources, storyLoaded: story !== undefined };
     // The Career Story finishing its first load isn't a change.
     if (before.sources === sources || !before.storyLoaded) return;
-    void queryClient.invalidateQueries({ queryKey: letterPlanKey(job.id) });
-  }, [sources, story, job.id, queryClient]);
+    void queryClient.invalidateQueries({ queryKey: letterPlanKey(jobId) });
+  }, [sources, story, jobId, queryClient]);
   return query;
 }
 
