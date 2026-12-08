@@ -10,8 +10,9 @@ import {
   type UIMessage,
 } from "ai";
 import { z } from "zod";
-import { formatMatchReportForPrompt } from "@/lib/match-report/format";
-import type { MatchReport } from "@/lib/match-report/schema";
+import { formatMatchReportForChat } from "@/lib/match-report/chat";
+import { matchReportDeps } from "@/lib/match-report/deps";
+import { getMatchReport } from "@/lib/match-report/lifecycle";
 import {
   describeDocument,
   resolveJobResume,
@@ -63,7 +64,6 @@ export async function POST(req: Request) {
     .select(
       `
       id, status, custom_job_title, custom_job_company,
-      match_analysis, match_report,
       interview_suggestions, notes, resume_document_id,
       job_listing:job_listings (
         id, url, extracted_job_title, extracted_company_name, description
@@ -103,6 +103,10 @@ export async function POST(req: Request) {
     console.error("Failed to load the Interview Prep for chat", err);
   }
 
+  // The Match Report for the Job's Resume. Left out if it couldn't be loaded.
+  const matchReport = await getMatchReport(matchReportDeps(supabase, user.id), userJobId);
+  if (!matchReport.ok) console.error("Failed to load the Match Report for chat", matchReport.kind);
+
   // The Letter Plan and its Draft, read only. Left out if they couldn't be loaded.
   const letterPlan = await getLetterPlan(letterPlanDeps(supabase, user.id), userJobId);
   if (!letterPlan.ok) console.error("Failed to load the Letter Plan for chat", letterPlan.kind);
@@ -129,10 +133,8 @@ export async function POST(req: Request) {
 ## Job Description
 ${listing.description || "No description available."}`;
 
-  if (userJob.match_report) {
-    systemPrompt += `\n\n## Existing Match Report\n${formatMatchReportForPrompt(userJob.match_report as MatchReport)}`;
-  } else if (userJob.match_analysis) {
-    systemPrompt += `\n\n## Existing Match Analysis\n${userJob.match_analysis}`;
+  if (matchReport.ok) {
+    systemPrompt += `\n\n${formatMatchReportForChat(matchReport)}`;
   }
   if (letterPlan.ok) {
     systemPrompt += `\n\n${formatLetterPlanForChat(letterPlan)}`;
