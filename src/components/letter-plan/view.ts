@@ -145,22 +145,36 @@ export function highlightRows(plan: LetterPlan, earlierVersion: EarlierVersion |
   return [...chosenRows, ...candidateRows];
 }
 
+/** The Job's Match Report as the tab last loaded it: when it was made, and from which Resume. */
+export interface TabMatchReport {
+  generatedAt: string;
+  resumeId: string;
+}
+
 /**
  * Whether the tab should write the Highlight candidates: `first` when there
- * are none yet, `again` once (keeping the chosen Highlights) when they were
- * written from a Match Report other than the Job's now (it was rerun, the Job
- * switched Resume, or it switched back after they were written again), else
- * null. `matchReportGeneratedAt` is the Job's current Match Report's.
+ * are none yet, `again` once (keeping the chosen Highlights) after the Match
+ * Report is rerun for the plan's Resume, else null. Never after a Resume
+ * switch, or switching back: each write is a Claude call, and the candidates
+ * would come from another Resume's Match Report than the plan's. Nothing
+ * while the Job has no Match Report. `matchReport` is the Job's, as last loaded.
  */
 export function candidatesToWrite({
   plan,
+  earlierVersion,
   startBlocker,
-  matchReportGeneratedAt,
-}: Pick<LetterPlanState, "plan" | "startBlocker"> & { matchReportGeneratedAt: string }): "first" | "again" | null {
-  if (startBlocker) return null;
+  matchReport,
+}: Pick<LetterPlanState, "plan" | "earlierVersion" | "startBlocker"> & { matchReport: TabMatchReport | null }):
+  | "first"
+  | "again"
+  | null {
+  if (startBlocker || !matchReport) return null;
   if (!plan?.options.candidates) return "first";
+  if (!earlierVersion?.matchReportRerun) return null;
+  // The plan's state can be from before a Resume switch the Match Report has already caught up with.
+  if (plan.matchReportResumeId !== null && plan.matchReportResumeId !== matchReport.resumeId) return null;
   const writtenFrom = plan.options.candidatesFrom ?? plan.matchReportGeneratedAt;
-  return writtenFrom === matchReportGeneratedAt ? null : "again";
+  return writtenFrom === matchReport.generatedAt ? null : "again";
 }
 
 /** A write the tab asks for on its own, without the user asking. */
@@ -173,7 +187,7 @@ export interface AutoWrite {
 
 /**
  * What the tab writes on its own now: the Highlight candidates when the plan
- * has none, and once more after the Job's Match Report changes (see
+ * has none, and once more after the Match Report is rerun (see
  * `candidatesToWrite`); reasons for Why this company the first time its step
  * opens; and Angles when their step opens with enough Highlights and none
  * written from them (once per set of Highlights).
@@ -181,13 +195,14 @@ export interface AutoWrite {
 export function autoWrites({
   step,
   plan,
+  earlierVersion,
   startBlocker,
-  matchReportGeneratedAt,
-}: Pick<LetterPlanState, "plan" | "startBlocker"> & { step: Step; matchReportGeneratedAt: string }): AutoWrite[] {
+  matchReport,
+}: Pick<LetterPlanState, "plan" | "earlierVersion" | "startBlocker"> & { step: Step; matchReport: TabMatchReport | null }): AutoWrite[] {
   const writes: AutoWrite[] = [];
-  const candidates = candidatesToWrite({ plan, startBlocker, matchReportGeneratedAt });
-  if (candidates) {
-    writes.push({ request: "candidates", again: candidates === "again", attempt: `candidates|${candidates}|${matchReportGeneratedAt}` });
+  const candidates = candidatesToWrite({ plan, earlierVersion, startBlocker, matchReport });
+  if (candidates && matchReport) {
+    writes.push({ request: "candidates", again: candidates === "again", attempt: `candidates|${candidates}|${matchReport.generatedAt}` });
   }
   if (step === "why_this_company" && !plan?.options.whyThisCompany) {
     writes.push({ request: "why-this-company", again: false, attempt: "why-this-company" });

@@ -225,10 +225,18 @@ function GuidedSteps({ job, data, matchReport }: { job: CoverLetterJob; data: Le
   const writingCandidates = useIsMutating({ mutationKey: letterPlanRequestKey(job.id, "candidates") }) > 0;
   const suggestingWhy = useIsMutating({ mutationKey: letterPlanRequestKey(job.id, "why-this-company") }) > 0;
   const suggestingAngles = useIsMutating({ mutationKey: letterPlanRequestKey(job.id, "angles") }) > 0;
-  const generatedAt = matchReport.matchReport?.generatedAt ?? "";
+  const generatedAt = matchReport.matchReport?.generatedAt;
+  const reportResumeId = matchReport.matchReport?.resumeId;
   const writes = useMemo(
-    () => autoWrites({ step, plan, startBlocker, matchReportGeneratedAt: generatedAt }),
-    [step, plan, startBlocker, generatedAt],
+    () =>
+      autoWrites({
+        step,
+        plan,
+        earlierVersion,
+        startBlocker,
+        matchReport: generatedAt && reportResumeId ? { generatedAt, resumeId: reportResumeId } : null,
+      }),
+    [step, plan, earlierVersion, startBlocker, generatedAt, reportResumeId],
   );
   const tried = useRef(new Set<string>());
   const { mutate: mutateCandidates } = writeCandidates;
