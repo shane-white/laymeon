@@ -53,20 +53,20 @@ export async function GET() {
   }
 
   // The list carries each Job's Match Report rating, for the Job's Resume; the report is fetched on its own.
+  // Without the ratings the list still loads, unrated.
   const rated = await matchReportRatings(
     matchReportDeps(supabase, user.id),
     data.map((job) => job.id),
   );
-  if (!rated.ok) {
-    return NextResponse.json({ error: rated.message, kind: rated.kind }, { status: 500 });
-  }
+  if (!rated.ok) console.error(`Sending the Jobs list unrated: ${rated.message}`);
+  const ratings = rated.ok ? rated.ratings : {};
 
   // The Interview Prep and Letter Plan are fetched on their own; the list only says whether there is one.
   // PostgREST embeds a one-to-one table as an object or null (an array if it can't tell).
   const exists = (embedded: unknown) => (Array.isArray(embedded) ? embedded.length > 0 : !!embedded);
   const jobs = data.map(({ interview_preps, letter_plans, ...job }) => ({
     ...job,
-    match_rating: rated.ratings[job.id] ?? null,
+    match_rating: ratings[job.id] ?? null,
     has_interview_prep: exists(interview_preps),
     has_letter_plan: exists(letter_plans),
   }));

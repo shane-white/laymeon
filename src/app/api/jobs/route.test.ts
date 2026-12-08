@@ -77,4 +77,19 @@ describe("GET /api/jobs", () => {
     ]);
     expect(jobs[0]).toMatchObject({ has_interview_prep: false, has_letter_plan: false });
   });
+
+  it("still sends the Jobs, unrated, when the ratings can't be loaded", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(matchReportDeps).mockReturnValue(memoryDeps({ resumes: memoryResumes(new Error("down")) }));
+    signIn({ id: "u1" }, [row("job-1"), row("job-2")]);
+    const response = await GET();
+    expect(response.status).toBe(200);
+    const jobs = await response.json();
+    expect(jobs.map((j: { id: string; match_rating: unknown }) => [j.id, j.match_rating])).toEqual([
+      ["job-1", null],
+      ["job-2", null],
+    ]);
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
+  });
 });
