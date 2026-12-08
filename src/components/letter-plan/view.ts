@@ -210,7 +210,7 @@ export function earlierVersionNotice(earlierVersion: EarlierVersion): string {
   const changed = Object.keys(earlierVersion.highlights).length;
   const highlights = `${COUNTS[changed] ?? changed} of your Highlights`;
   const andHighlights = changed > 0 ? `, and ${highlights} changed` : "";
-  const why = earlierVersion.otherResume
+  const why = earlierVersion.resumeSwitched
     ? `This plan was made from another Resume's Match Report: this Job has switched Resume since${andHighlights}.`
     : earlierVersion.matchReportRerun
       ? `The Match Report was run again since you made this plan${andHighlights}.`
@@ -227,7 +227,7 @@ export function earlierVersionNotice(earlierVersion: EarlierVersion): string {
 export function canUpdatePlan(earlierVersion: EarlierVersion): boolean {
   return (
     earlierVersion.matchReportRerun ||
-    earlierVersion.otherResume ||
+    earlierVersion.resumeSwitched ||
     Object.values(earlierVersion.highlights).some((changes) => changes.includes("item_changed") || changes.includes("item_gone"))
   );
 }

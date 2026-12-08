@@ -95,7 +95,7 @@ describe("formatLetterPlanForChat", () => {
   it("says when the plan is an Earlier version, and why", () => {
     const text = formatLetterPlanForChat({
       plan: plan(),
-      earlierVersion: { matchReportRerun: true, otherResume: false, highlights: { h1: ["item_changed"], h2: ["item_gone", "requirement_gone"] } },
+      earlierVersion: { matchReportRerun: true, resumeSwitched: false, highlights: { h1: ["item_changed"], h2: ["item_gone", "requirement_gone"] } },
     });
 
     expect(text).toContain("This Letter Plan (and its Draft) is an Earlier version:");
@@ -107,7 +107,7 @@ describe("formatLetterPlanForChat", () => {
   });
 
   it("says when the plan was made from another Resume's Match Report", () => {
-    const text = formatLetterPlanForChat({ plan: plan(), earlierVersion: { matchReportRerun: false, otherResume: true, highlights: {} } });
+    const text = formatLetterPlanForChat({ plan: plan(), earlierVersion: { matchReportRerun: false, resumeSwitched: true, highlights: {} } });
 
     expect(text).toContain("- The Job has switched Resume since the plan was made, so the plan was made from another Resume's Match Report.");
     expect(text).not.toContain("rerun");

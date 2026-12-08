@@ -380,7 +380,7 @@ export interface EarlierVersion {
    * The Job has switched Resume since the plan was made, so its Match Report
    * (if any) is another Resume's than the plan's. Switching back clears it.
    */
-  otherResume: boolean;
+  resumeSwitched: boolean;
   /** The Highlights that differ, by ID; the ones left out are as they were. */
   highlights: Record<string, HighlightChange[]>;
 }

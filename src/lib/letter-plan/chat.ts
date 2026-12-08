@@ -31,7 +31,7 @@ function earlierVersionBlock(earlier: EarlierVersion | null): string[] {
   if (!earlier) return [];
   const lines = ["This Letter Plan (and its Draft) is an Earlier version:"];
   if (earlier.matchReportRerun) lines.push("- The Match Report has been rerun since the plan was made.");
-  if (earlier.otherResume) {
+  if (earlier.resumeSwitched) {
     lines.push("- The Job has switched Resume since the plan was made, so the plan was made from another Resume's Match Report.");
   }
   if (Object.keys(earlier.highlights).length) {

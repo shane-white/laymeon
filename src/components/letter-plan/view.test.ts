@@ -123,7 +123,7 @@ describe("highlightRows", () => {
         highlights: [highlight("h1", "old", "SQL")],
         options: { ...NO_OPTIONS, candidates: [candidate("sql", "SQL")] },
       }),
-      { matchReportRerun: true, otherResume: false, highlights: { h1: ["item_gone", "requirement_gone"] } },
+      { matchReportRerun: true, resumeSwitched: false, highlights: { h1: ["item_gone", "requirement_gone"] } },
     );
     expect(rows.map((r) => [r.key, r.highlightId, r.changes])).toEqual([
       ["old", "h1", ["item_gone", "requirement_gone"]],
@@ -167,14 +167,14 @@ describe("candidatesToWrite", () => {
   });
 
   it("writes them again once the Match Report is rerun", () => {
-    const rerun = { earlierVersion: { matchReportRerun: true, otherResume: false, highlights: {} }, startBlocker: null, matchReportGeneratedAt: RERUN };
+    const rerun = { earlierVersion: { matchReportRerun: true, resumeSwitched: false, highlights: {} }, startBlocker: null, matchReportGeneratedAt: RERUN };
     expect(candidatesToWrite({ ...rerun, plan: plan({ options: { ...NO_OPTIONS, candidates: [], candidatesFrom: REPORT } }) })).toBe("again");
     // Written before it was recorded which report they came from: they're from the plan's.
     expect(candidatesToWrite({ ...rerun, plan: plan({ options: { ...NO_OPTIONS, candidates: [] } }) })).toBe("again");
   });
 
   it("writes them again once the Job switches Resume", () => {
-    const switched = { earlierVersion: { matchReportRerun: false, otherResume: true, highlights: {} }, startBlocker: null, matchReportGeneratedAt: RERUN };
+    const switched = { earlierVersion: { matchReportRerun: false, resumeSwitched: true, highlights: {} }, startBlocker: null, matchReportGeneratedAt: RERUN };
     expect(candidatesToWrite({ ...switched, plan: plan({ options: { ...NO_OPTIONS, candidates: [], candidatesFrom: REPORT } }) })).toBe("again");
   });
 
@@ -184,7 +184,7 @@ describe("candidatesToWrite", () => {
   });
 
   it("doesn't write them again once they're from the rerun report", () => {
-    const rerun = { earlierVersion: { matchReportRerun: true, otherResume: false, highlights: {} }, startBlocker: null, matchReportGeneratedAt: RERUN };
+    const rerun = { earlierVersion: { matchReportRerun: true, resumeSwitched: false, highlights: {} }, startBlocker: null, matchReportGeneratedAt: RERUN };
     expect(candidatesToWrite({ ...rerun, plan: plan({ options: { ...NO_OPTIONS, candidates: [], candidatesFrom: RERUN } }) })).toBeNull();
   });
 });
@@ -200,7 +200,7 @@ describe("what the tab writes on its own", () => {
   });
 
   it("writes them again once the Match Report is rerun", () => {
-    const rerun = { earlierVersion: { matchReportRerun: true, otherResume: false, highlights: {} }, startBlocker: null, matchReportGeneratedAt: RERUN };
+    const rerun = { earlierVersion: { matchReportRerun: true, resumeSwitched: false, highlights: {} }, startBlocker: null, matchReportGeneratedAt: RERUN };
     expect(requests(autoWrites({ ...rerun, step: "highlights", plan: withCandidates() }))).toEqual(["candidates again"]);
   });
 
@@ -239,41 +239,41 @@ describe("what the tab writes on its own", () => {
 
 describe("Update the plan", () => {
   it("is offered while updating would change something: a rerun Match Report, or a Highlight's item changed or gone", () => {
-    expect(canUpdatePlan({ matchReportRerun: true, otherResume: false, highlights: {} })).toBe(true);
-    expect(canUpdatePlan({ matchReportRerun: false, otherResume: false, highlights: { h1: ["item_changed"] } })).toBe(true);
-    expect(canUpdatePlan({ matchReportRerun: false, otherResume: false, highlights: { h1: ["item_gone"] } })).toBe(true);
+    expect(canUpdatePlan({ matchReportRerun: true, resumeSwitched: false, highlights: {} })).toBe(true);
+    expect(canUpdatePlan({ matchReportRerun: false, resumeSwitched: false, highlights: { h1: ["item_changed"] } })).toBe(true);
+    expect(canUpdatePlan({ matchReportRerun: false, resumeSwitched: false, highlights: { h1: ["item_gone"] } })).toBe(true);
   });
 
   it("is offered once the Job switches Resume", () => {
-    expect(canUpdatePlan({ matchReportRerun: false, otherResume: true, highlights: {} })).toBe(true);
+    expect(canUpdatePlan({ matchReportRerun: false, resumeSwitched: true, highlights: {} })).toBe(true);
   });
 
   it("isn't offered when only the user can fix what's left: a Requirement the Match Report no longer lists", () => {
-    expect(canUpdatePlan({ matchReportRerun: false, otherResume: false, highlights: { h1: ["requirement_gone"] } })).toBe(false);
+    expect(canUpdatePlan({ matchReportRerun: false, resumeSwitched: false, highlights: { h1: ["requirement_gone"] } })).toBe(false);
   });
 });
 
 describe("earlierVersionNotice", () => {
   it("says the plan was made from another Resume's Match Report once the Job switches Resume", () => {
-    expect(earlierVersionNotice({ matchReportRerun: false, otherResume: true, highlights: {} })).toBe(
+    expect(earlierVersionNotice({ matchReportRerun: false, resumeSwitched: true, highlights: {} })).toBe(
       "This plan was made from another Resume's Match Report: this Job has switched Resume since. Your choices are kept; change what you need.",
     );
-    expect(earlierVersionNotice({ matchReportRerun: false, otherResume: true, highlights: { h1: ["requirement_gone"] } })).toBe(
+    expect(earlierVersionNotice({ matchReportRerun: false, resumeSwitched: true, highlights: { h1: ["requirement_gone"] } })).toBe(
       "This plan was made from another Resume's Match Report: this Job has switched Resume since, and one of your Highlights changed. Your choices are kept; change what you need.",
     );
   });
 
   it("says the Match Report was run again", () => {
-    expect(earlierVersionNotice({ matchReportRerun: true, otherResume: false, highlights: {} })).toBe(
+    expect(earlierVersionNotice({ matchReportRerun: true, resumeSwitched: false, highlights: {} })).toBe(
       "The Match Report was run again since you made this plan. Your choices are kept; change what you need.",
     );
   });
 
   it("counts the Highlights whose Career Story item or Requirement changed", () => {
-    expect(earlierVersionNotice({ matchReportRerun: false, otherResume: false, highlights: { h1: ["item_changed"] } })).toBe(
+    expect(earlierVersionNotice({ matchReportRerun: false, resumeSwitched: false, highlights: { h1: ["item_changed"] } })).toBe(
       "One of your Highlights changed since you chose it. Your choices are kept; change what you need.",
     );
-    expect(earlierVersionNotice({ matchReportRerun: true, otherResume: false, highlights: { h1: ["item_gone"], h2: ["requirement_gone"] } })).toBe(
+    expect(earlierVersionNotice({ matchReportRerun: true, resumeSwitched: false, highlights: { h1: ["item_gone"], h2: ["requirement_gone"] } })).toBe(
       "The Match Report was run again since you made this plan, and two of your Highlights changed. Your choices are kept; change what you need.",
     );
   });
