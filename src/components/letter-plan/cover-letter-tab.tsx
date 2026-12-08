@@ -9,9 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WARNING_PANEL } from "@/components/status-colors";
 import type { UserJob } from "@/hooks/use-jobs";
-import { matchReportEntry } from "@/lib/jobs/analysis-documents";
+import { useMatchReport } from "@/hooks/use-match-report";
 import { anglesAreCurrent } from "@/lib/letter-plan/angles-current";
 import type { LetterPlanResponse } from "@/lib/letter-plan/http";
+import type { MatchReportResponse } from "@/lib/match-report/http";
 import {
   MAX_ANGLE_LENGTH,
   MAX_WHY_THIS_COMPANY_LENGTH,
@@ -48,7 +49,7 @@ import {
 } from "./view";
 
 /** What the Cover Letter tab needs of the Job: its Match Report, and when it was made. */
-export type CoverLetterJob = Pick<UserJob, "id" | "analysis_documents" | "match_report">;
+export type CoverLetterJob = Pick<UserJob, "id">;
 
 function Centered({ children }: { children: ReactNode }) {
   return <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">{children}</div>;
@@ -206,7 +207,7 @@ function StepHeaders({ step, choices, onOpen }: { step: Step; choices: PlanChoic
 }
 
 /** The Letter Plan as guided steps: Highlights, Why this company, Angle, then the (optional) Draft. */
-function GuidedSteps({ job, data }: { job: CoverLetterJob; data: LetterPlanResponse }) {
+function GuidedSteps({ job, data, matchReport }: { job: CoverLetterJob; data: LetterPlanResponse; matchReport: MatchReportResponse }) {
   const { plan, earlierVersion, startBlocker, company } = data;
   const change = useChangeLetterPlan(job.id);
   const updatePlan = useUpdatePlan(job.id);
@@ -224,10 +225,10 @@ function GuidedSteps({ job, data }: { job: CoverLetterJob; data: LetterPlanRespo
   const writingCandidates = useIsMutating({ mutationKey: letterPlanRequestKey(job.id, "candidates") }) > 0;
   const suggestingWhy = useIsMutating({ mutationKey: letterPlanRequestKey(job.id, "why-this-company") }) > 0;
   const suggestingAngles = useIsMutating({ mutationKey: letterPlanRequestKey(job.id, "angles") }) > 0;
-  const generatedAt = matchReportEntry(job)?.generated_at ?? "";
+  const generatedAt = matchReport.matchReport?.generatedAt ?? "";
   const writes = useMemo(
-    () => autoWrites({ step, plan, earlierVersion, startBlocker, matchReportGeneratedAt: generatedAt }),
-    [step, plan, earlierVersion, startBlocker, generatedAt],
+    () => autoWrites({ step, plan, startBlocker, matchReportGeneratedAt: generatedAt }),
+    [step, plan, startBlocker, generatedAt],
   );
   const tried = useRef(new Set<string>());
   const { mutate: mutateCandidates } = writeCandidates;
@@ -312,7 +313,7 @@ function GuidedSteps({ job, data }: { job: CoverLetterJob; data: LetterPlanRespo
                 <AddSomethingNew
                   jobId={job.id}
                   plan={plan}
-                  requirements={job.match_report?.requirements ?? []}
+                  requirements={matchReport.matchReport?.report.requirements ?? []}
                   onChange={(c) => void change(c)}
                 />
               }
@@ -396,9 +397,10 @@ export function CoverLetterTab({
   matchReportRunning: boolean;
   onRunMatchReport: () => void;
 }) {
-  const query = useJobLetterPlan(job);
+  const matchReport = useMatchReport(job.id);
+  const query = useJobLetterPlan(job.id, matchReport.data);
 
-  if (query.isPending) {
+  if (query.isPending || matchReport.isPending) {
     return (
       <div className="flex flex-col gap-3 px-6 py-6" aria-busy>
         <Skeleton className="h-6 w-1/3" />
@@ -409,11 +411,12 @@ export function CoverLetterTab({
     );
   }
 
-  if (query.isError) {
+  if (query.isError || matchReport.isError) {
+    const failed = query.isError ? query : matchReport;
     return (
       <Centered>
-        <p className="text-sm text-muted-foreground">{query.error.message}</p>
-        <Button variant="outline" onClick={() => query.refetch()}>
+        <p className="text-sm text-muted-foreground">{failed.error?.message}</p>
+        <Button variant="outline" onClick={() => failed.refetch()}>
           Try again
         </Button>
       </Centered>
@@ -424,5 +427,5 @@ export function CoverLetterTab({
     return <NoMatchReport hasResume={hasResume} running={matchReportRunning} onRun={onRunMatchReport} />;
   }
 
-  return <GuidedSteps job={job} data={query.data} />;
+  return <GuidedSteps job={job} data={query.data} matchReport={matchReport.data} />;
 }

@@ -148,18 +148,17 @@ export function highlightRows(plan: LetterPlan, earlierVersion: EarlierVersion |
 /**
  * Whether the tab should write the Highlight candidates: `first` when there
  * are none yet, `again` once (keeping the chosen Highlights) when they were
- * written from a Match Report that has since been rerun, else null.
- * `matchReportGeneratedAt` is the Job's current Match Report's.
+ * written from a Match Report other than the Job's now (it was rerun, the Job
+ * switched Resume, or it switched back after they were written again), else
+ * null. `matchReportGeneratedAt` is the Job's current Match Report's.
  */
 export function candidatesToWrite({
   plan,
-  earlierVersion,
   startBlocker,
   matchReportGeneratedAt,
-}: Pick<LetterPlanState, "plan" | "earlierVersion" | "startBlocker"> & { matchReportGeneratedAt: string }): "first" | "again" | null {
+}: Pick<LetterPlanState, "plan" | "startBlocker"> & { matchReportGeneratedAt: string }): "first" | "again" | null {
   if (startBlocker) return null;
   if (!plan?.options.candidates) return "first";
-  if (!earlierVersion?.matchReportRerun) return null;
   const writtenFrom = plan.options.candidatesFrom ?? plan.matchReportGeneratedAt;
   return writtenFrom === matchReportGeneratedAt ? null : "again";
 }
@@ -174,7 +173,7 @@ export interface AutoWrite {
 
 /**
  * What the tab writes on its own now: the Highlight candidates when the plan
- * has none, and once more after the Match Report is rerun (see
+ * has none, and once more after the Job's Match Report changes (see
  * `candidatesToWrite`); reasons for Why this company the first time its step
  * opens; and Angles when their step opens with enough Highlights and none
  * written from them (once per set of Highlights).
@@ -182,12 +181,11 @@ export interface AutoWrite {
 export function autoWrites({
   step,
   plan,
-  earlierVersion,
   startBlocker,
   matchReportGeneratedAt,
-}: Pick<LetterPlanState, "plan" | "earlierVersion" | "startBlocker"> & { step: Step; matchReportGeneratedAt: string }): AutoWrite[] {
+}: Pick<LetterPlanState, "plan" | "startBlocker"> & { step: Step; matchReportGeneratedAt: string }): AutoWrite[] {
   const writes: AutoWrite[] = [];
-  const candidates = candidatesToWrite({ plan, earlierVersion, startBlocker, matchReportGeneratedAt });
+  const candidates = candidatesToWrite({ plan, startBlocker, matchReportGeneratedAt });
   if (candidates) {
     writes.push({ request: "candidates", again: candidates === "again", attempt: `candidates|${candidates}|${matchReportGeneratedAt}` });
   }
@@ -211,9 +209,12 @@ const COUNTS = ["", "one", "two", "three"];
 export function earlierVersionNotice(earlierVersion: EarlierVersion): string {
   const changed = Object.keys(earlierVersion.highlights).length;
   const highlights = `${COUNTS[changed] ?? changed} of your Highlights`;
-  const why = earlierVersion.matchReportRerun
-    ? `The Match Report was run again since you made this plan${changed > 0 ? `, and ${highlights} changed` : ""}.`
-    : `${highlights[0].toUpperCase()}${highlights.slice(1)} changed since you chose ${changed === 1 ? "it" : "them"}.`;
+  const andHighlights = changed > 0 ? `, and ${highlights} changed` : "";
+  const why = earlierVersion.otherResume
+    ? `This plan was made from another Resume's Match Report: this Job has switched Resume since${andHighlights}.`
+    : earlierVersion.matchReportRerun
+      ? `The Match Report was run again since you made this plan${andHighlights}.`
+      : `${highlights[0].toUpperCase()}${highlights.slice(1)} changed since you chose ${changed === 1 ? "it" : "them"}.`;
   return `${why} Your choices are kept; change what you need.`;
 }
 
@@ -226,6 +227,7 @@ export function earlierVersionNotice(earlierVersion: EarlierVersion): string {
 export function canUpdatePlan(earlierVersion: EarlierVersion): boolean {
   return (
     earlierVersion.matchReportRerun ||
+    earlierVersion.otherResume ||
     Object.values(earlierVersion.highlights).some((changes) => changes.includes("item_changed") || changes.includes("item_gone"))
   );
 }

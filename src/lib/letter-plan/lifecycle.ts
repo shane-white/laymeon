@@ -91,6 +91,7 @@ async function findOrMakePlan(deps: LetterPlanDeps, job: LetterPlanJob): Promise
       jobId: job.id,
       version: LETTER_PLAN_VERSION,
       matchReportGeneratedAt: job.matchReport!.generatedAt,
+      matchReportResumeId: job.resumeId,
       highlights: [],
       pendingHighlights: [],
       whyThisCompany: null,

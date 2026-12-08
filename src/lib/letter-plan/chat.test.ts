@@ -17,6 +17,7 @@ function plan(overrides: Partial<LetterPlan> = {}): LetterPlan {
     jobId: "job-1",
     version: 1,
     matchReportGeneratedAt: "2026-11-02T00:00:00.000Z",
+    matchReportResumeId: "resume-1",
     highlights: [
       highlight("h1", "SQL · 4 yrs", "SQL: 4 years writing reporting queries", "Strong SQL"),
       highlight("h2", "Led a launch", "Led the checkout redesign, +12% conversion", "Shipped customer-facing products"),
@@ -94,15 +95,22 @@ describe("formatLetterPlanForChat", () => {
   it("says when the plan is an Earlier version, and why", () => {
     const text = formatLetterPlanForChat({
       plan: plan(),
-      earlierVersion: { matchReportRerun: true, highlights: { h1: ["item_changed"], h2: ["item_gone", "requirement_gone"] } },
+      earlierVersion: { matchReportRerun: true, otherResume: false, highlights: { h1: ["item_changed"], h2: ["item_gone", "requirement_gone"] } },
     });
 
     expect(text).toContain("This Letter Plan (and its Draft) is an Earlier version:");
     expect(text).toContain("- The Match Report has been rerun since the plan was made.");
     expect(text).toContain("1. SQL: 4 years writing reporting queries [Earlier version: its Career Story item has changed since]");
     expect(text).toContain(
-      "2. Led the checkout redesign, +12% conversion [Earlier version: its Career Story item is gone; the rerun Match Report no longer has its Requirement]",
+      "2. Led the checkout redesign, +12% conversion [Earlier version: its Career Story item is gone; the Match Report no longer has its Requirement]",
     );
+  });
+
+  it("says when the plan was made from another Resume's Match Report", () => {
+    const text = formatLetterPlanForChat({ plan: plan(), earlierVersion: { matchReportRerun: false, otherResume: true, highlights: {} } });
+
+    expect(text).toContain("- The Job has switched Resume since the plan was made, so the plan was made from another Resume's Match Report.");
+    expect(text).not.toContain("rerun");
   });
 
   it("doesn't call a current plan an Earlier version", () => {

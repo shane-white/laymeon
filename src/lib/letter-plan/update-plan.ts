@@ -1,6 +1,6 @@
 /**
  * "Update the plan": the way out of an Earlier version. The plan takes the
- * Job's current Match Report, and each Highlight whose Career Story item and
+ * Job's current Match Report (the one for the Job's Resume now), and each Highlight whose Career Story item and
  * Requirement are both still there is copied in again as it is now. A
  * Highlight whose item or Requirement is gone stays, marked, for the user to
  * replace; if an item is gone, the Highlight candidates are written again so
@@ -36,6 +36,7 @@ export async function updatePlan(deps: HighlightCandidateDeps, jobId: string): P
     });
     return {
       matchReportGeneratedAt: job.matchReport.generatedAt,
+      matchReportResumeId: job.resumeId,
       highlights,
       // Candidates kept without where they're from were written from the plan's own Match Report: keep saying so.
       ...(plan.options.candidates &&
