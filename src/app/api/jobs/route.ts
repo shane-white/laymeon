@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { extractJobFromUrl, extractJobFromText } from "@/lib/ai/extract-job";
 import { toJobListingRow } from "@/lib/jobs/listing";
+import { matchReportDeps } from "@/lib/match-report/deps";
+import { matchReportRatings } from "@/lib/match-report/lifecycle";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function GET() {
@@ -22,7 +24,6 @@ export async function GET() {
       custom_job_title,
       custom_job_company,
       match_analysis,
-      match_report,
       match_report_seen_at,
       interview_suggestions,
       notes,
@@ -54,11 +55,21 @@ export async function GET() {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  // The list carries each Job's Match Report rating, for the Job's Resume; the report is fetched on its own.
+  const rated = await matchReportRatings(
+    matchReportDeps(supabase, user.id),
+    data.map((job) => job.id),
+  );
+  if (!rated.ok) {
+    return NextResponse.json({ error: rated.message, kind: rated.kind }, { status: 500 });
+  }
+
   // The Interview Prep and Letter Plan are fetched on their own; the list only says whether there is one.
   // PostgREST embeds a one-to-one table as an object or null (an array if it can't tell).
   const exists = (embedded: unknown) => (Array.isArray(embedded) ? embedded.length > 0 : !!embedded);
   const jobs = data.map(({ interview_preps, letter_plans, ...job }) => ({
     ...job,
+    match_rating: rated.ratings[job.id] ?? null,
     has_interview_prep: exists(interview_preps),
     has_letter_plan: exists(letter_plans),
   }));

@@ -1,7 +1,6 @@
 import type { UserJob } from "@/hooks/use-jobs";
 import { displayCompany, displayTitle } from "@/lib/jobs/display";
 import { compareSortOrder } from "@/lib/jobs/sort-order";
-import { overallLabelOf } from "@/lib/match-report/label";
 
 export const SORT_STORAGE_KEY = "job-sort";
 
@@ -43,7 +42,7 @@ type SortableJob = Pick<
   | "sort_order"
   | "created_at"
   | "status"
-  | "match_report"
+  | "match_rating"
   | "custom_job_title"
   | "custom_job_company"
 > & {
@@ -70,10 +69,6 @@ function compareNullable<T>(
 
 const rank = (map: Record<string, number>, key: string | undefined) =>
   key !== undefined && key in map ? map[key] : null;
-
-/** Reports saved under older rules get the current label, from their saved ratings. */
-const matchLabel = (job: SortableJob) =>
-  job.match_report?.overall ? overallLabelOf(job.match_report) : undefined;
 
 function comparatorFor(
   sort: JobSort,
@@ -104,8 +99,8 @@ function comparatorFor(
     case "match":
       return (a, b) =>
         compareNullable(
-          rank(MATCH_RANK, matchLabel(a)),
-          rank(MATCH_RANK, matchLabel(b)),
+          rank(MATCH_RANK, a.match_rating ?? undefined),
+          rank(MATCH_RANK, b.match_rating ?? undefined),
           (x, y) => x - y,
         );
   }
