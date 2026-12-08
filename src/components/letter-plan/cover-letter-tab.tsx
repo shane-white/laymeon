@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WARNING_PANEL } from "@/components/status-colors";
 import type { UserJob } from "@/hooks/use-jobs";
-import { useMatchReport } from "@/hooks/use-match-report";
+import { useMatchReport } from "@/components/jobs/use-match-report";
 import { anglesAreCurrent } from "@/lib/letter-plan/angles-current";
 import type { LetterPlanResponse } from "@/lib/letter-plan/http";
 import type { MatchReportResponse } from "@/lib/match-report/http";
@@ -48,8 +48,8 @@ import {
   type Step,
 } from "./view";
 
-/** What the Cover Letter tab needs of the Job: its Match Report, and when it was made. */
-export type CoverLetterJob = Pick<UserJob, "id">;
+/** What the Cover Letter tab needs of the Job: its id, and its Resume (the Match Report follows it). */
+export type CoverLetterJob = Pick<UserJob, "id" | "resume_document_id">;
 
 function Centered({ children }: { children: ReactNode }) {
   return <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">{children}</div>;
@@ -397,7 +397,7 @@ export function CoverLetterTab({
   matchReportRunning: boolean;
   onRunMatchReport: () => void;
 }) {
-  const matchReport = useMatchReport(job.id);
+  const matchReport = useMatchReport(job);
   const query = useJobLetterPlan(job.id, matchReport.data);
 
   if (query.isPending || matchReport.isPending) {
