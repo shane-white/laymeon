@@ -43,7 +43,7 @@ export const EXTRA_TAB_INFO: Record<ExtraTabKey, { label: string; description: s
 
 /**
  * How a Stop's state reads: its word, the tone of its symbol, and what the
- * marker shows. `busy` spins; `attention` is an Earlier version, another Resume, or failed.
+ * marker shows. `busy` spins; `attention` is an Earlier version or failed.
  */
 interface StopStatus {
   text: string;
@@ -61,12 +61,9 @@ const RATING: Record<OverallLabel, { text: string; tone: Tone; fill: RatingFill 
   weak: { text: "Weak", tone: "absent", fill: "empty" },
 };
 
-/**
- * A Match Report or Suggestions that no longer match the Job's Resume: an
- * Earlier version, or made from another Resume. `detail` says what changed.
- */
-function freshnessStatus(kind: "earlier_version" | "other_resume", detail: string): StopStatus {
-  return { text: kind === "earlier_version" ? "Earlier version" : "Other Resume", detail, tone: "partial", marker: "attention" };
+/** A Match Report or Suggestions that are an Earlier version. `detail` says what changed. */
+function earlierVersionStatus(detail: string): StopStatus {
+  return { text: "Earlier version", detail, tone: "partial", marker: "attention" };
 }
 
 function matchStatus(state: MatchState): StopStatus {
@@ -84,9 +81,7 @@ function matchStatus(state: MatchState): StopStatus {
       return { text: r.text, detail: `${r.text} match`, tone: r.tone, dot: r.fill, marker: "done" };
     }
     case "earlier_version":
-      return freshnessStatus(state.kind, "Your Resume has changed since this report was made.");
-    case "other_resume":
-      return freshnessStatus(state.kind, "Made from another Resume than the one this Job uses now.");
+      return earlierVersionStatus("Your Resume has changed since this report was made.");
   }
 }
 
@@ -111,9 +106,7 @@ function suggestionsStatus(state: SuggestionsState): StopStatus {
     case "nothing_to_tailor":
       return { text: "Nothing to tailor", tone: "good", marker: "done" };
     case "earlier_version":
-      return freshnessStatus(state.kind, "The Match Report or Resume has changed since these Suggestions were made.");
-    case "other_resume":
-      return freshnessStatus(state.kind, "The Match Report was made from another Resume than the one this Job uses now.");
+      return earlierVersionStatus("The Match Report or Resume has changed since these Suggestions were made.");
   }
 }
 

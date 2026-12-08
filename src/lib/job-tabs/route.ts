@@ -7,7 +7,8 @@
 import type { MatchReport, OverallLabel } from "@/lib/match-report/schema";
 import type { SectionStatus } from "@/lib/interview-prep/interview-prep";
 import type { JobStatus } from "@/lib/jobs/statuses";
-import type { Decision, MatchReportFreshness } from "@/lib/tailoring/tailoring";
+import type { MatchReportFreshness } from "@/lib/match-report/match-report";
+import type { Decision } from "@/lib/tailoring/tailoring";
 
 export const STOP_KEYS = ["match", "suggestions", "interview_prep"] as const;
 export type StopKey = (typeof STOP_KEYS)[number];
@@ -19,11 +20,11 @@ export interface RouteInput {
   jobStatus: JobStatus;
   /**
    * How the Job's Match Report stands against the Job's Resume now, as the
-   * server works it out, or `unknown` until that has loaded. While it's
+   * Match Report module works it out, or `unknown` until that has loaded. While it's
    * unknown, the report isn't treated as current.
    */
   matchReportFreshness: MatchReportFreshness | "unknown";
-  /** The Job's structured Match Report and when it was made, or null. */
+  /** The Job's Match Report (the one for the Job's Resume) and when it was made, or null. */
   matchReport: RouteMatchReport | null;
   /** The Job has the older free-text match analysis. */
   hasOlderAnalysis: boolean;
@@ -61,7 +62,7 @@ export interface RouteInterviewPrep {
 
 export type MatchState =
   | { kind: "not_run" | "running" | "failed" | "older_analysis" }
-  | { kind: "rated" | "earlier_version" | "other_resume"; label: OverallLabel };
+  | { kind: "rated" | "earlier_version"; label: OverallLabel };
 
 export type SuggestionsState =
   | {
@@ -70,8 +71,7 @@ export type SuggestionsState =
         | "preparing"
         | "all_decided"
         | "nothing_to_tailor"
-        | "earlier_version"
-        | "other_resume";
+        | "earlier_version";
     }
   /** `toStrengthen`: the report's partial and missing Requirements. */
   | { kind: "not_started"; toStrengthen: number }
@@ -121,7 +121,7 @@ function matchState(input: RouteInput, freshness: Freshness): MatchState {
   const report = input.matchReport?.report;
   if (!report) return { kind: input.hasOlderAnalysis ? "older_analysis" : "not_run" };
   const label = report.overall.label;
-  if (freshness === "earlier_version" || freshness === "other_resume") return { kind: freshness, label };
+  if (freshness === "earlier_version") return { kind: freshness, label };
   return { kind: "rated", label };
 }
 
@@ -135,7 +135,7 @@ function suggestionsStop(input: RouteInput, freshness: Freshness): Stop<Suggesti
   const { tailoring } = input;
   // Suggestions wait on a report until it's known to be current.
   if (!report || freshness === "unknown") return { state: { kind: "waiting_on_match" }, finished: false };
-  if (freshness === "earlier_version" || freshness === "other_resume") return { state: { kind: freshness }, finished: false };
+  if (freshness === "earlier_version") return { state: { kind: freshness }, finished: false };
   // A Tailoring started over an Earlier version is preparing.
   if (input.tailoringPreparing) return { state: { kind: "preparing" }, finished: false };
   if (tailoring?.earlierVersion) return { state: { kind: "earlier_version" }, finished: false };

@@ -20,6 +20,7 @@ const PROFILE_BUILT_AT = "2026-11-02T00:00:00.000Z";
 /** Tables of AI output and history, which the baseline leaves empty. */
 const DERIVED_TABLES = [
   "job_chat_messages",
+  "match_reports",
   "tailorings",
   "interview_preps",
   "resume_reviews",

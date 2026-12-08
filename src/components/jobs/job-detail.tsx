@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Banknote, BarChart3, ExternalLink, FileText, MapPin } from "lucide-react";
 import { formatLocation, formatSeniorityLevel } from "@/lib/jobs/details";
-import { useAnalyzeJob, useMarkMatchReportSeen, useUpdateJobStatus, type UserJob } from "@/hooks/use-jobs";
+import { useQueryClient } from "@tanstack/react-query";
+import { useUpdateJobStatus, type UserJob } from "@/hooks/use-jobs";
 import {
   getInitialTabs,
   getOpeningTab,
@@ -21,8 +22,15 @@ import {
   type TabKey,
 } from "@/lib/job-tabs";
 import { firstSentence } from "@/lib/match-report/sentence";
-import { matchReportEntry } from "@/lib/jobs/analysis-documents";
+import type { MatchReportResponse } from "@/lib/match-report/http";
 import type { MadeFrom } from "@/components/jobs/match-report-view";
+import { MatchReportNotice } from "@/components/jobs/match-report-notice";
+import {
+  matchReportKey,
+  useMarkMatchReportSeen,
+  useMatchReport,
+  useRunMatchReport,
+} from "@/components/jobs/use-match-report";
 import { useDocuments } from "@/hooks/use-documents";
 import { useJobTabRequest } from "@/hooks/use-job-tab-request";
 import { statusColors, statusIcon, statusLabel } from "@/lib/jobs/statuses";
@@ -33,7 +41,7 @@ import { JobResumeSelect } from "@/components/jobs/job-resume-select";
 import { RouteStrip } from "@/components/jobs/route-strip";
 import { useJobRoute } from "@/components/jobs/use-job-route";
 import { MatchArrival, MatchReady, NextStepButton } from "@/components/jobs/match-arrival";
-import { useJobTailoring, useStartTailoring } from "@/components/tailoring/use-tailoring";
+import { useStartTailoring } from "@/components/tailoring/use-tailoring";
 import { usePrepareSection } from "@/components/interview-prep/use-interview-prep";
 import { TailoringTab } from "@/components/tailoring/tailoring-tab";
 import { InterviewPrepTab } from "@/components/interview-prep/interview-prep-tab";
@@ -103,49 +111,46 @@ function JobDetailContent({ job }: { job: UserJob }) {
     const tabs = getInitialTabs(job, parseStoredTabs(tabStorage.read(openTabsKey(job.id))), closedTabs);
     return initialRequest && !tabs.includes(initialRequest) ? [...tabs, initialRequest] : tabs;
   });
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabKey>(() => {
     const last = parseStoredTab(tabStorage.read(lastTabKey(job.id)));
+    // The Match Report as last loaded in this page, else the Jobs list's rating of it.
+    const loaded = queryClient.getQueryData<MatchReportResponse>(matchReportKey(job.id));
     return getOpeningTab({
       requested: initialRequest,
       // A tab closed on this device since doesn't open.
       last: last && openTabs.includes(last) ? last : null,
-      hasMatchReport: !!job.match_report,
+      hasMatchReport: loaded ? !!loaded.matchReport : !!job.match_rating,
     });
   });
-  const analyzeJob = useAnalyzeJob();
+  const matchReportQuery = useMatchReport(job);
+  const matchReport = matchReportQuery.data;
+  const runMatch = useRunMatchReport(job.id);
   const { data: documents } = useDocuments();
 
   // Failed stays on the Match Stop until the next attempt, or until another
   // Job is opened (this component is keyed on the Job).
-  const analyzingMatch = analyzeJob.variables?.id === job.id && analyzeJob.variables.type === "match_analysis";
-  const matchRun: MatchRun = !analyzingMatch
-    ? "idle"
-    : analyzeJob.isPending
-      ? "running"
-      : analyzeJob.isError
-        ? "failed"
-        : "idle";
-  const route = useJobRoute(job, matchRun);
+  const matchRun: MatchRun = runMatch.isPending ? "running" : runMatch.isError ? "failed" : "idle";
+  const route = useJobRoute(job, matchReport, matchRun);
 
-  const markSeen = useMarkMatchReportSeen();
+  const markSeen = useMarkMatchReportSeen(job.id);
   const updateStatus = useUpdateJobStatus();
   const startTailoring = useStartTailoring(job.id);
   const { prepareAll } = usePrepareSection(job.id);
   const { nextStep, highPoint } = route;
-  const jobResumeName = useJobTailoring(job).data?.resumeName ?? null;
 
   // The report run whose arrival is playing in this view. It plays once per
   // run, the first time Match is open while the run's arrival is unseen, and
   // stays for this view after it's recorded as seen.
-  const made = matchReportEntry(job);
-  const generatedAt = made?.generated_at ?? null;
+  const generatedAt = matchReport?.matchReport?.generatedAt ?? null;
   const [arrivalRun, setArrivalRun] = useState<string | null>(null);
   const arriving = arrivalRun !== null && arrivalRun === generatedAt;
+  const { mutate: markSeenMutate } = markSeen;
   useEffect(() => {
     if (activeTab !== "match_analysis" || !route.playArrival || !generatedAt || arrivalRun === generatedAt) return;
     setArrivalRun(generatedAt);
-    markSeen.mutate({ id: job.id, generatedAt });
-  }, [activeTab, route.playArrival, generatedAt, arrivalRun, job.id, markSeen]);
+    markSeenMutate(generatedAt);
+  }, [activeTab, route.playArrival, generatedAt, arrivalRun, markSeenMutate]);
 
   /** Takes the next step the Match Stop offers. */
   function takeNextStep(step: NextStep) {
@@ -171,11 +176,11 @@ function JobDetailContent({ job }: { job: UserJob }) {
 
   // Perfect and Strong reports made from the Job's Resume now head the Match Stop.
   const matchHeader =
-    highPoint && job.match_report ? (
+    highPoint && matchReport?.matchReport ? (
       arriving ? (
         <MatchArrival
           label={highPoint}
-          sentence={firstSentence(job.match_report.overall.reason)}
+          sentence={firstSentence(matchReport.matchReport.report.overall.reason)}
           nextStep={nextStep}
           onTake={takeNextStep}
         />
@@ -188,16 +193,9 @@ function JobDetailContent({ job }: { job: UserJob }) {
     documents?.filter((d) => d.source === "uploaded") ?? [];
   const hasResume = uploadedDocuments.some((d) => d.document_type === "resume");
 
-  // The Match Report always says what it was made from. A report saved without
-  // its Resume's name takes the name of that Resume now, else the Job's Resume.
-  const madeFrom: MadeFrom = {
-    generatedAt: generatedAt ?? "",
-    resumeName:
-      made?.resume_name ||
-      documents?.find((d) => d.id === made?.resume_id)?.display_name ||
-      jobResumeName ||
-      "your Resume",
-  };
+  // The Match Report always says what it was made from: the Job's Resume.
+  const resumeName = matchReport?.resume?.name || "your Resume";
+  const madeFrom: MadeFrom = { generatedAt: generatedAt ?? "", resumeName };
 
   const listing = job.job_listing;
   const StatusIcon = statusIcon(job.status);
@@ -213,7 +211,7 @@ function JobDetailContent({ job }: { job: UserJob }) {
   ].filter((d) => !!d);
 
   function runMatchReport() {
-    analyzeJob.mutate({ id: job.id, type: "match_analysis" }, { onError: (err) => toast.error(err.message) });
+    runMatch.mutate(undefined, { onError: (err) => toast.error(err.message) });
   }
 
   function selectTab(key: TabKey) {
@@ -347,14 +345,29 @@ function JobDetailContent({ job }: { job: UserJob }) {
         <TabsContent value="match_analysis" className="flex min-h-0 flex-1 flex-col">
           <AnalysisTab
             content={job.match_analysis}
-            report={job.match_report}
-            job={job}
+            report={matchReport?.matchReport?.report}
+            notice={
+              matchReport && (
+                <MatchReportNotice
+                  freshness={matchReport.freshness}
+                  resumeName={resumeName}
+                  onAnalyze={runMatchReport}
+                  hasResume={hasResume}
+                />
+              )
+            }
             madeFrom={madeFrom}
             header={matchHeader}
             failed={matchRun === "failed"}
+            loading={matchReportQuery.isPending}
+            loadError={
+              matchReportQuery.isError
+                ? { message: matchReportQuery.error.message, retry: () => void matchReportQuery.refetch() }
+                : null
+            }
             legacyNotice="This is an older analysis. Re-analyze to get the new match report with a requirements checklist and search words."
             onAnalyze={runMatchReport}
-            isPending={analyzeJob.isPending && analyzeJob.variables?.type === "match_analysis"}
+            isPending={runMatch.isPending}
             hasResume={hasResume}
             generatedWith={job.analysis_documents?.match_analysis?.resume_name}
             analyzeLabel="Analyze"
