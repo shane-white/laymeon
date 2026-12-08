@@ -22,6 +22,7 @@ const DERIVED_TABLES = [
   "job_chat_messages",
   "match_reports",
   "tailorings",
+  "letter_plans",
   "interview_preps",
   "resume_reviews",
   "career_profile_changes",
