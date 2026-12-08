@@ -42,7 +42,6 @@ export function useJobRoute(job: UserJob, matchReport: MatchReportResponse | und
     // The same freshness the Match Report's notice shows. Unknown until the Match Report loads.
     matchReportFreshness: matchReport?.freshness ?? "unknown",
     matchReport: routeMatchReport(matchReport?.matchReport),
-    hasOlderAnalysis: !!job.match_analysis?.trim(),
     matchRun: pendingStart?.runMatchReport ? "running" : matchRun,
     tailoring: tailoring?.tailoring
       ? {

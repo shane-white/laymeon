@@ -26,8 +26,6 @@ export interface RouteInput {
   matchReportFreshness: MatchReportFreshness | "unknown";
   /** The Job's Match Report (the one for the Job's Resume) and when it was made, or null. */
   matchReport: RouteMatchReport | null;
-  /** The Job has the older free-text match analysis. */
-  hasOlderAnalysis: boolean;
   matchRun: MatchRun;
   /** The Job's Tailoring for its current Resume, or null if none was started. */
   tailoring: RouteTailoring | null;
@@ -61,7 +59,7 @@ export interface RouteInterviewPrep {
 }
 
 export type MatchState =
-  | { kind: "not_run" | "running" | "failed" | "older_analysis" }
+  | { kind: "not_run" | "running" | "failed" }
   | { kind: "rated" | "earlier_version"; label: OverallLabel };
 
 export type SuggestionsState =
@@ -119,7 +117,7 @@ export interface Route {
 function matchState(input: RouteInput, freshness: Freshness): MatchState {
   if (input.matchRun !== "idle") return { kind: input.matchRun };
   const report = input.matchReport?.report;
-  if (!report) return { kind: input.hasOlderAnalysis ? "older_analysis" : "not_run" };
+  if (!report) return { kind: "not_run" };
   const label = report.overall.label;
   if (freshness === "earlier_version") return { kind: freshness, label };
   return { kind: "rated", label };

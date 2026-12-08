@@ -74,8 +74,6 @@ function matchStatus(state: MatchState): StopStatus {
       return { text: "Running…", tone: null, marker: "busy" };
     case "failed":
       return { text: "Failed", detail: "The Match Report didn't finish. Try again.", tone: "problem", marker: "attention" };
-    case "older_analysis":
-      return { text: "Older analysis", detail: "Run it again for a rated report.", tone: "partial", marker: "attention" };
     case "rated": {
       const r = RATING[state.label];
       return { text: r.text, detail: `${r.text} match`, tone: r.tone, dot: r.fill, marker: "done" };

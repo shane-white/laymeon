@@ -13,7 +13,6 @@ import {
 } from "./tabs";
 
 const emptyJob = {
-  match_analysis: null,
   match_rating: null,
   interview_suggestions: null,
   has_interview_prep: false,
@@ -43,8 +42,7 @@ describe("getTabsWithContent", () => {
   it("returns tabs in menu order", () => {
     expect(
       getTabsWithContent({
-        match_analysis: "a",
-        match_rating: null,
+        match_rating: "strong",
         interview_suggestions: "i",
         has_interview_prep: false,
         has_letter_plan: true,

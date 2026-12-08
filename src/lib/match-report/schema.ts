@@ -177,7 +177,7 @@ export const writeUpSchema = z.object({
 
 export type WriteUp = z.infer<typeof writeUpSchema>;
 
-/** The stored report (`user_job_listings.match_report`), shared with the UI. */
+/** The stored report (a `match_reports` row's `report`), shared with the UI. */
 export const matchReportSchema = z.object({
   version: z.literal(MATCH_REPORT_VERSION),
   overall: z.object({

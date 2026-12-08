@@ -4,27 +4,20 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MatchReportView, type MadeFrom } from "@/components/jobs/match-report-view";
 import type { MatchReport } from "@/lib/match-report/schema";
 
 interface AnalysisTabProps {
-  content: string | null;
-  /** Structured match report; shown instead of `content` when present. */
+  /** The Job's Match Report, or none yet. */
   report?: MatchReport | null;
-  /** Shown above older markdown `content`, prompting the user to re-run the analysis. */
-  legacyNotice?: string;
   onAnalyze: () => void;
   isPending: boolean;
   hasResume: boolean;
   analyzeLabel: string;
   reanalyzeLabel: string;
   description: string;
-  /** Name of the resume the saved analysis was generated with, if recorded. */
-  generatedWith?: string;
   /** For a Match Report: flags an Earlier version, under its header. */
   notice?: ReactNode;
   /** For a Match Report: when it was made and from which Resume, for its header. */
@@ -56,16 +49,13 @@ function RunFailedNotice({ onRetry, disabled }: { onRetry: () => void; disabled:
 }
 
 export function AnalysisTab({
-  content,
   report,
-  legacyNotice,
   onAnalyze,
   isPending,
   hasResume,
   analyzeLabel,
   reanalyzeLabel,
   description,
-  generatedWith,
   notice,
   madeFrom,
   header,
@@ -109,7 +99,7 @@ export function AnalysisTab({
     );
   }
 
-  if (!content && !report) {
+  if (!report) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4 px-6">
         {failedNotice && <div className="w-full max-w-md">{failedNotice}</div>}
@@ -137,40 +127,17 @@ export function AnalysisTab({
   return (
     <div className="flex h-full flex-col">
       <ScrollArea className="h-0 flex-1">
-        {report ? (
-          <div className="flex flex-col gap-4 px-4 py-4 sm:px-6">
-            {failedNotice}
-            {header}
-            {notice}
-            <MatchReportView report={report} madeFrom={madeFrom} />
-          </div>
-        ) : (
-          <>
-            {failedNotice && <div className="mx-4 mt-4 sm:mx-6">{failedNotice}</div>}
-            {legacyNotice && (
-              <div className="mx-4 mt-4 flex flex-col gap-2 rounded-md border border-dashed px-3 py-2 text-sm sm:mx-6 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-muted-foreground">{legacyNotice}</span>
-                <Button size="sm" onClick={onAnalyze} disabled={!hasResume} className="shrink-0">
-                  {reanalyzeLabel}
-                </Button>
-              </div>
-            )}
-            <div className="prose prose-sm max-w-none px-6 py-4">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{content ?? ""}</ReactMarkdown>
-            </div>
-          </>
-        )}
+        <div className="flex flex-col gap-4 px-4 py-4 sm:px-6">
+          {failedNotice}
+          {header}
+          {notice}
+          <MatchReportView report={report} madeFrom={madeFrom} />
+        </div>
       </ScrollArea>
       <div className="flex items-center gap-3 border-t px-6 py-3">
         <Button variant="outline" size="sm" onClick={onAnalyze} disabled={!hasResume}>
           {reanalyzeLabel}
         </Button>
-        {/* A Match Report says what it was made from in its header. */}
-        {generatedWith && !report && (
-          <span className="min-w-0 truncate text-xs text-muted-foreground" title={`Generated with ${generatedWith}`}>
-            Generated with {generatedWith}
-          </span>
-        )}
       </div>
     </div>
   );

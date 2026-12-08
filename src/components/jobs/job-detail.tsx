@@ -344,7 +344,6 @@ function JobDetailContent({ job }: { job: UserJob }) {
 
         <TabsContent value="match_analysis" className="flex min-h-0 flex-1 flex-col">
           <AnalysisTab
-            content={job.match_analysis}
             report={matchReport?.matchReport?.report}
             notice={
               matchReport && (
@@ -365,11 +364,9 @@ function JobDetailContent({ job }: { job: UserJob }) {
                 ? { message: matchReportQuery.error.message, retry: () => void matchReportQuery.refetch() }
                 : null
             }
-            legacyNotice="This is an older analysis. Re-analyze to get the new match report with a requirements checklist and search words."
             onAnalyze={runMatchReport}
             isPending={runMatch.isPending}
             hasResume={hasResume}
-            generatedWith={job.analysis_documents?.match_analysis?.resume_name}
             analyzeLabel="Analyze"
             reanalyzeLabel="Re-analyze"
             description={MATCH_DESCRIPTION}

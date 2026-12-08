@@ -26,7 +26,6 @@ function input(overrides: Partial<RouteInput> = {}): RouteInput {
     jobStatus: "interested",
     matchReportFreshness: "current",
     matchReport: null,
-    hasOlderAnalysis: false,
     matchRun: "idle",
     tailoring: null,
     tailoringPreparing: false,
@@ -68,10 +67,6 @@ describe("the Match Stop", () => {
     expect(match({ matchReport: report("strong"), matchReportFreshness: "unknown" }).finished).toBe(false);
   });
 
-  it("is an older analysis for a Job with only the free-text analysis", () => {
-    expect(match({ hasOlderAnalysis: true })).toEqual({ state: { kind: "older_analysis" }, finished: false });
-  });
-
   it("shows a run in the page over the saved report", () => {
     expect(match({ matchReport: report("strong"), matchRun: "running" })).toEqual({ state: { kind: "running" }, finished: false });
     expect(match({ matchRun: "failed" })).toEqual({ state: { kind: "failed" }, finished: false });
@@ -92,7 +87,7 @@ describe("the Suggestions Stop", () => {
   const suggestions = (overrides: Partial<RouteInput>) => getRoute(input(overrides)).suggestions;
 
   it("waits on Match until there's a rated report", () => {
-    expect(suggestions({ hasOlderAnalysis: true })).toEqual({ state: { kind: "waiting_on_match" }, finished: false });
+    expect(suggestions({})).toEqual({ state: { kind: "waiting_on_match" }, finished: false });
     expect(suggestions({ matchRun: "running" })).toEqual({ state: { kind: "waiting_on_match" }, finished: false });
   });
 
