@@ -64,13 +64,6 @@ describe("the Match Stop", () => {
     });
   });
 
-  it("is made from another Resume, not finished, once the Job uses a different Resume", () => {
-    expect(match({ matchReport: report("weak"), matchReportFreshness: "other_resume" })).toEqual({
-      state: { kind: "other_resume", label: "weak" },
-      finished: false,
-    });
-  });
-
   it("isn't finished while it isn't known whether the report is current", () => {
     expect(match({ matchReport: report("strong"), matchReportFreshness: "unknown" }).finished).toBe(false);
   });
@@ -160,13 +153,9 @@ describe("the Suggestions Stop", () => {
     ).toEqual({ state: { kind: "earlier_version" }, finished: false });
   });
 
-  it("follows Match when the report is an Earlier version or made from another Resume", () => {
+  it("follows Match when the report is an Earlier version", () => {
     expect(suggestions({ matchReport: report("strong"), matchReportFreshness: "earlier_version" })).toEqual({
       state: { kind: "earlier_version" },
-      finished: false,
-    });
-    expect(suggestions({ matchReport: report("perfect"), matchReportFreshness: "other_resume" })).toEqual({
-      state: { kind: "other_resume" },
       finished: false,
     });
   });
@@ -319,7 +308,7 @@ describe("the next step", () => {
 
   it("offers nothing for a Partial match or an Earlier version", () => {
     expect(nextStep({ matchReport: report("partial") })).toBeNull();
-    expect(nextStep({ matchReport: report("strong"), matchReportFreshness: "other_resume" })).toBeNull();
+    expect(nextStep({ matchReport: report("strong"), matchReportFreshness: "earlier_version" })).toBeNull();
   });
 });
 

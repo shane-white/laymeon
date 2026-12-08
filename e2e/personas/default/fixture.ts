@@ -22,7 +22,8 @@ export const defaultPersona: PersonaFixture = {
       type: "cover_letter",
       displayName: "Priya Raman Cover Letter",
       targetRole: null,
-      isDefault: true,
+      // Only a Resume can be the Default document.
+      isDefault: false,
       file: "e2e/personas/default/cover-letter.rtf",
       mimeType: "application/rtf",
       markdown: "e2e/personas/default/cover-letter.md",

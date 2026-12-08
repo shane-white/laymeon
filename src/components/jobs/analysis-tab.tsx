@@ -9,8 +9,6 @@ import remarkGfm from "remark-gfm";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MatchReportView, type MadeFrom } from "@/components/jobs/match-report-view";
-import { MatchReportNotice } from "@/components/jobs/match-report-notice";
-import type { UserJob } from "@/hooks/use-jobs";
 import type { MatchReport } from "@/lib/match-report/schema";
 
 interface AnalysisTabProps {
@@ -27,14 +25,18 @@ interface AnalysisTabProps {
   description: string;
   /** Name of the resume the saved analysis was generated with, if recorded. */
   generatedWith?: string;
-  /** The Job, for a Match Report: a notice flags a report that no longer matches the Job's Resume. */
-  job?: UserJob;
+  /** For a Match Report: flags an Earlier version, under its header. */
+  notice?: ReactNode;
   /** For a Match Report: when it was made and from which Resume, for its header. */
   madeFrom?: MadeFrom;
   /** Heads a Match Report: the arrival panel, or the calm Ready header after it. */
   header?: ReactNode;
   /** The last run in this page failed: a notice offers to try again until the next attempt. */
   failed?: boolean;
+  /** The saved report is still loading. */
+  loading?: boolean;
+  /** The saved report couldn't be loaded: the message, with a way to try again. */
+  loadError?: { message: string; retry: () => void } | null;
 }
 
 /** The last run in this page didn't finish. Stays until the next attempt, or until another Job is opened. */
@@ -64,10 +66,12 @@ export function AnalysisTab({
   reanalyzeLabel,
   description,
   generatedWith,
-  job,
+  notice,
   madeFrom,
   header,
   failed = false,
+  loading = false,
+  loadError = null,
 }: AnalysisTabProps) {
   const failedNotice = failed && <RunFailedNotice onRetry={onAnalyze} disabled={!hasResume} />;
 
@@ -76,6 +80,31 @@ export function AnalysisTab({
       <div className="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
         <p className="text-sm">Analyzing...</p>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="flex h-full items-center justify-center text-muted-foreground" role="status" aria-label="Loading">
+        <Loader2 className="h-6 w-6 animate-spin" />
+      </div>
+    );
+  }
+
+  if (loadError && !report) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center px-6">
+        <Alert variant="destructive" className="w-full max-w-md">
+          <AlertTriangle />
+          <AlertTitle>Couldn&rsquo;t load the Match Report</AlertTitle>
+          <AlertDescription className="flex flex-col items-start gap-2">
+            <span>{loadError.message}</span>
+            <Button variant="outline" size="sm" onClick={loadError.retry}>
+              <RefreshCw /> Try again
+            </Button>
+          </AlertDescription>
+        </Alert>
       </div>
     );
   }
@@ -112,7 +141,7 @@ export function AnalysisTab({
           <div className="flex flex-col gap-4 px-4 py-4 sm:px-6">
             {failedNotice}
             {header}
-            {job && <MatchReportNotice job={job} onAnalyze={onAnalyze} hasResume={hasResume} />}
+            {notice}
             <MatchReportView report={report} madeFrom={madeFrom} />
           </div>
         ) : (
