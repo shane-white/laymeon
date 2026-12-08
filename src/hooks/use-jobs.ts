@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import type { MatchReport } from "@/lib/match-report/schema";
+import type { MatchReport, OverallLabel } from "@/lib/match-report/schema";
 import type { AnalysisDocumentsEntry } from "@/lib/jobs/analysis-documents";
 import { compareSortOrder } from "@/lib/jobs/sort-order";
 
@@ -26,6 +26,11 @@ export interface UserJob {
   custom_job_company: string | null;
   match_analysis: string | null;
   match_report: MatchReport | null;
+  /**
+   * The rating of the Job's Match Report, for the Job's Resume (current or an
+   * Earlier version). Null if that Resume has no Match Report for the Job.
+   */
+  match_rating: OverallLabel | null;
   /**
    * When the Match Report's arrival panel was seen; a rerun after this hasn't
    * been. Null if it hasn't been seen.
