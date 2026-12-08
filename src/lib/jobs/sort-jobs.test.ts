@@ -10,7 +10,7 @@ interface JobInput {
   company?: string | null;
   customTitle?: string | null;
   customCompany?: string | null;
-  match?: "strong" | "partial" | "weak" | null;
+  match?: "perfect" | "strong" | "partial" | "weak" | null;
 }
 
 function job(input: JobInput) {
@@ -21,9 +21,7 @@ function job(input: JobInput) {
     status: input.status ?? "interested",
     custom_job_title: input.customTitle ?? null,
     custom_job_company: input.customCompany ?? null,
-    match_report: input.match
-      ? ({ overall: { label: input.match } } as never)
-      : null,
+    match_rating: input.match ?? null,
     job_listing: {
       extracted_job_title: input.title ?? "Job",
       extracted_company_name:
@@ -102,14 +100,16 @@ describe("sortJobs", () => {
     ]);
   });
 
-  it("sorts by match strength with no report last", () => {
+  it("sorts by the Match Report rating with unrated Jobs last", () => {
     const jobs = [
       job({ id: "none", sort_order: 1, match: null }),
       job({ id: "weak", sort_order: 2, match: "weak" }),
       job({ id: "strong", sort_order: 3, match: "strong" }),
       job({ id: "partial", sort_order: 4, match: "partial" }),
+      job({ id: "perfect", sort_order: 5, match: "perfect" }),
     ];
     expect(ids(sortJobs(jobs, "match"))).toEqual([
+      "perfect",
       "strong",
       "partial",
       "weak",
