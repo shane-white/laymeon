@@ -8,6 +8,7 @@ import { overallLabelOf } from "./label";
 import {
   failure,
   type Failure,
+  type JobMatchReportRead,
   type MatchReportDeps,
   type MatchReportFreshness,
   type MatchReportJob,
@@ -15,6 +16,7 @@ import {
   type MatchReportResult,
   type MatchReportResume,
   type RatingsResult,
+  type ReadResult,
   type SavedMatchReport,
 } from "./match-report";
 
@@ -44,10 +46,10 @@ function freshnessOf(saved: SavedMatchReport | null, resume: MatchReportResume |
   return current ? "current" : "earlier_version";
 }
 
-function state(resume: MatchReportResume | null, saved: SavedMatchReport | null): MatchReportResult {
+/** The Job's Resume and its saved Match Report, as another module reads them. */
+function toRead(resume: MatchReportResume | null, saved: SavedMatchReport | null): JobMatchReportRead {
   return {
-    ok: true,
-    resume: resume && { id: resume.id, name: resume.name },
+    resume,
     matchReport: saved && {
       report: saved.report,
       generatedAt: saved.generatedAt,
@@ -56,6 +58,12 @@ function state(resume: MatchReportResume | null, saved: SavedMatchReport | null)
     },
     freshness: freshnessOf(saved, resume),
   };
+}
+
+/** The Job's Resume and its saved Match Report, as an operation's result: the Resume only by ID and name. */
+function toResult(resume: MatchReportResume | null, saved: SavedMatchReport | null): MatchReportResult {
+  const { matchReport, freshness } = toRead(resume, saved);
+  return { ok: true, resume: resume && { id: resume.id, name: resume.name }, matchReport, freshness };
 }
 
 interface Loaded {
@@ -89,7 +97,17 @@ async function load(deps: MatchReportDeps, jobId: string): Promise<Loaded | Fail
 export async function getMatchReport(deps: MatchReportDeps, jobId: string): Promise<MatchReportResult> {
   const loaded = await load(deps, jobId);
   if ("ok" in loaded) return loaded;
-  return state(loaded.resume, loaded.saved);
+  return toResult(loaded.resume, loaded.saved);
+}
+
+/**
+ * The Job's Match Report with the Job's whole Resume, for another module on
+ * the server (see `MatchReportReader`), so it needn't load the Resume again.
+ */
+export async function readMatchReport(deps: MatchReportDeps, jobId: string): Promise<ReadResult> {
+  const loaded = await load(deps, jobId);
+  if ("ok" in loaded) return loaded;
+  return { ok: true, read: toRead(loaded.resume, loaded.saved) };
 }
 
 /**
@@ -132,7 +150,7 @@ export async function markSeen(deps: MatchReportDeps, jobId: string, generatedAt
   if (!resume || saved?.generatedAt !== generatedAt) return failure("conflict", CHANGED_MESSAGE);
   try {
     const seen = await deps.store.markSeen(saved.jobId, saved.resumeId, generatedAt);
-    return seen ? state(resume, seen) : failure("conflict", CHANGED_MESSAGE);
+    return seen ? toResult(resume, seen) : failure("conflict", CHANGED_MESSAGE);
   } catch (err) {
     console.error("Couldn't mark a Match Report seen", err);
     return failure("save_failed", "Couldn't save that the Match Report was seen.");
@@ -179,7 +197,7 @@ export async function runMatchReport(deps: MatchReportDeps, jobId: string): Prom
       generatedAt,
       resumeContentHash: resume.contentHash,
     });
-    return state(resume, saved);
+    return toResult(resume, saved);
   } catch (err) {
     console.error("Couldn't save a Match Report", err);
     return failure("save_failed", "Couldn't save the Match Report. Please try again.");

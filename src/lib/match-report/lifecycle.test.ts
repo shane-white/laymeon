@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { getMatchReport, markSeen, matchReportRatings, runMatchReport } from "./lifecycle";
+import { getMatchReport, markSeen, matchReportRatings, readMatchReport, runMatchReport } from "./lifecycle";
 import type { MatchReportState } from "./match-report";
 import {
   emptyMatchReport,
@@ -116,6 +116,36 @@ describe("the Job's Match Report", () => {
     expect(
       await getMatchReport(memoryDeps({ store: memoryMatchReportStore([], { failFind: true }) }), "job-1"),
     ).toMatchObject({ ok: false, kind: "load_failed" });
+  });
+});
+
+describe("reading the Job's Match Report for another module", () => {
+  it("carries the Job's whole Resume, its text and Source material, with the Match Report and how it stands", async () => {
+    const store = memoryMatchReportStore([savedReport({ resumeContentHash: "hash-old" })]);
+    expect(await readMatchReport(memoryDeps({ store }), "job-1")).toEqual({
+      ok: true,
+      read: {
+        resume: resume(),
+        matchReport: {
+          report: savedReport().report,
+          generatedAt: savedReport().generatedAt,
+          resumeId: "resume-1",
+          seenAt: null,
+        },
+        freshness: "earlier_version",
+      },
+    });
+  });
+
+  it("has no Resume or Match Report when the Job has no Resume", async () => {
+    expect(await readMatchReport(memoryDeps({ resumes: memoryResumes() }), "job-1")).toEqual({
+      ok: true,
+      read: { resume: null, matchReport: null, freshness: "none" },
+    });
+  });
+
+  it("isn't found for a Job the user doesn't have", async () => {
+    expect(await readMatchReport(memoryDeps(), "job-2")).toMatchObject({ ok: false, kind: "not_found" });
   });
 });
 

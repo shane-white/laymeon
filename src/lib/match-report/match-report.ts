@@ -148,6 +148,27 @@ export interface Failure {
 
 export type MatchReportResult = MatchReportState | Failure;
 
+/**
+ * The Job's Match Report as another module on the server reads it: like
+ * `MatchReportState`, but with the Job's whole Resume (its text and Source
+ * material), so that module needn't load the Resume again.
+ */
+export interface JobMatchReportRead {
+  /** The Job's Resume, or null if it has none. */
+  resume: MatchReportResume | null;
+  /** The Job's Match Report, or null if its Resume has none. */
+  matchReport: JobMatchReport | null;
+  freshness: MatchReportFreshness;
+}
+
+export type ReadResult = { ok: true; read: JobMatchReportRead } | Failure;
+
+/**
+ * Reads the Job's Match Report, for a module that needs it (the Tailoring, the
+ * Letter Plan). Null if the user has no such Job; throws if it can't be loaded.
+ */
+export type MatchReportReader = (jobId: string) => Promise<JobMatchReportRead | null>;
+
 /** The rating of each Job's Match Report, by Job ID: null when the Job's Resume has none. */
 export type MatchReportRatings = Record<string, OverallLabel | null>;
 

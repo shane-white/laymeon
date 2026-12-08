@@ -1,10 +1,7 @@
 /** The signed-in user's Jobs in production, as a Letter Plan needs them. */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { matchReportDeps } from "@/lib/match-report/deps";
-import { getMatchReport } from "@/lib/match-report/lifecycle";
-import type { MatchReportState } from "@/lib/match-report/match-report";
-import { matchReportSchema } from "@/lib/match-report/schema";
-import type { LetterPlanJob, LetterPlanJobs, LetterPlanMatchReport } from "./letter-plan";
+import type { MatchReportReader } from "@/lib/match-report/match-report";
+import type { LetterPlanJob, LetterPlanJobs } from "./letter-plan";
 
 interface JobRow {
   id: string;
@@ -13,14 +10,8 @@ interface JobRow {
   job_listing: { extracted_job_title: string | null; extracted_company_name: string | null; description: string | null } | null;
 }
 
-/** The Job's Match Report, or null if it has none or it's in an older format. */
-function matchReportOf({ matchReport }: MatchReportState): LetterPlanMatchReport | null {
-  const parsed = matchReportSchema.safeParse(matchReport?.report);
-  if (!matchReport || !parsed.success) return null;
-  return { report: parsed.data, generatedAt: matchReport.generatedAt };
-}
-
-export function supabaseLetterPlanJobs(supabase: SupabaseClient, userId: string): LetterPlanJobs {
+/** `readMatchReport` gives the Job's Resume (the Match Report module decides which it is) and its Match Report. */
+export function supabaseLetterPlanJobs(supabase: SupabaseClient, userId: string, readMatchReport: MatchReportReader): LetterPlanJobs {
   return {
     async find(jobId) {
       const { data: job, error } = await supabase
@@ -35,15 +26,15 @@ export function supabaseLetterPlanJobs(supabase: SupabaseClient, userId: string)
         .maybeSingle<JobRow>();
       if (error) throw new Error(`Couldn't load the Job: ${error.message}`);
       if (!job) return null;
-      const matchReport = await getMatchReport(matchReportDeps(supabase, userId), job.id);
-      if (!matchReport.ok) throw new Error(`Couldn't load the Job's Match Report: ${matchReport.message}`);
+      const read = await readMatchReport(job.id);
+      if (!read) return null;
       return {
         id: job.id,
         title: job.custom_job_title || job.job_listing?.extracted_job_title || null,
         company: job.custom_job_company || job.job_listing?.extracted_company_name || null,
         description: job.job_listing?.description ?? null,
-        resumeId: matchReport.resume?.id ?? null,
-        matchReport: matchReportOf(matchReport),
+        resumeId: read.resume?.id ?? null,
+        matchReport: read.matchReport && { report: read.matchReport.report, generatedAt: read.matchReport.generatedAt },
       } satisfies LetterPlanJob;
     },
   };
