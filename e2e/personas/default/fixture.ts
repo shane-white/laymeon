@@ -1,5 +1,6 @@
 /**
- * `default`: a job seeker with a Resume, a cover letter, a filled-in Career
+ * `default`: a job seeker with two Resumes (a Data Engineer one, which is the
+ * Default document, and an Analytics Engineer one), a cover letter, a filled-in Career
  * Story and seven Jobs. Edit freely; `npm run e2e:seed` and every test run reset the account
  * to this.
  */
@@ -16,6 +17,19 @@ export const defaultPersona: PersonaFixture = {
       file: "e2e/personas/default/resume.rtf",
       mimeType: "application/rtf",
       markdown: "e2e/personas/default/resume.md",
+    },
+    {
+      // A second Resume aimed at analytics roles, so a Job can switch Resumes
+      // and get a different Match Report. It leaves out the Airflow, Kafka,
+      // AWS and Terraform work the first one leads with.
+      key: "analytics-resume",
+      type: "resume",
+      displayName: "Priya Raman Analytics Engineer Resume",
+      targetRole: "Analytics Engineer",
+      isDefault: false,
+      file: "e2e/personas/default/analytics-resume.rtf",
+      mimeType: "application/rtf",
+      markdown: "e2e/personas/default/analytics-resume.md",
     },
     {
       key: "cover-letter",
