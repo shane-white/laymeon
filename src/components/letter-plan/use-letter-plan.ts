@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useProfile } from "@/hooks/use-profile";
+import { useReloadOnChange } from "@/hooks/use-reload-on-change";
 import type { LetterPlanResponse } from "@/lib/letter-plan/http";
 import type { MatchReportResponse } from "@/lib/match-report/http";
 import type { LetterPlanChange } from "@/lib/letter-plan/letter-plan";
@@ -38,20 +39,14 @@ export function useLetterPlan(jobId: string) {
  * User change). `matchReport` is the Job's Match Report as last loaded.
  */
 export function useJobLetterPlan(jobId: string, matchReport: MatchReportResponse | undefined) {
-  const queryClient = useQueryClient();
   const query = useLetterPlan(jobId);
   const { data: careerStory } = useProfile();
   const profile = careerStory?.profile;
   const story = careerStory === undefined ? undefined : `${profile?.builtAt}|${JSON.stringify(profile?.user ?? null)}`;
-  const sources = `${matchReport?.resume?.id}|${matchReport?.matchReport?.generatedAt}|${story ?? ""}`;
-  const last = useRef({ sources, storyLoaded: story !== undefined });
-  useEffect(() => {
-    const before = last.current;
-    last.current = { sources, storyLoaded: story !== undefined };
-    // The Career Story finishing its first load isn't a change.
-    if (before.sources === sources || !before.storyLoaded) return;
-    void queryClient.invalidateQueries({ queryKey: letterPlanKey(jobId) });
-  }, [sources, story, jobId, queryClient]);
+  useReloadOnChange(
+    letterPlanKey(jobId),
+    story === undefined ? undefined : `${matchReport?.resume?.id}|${matchReport?.matchReport?.generatedAt}|${story}`,
+  );
   return query;
 }
 

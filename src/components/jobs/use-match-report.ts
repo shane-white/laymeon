@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDocuments } from "@/hooks/use-documents";
 import type { UserJob } from "@/hooks/use-jobs";
+import { useReloadOnJobResumeChange } from "@/hooks/use-reload-on-change";
 import type { MatchReportResponse } from "@/lib/match-report/http";
 import { tailoringKey } from "@/components/tailoring/use-tailoring";
 
@@ -22,26 +21,12 @@ async function readResponse(res: Response, fallback: string): Promise<MatchRepor
  * Resume is the Default document, or a Resume's Source material.
  */
 export function useMatchReport(job: Pick<UserJob, "id" | "resume_document_id">) {
-  const queryClient = useQueryClient();
   const query = useQuery<MatchReportResponse>({
     queryKey: matchReportKey(job.id),
     queryFn: async () =>
       readResponse(await fetch(`/api/jobs/${job.id}/match-report`), "Couldn't load this Job's Match Report."),
   });
-  const { data: documents } = useDocuments();
-  const resumes = documents
-    ?.filter((d) => d.document_type === "resume")
-    .map((d) => `${d.id}:${d.updated_at}:${d.is_default}`)
-    .join(",");
-  const sources = `${job.resume_document_id}|${resumes ?? ""}`;
-  const last = useRef({ sources, documentsLoaded: resumes !== undefined });
-  useEffect(() => {
-    const before = last.current;
-    last.current = { sources, documentsLoaded: resumes !== undefined };
-    // The Documents finishing their first load isn't a change.
-    if (before.sources === sources || !before.documentsLoaded) return;
-    void queryClient.invalidateQueries({ queryKey: matchReportKey(job.id) });
-  }, [sources, resumes, job.id, queryClient]);
+  useReloadOnJobResumeChange(job, matchReportKey(job.id));
   return query;
 }
 

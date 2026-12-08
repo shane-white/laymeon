@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useDocuments } from "@/hooks/use-documents";
 import type { UserJob } from "@/hooks/use-jobs";
+import { useReloadOnJobResumeChange } from "@/hooks/use-reload-on-change";
 import type { TailoringResponse } from "@/lib/tailoring/http";
 import type { Decision } from "@/lib/tailoring/tailoring";
 import { withDecision } from "./view";
@@ -33,22 +33,8 @@ export function useTailoring(jobId: string) {
  * material. Running a Match Report reloads it too (see `useRunMatchReport`).
  */
 export function useJobTailoring(job: Pick<UserJob, "id" | "resume_document_id">) {
-  const queryClient = useQueryClient();
   const query = useTailoring(job.id);
-  const { data: documents } = useDocuments();
-  const resumes = documents
-    ?.filter((d) => d.document_type === "resume")
-    .map((d) => `${d.id}:${d.updated_at}:${d.is_default}`)
-    .join(",");
-  const sources = `${job.resume_document_id}|${resumes ?? ""}`;
-  const last = useRef({ sources, documentsLoaded: resumes !== undefined });
-  useEffect(() => {
-    const before = last.current;
-    last.current = { sources, documentsLoaded: resumes !== undefined };
-    // The Documents finishing their first load isn't a change.
-    if (before.sources === sources || !before.documentsLoaded) return;
-    void queryClient.invalidateQueries({ queryKey: tailoringKey(job.id) });
-  }, [sources, resumes, job.id, queryClient]);
+  useReloadOnJobResumeChange(job, tailoringKey(job.id));
   return query;
 }
 
