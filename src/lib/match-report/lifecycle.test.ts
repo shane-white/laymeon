@@ -17,7 +17,8 @@ import {
 
 const other = resume({ id: "resume-2", name: "Ops Resume", contentHash: "hash-2", isDefault: false });
 
-async function got(...args: Parameters<typeof getMatchReport>): Promise<MatchReportState> {
+/** The Job's Match Report state, failing the test if it couldn't be loaded. */
+async function loadedMatchReportState(...args: Parameters<typeof getMatchReport>): Promise<MatchReportState> {
   const result = await getMatchReport(...args);
   if (!result.ok) throw new Error(`Expected a Match Report, got ${result.kind}`);
   return result;
@@ -50,7 +51,7 @@ describe("the Job's Match Report", () => {
 
   it("is an Earlier version when its Resume's Source material has changed since", async () => {
     const store = memoryMatchReportStore([savedReport({ resumeContentHash: "hash-old" })]);
-    expect((await got(memoryDeps({ store }), "job-1")).freshness).toBe("earlier_version");
+    expect((await loadedMatchReportState(memoryDeps({ store }), "job-1")).freshness).toBe("earlier_version");
   });
 
   describe("saved before hashes were recorded", () => {
@@ -58,12 +59,12 @@ describe("the Job's Match Report", () => {
 
     it("is current when the Resume hasn't changed since it was made", async () => {
       const resumes = memoryResumes(resume({ updatedAt: "2026-11-01T00:00:00.000Z" }));
-      expect((await got(memoryDeps({ store: store(), resumes }), "job-1")).freshness).toBe("current");
+      expect((await loadedMatchReportState(memoryDeps({ store: store(), resumes }), "job-1")).freshness).toBe("current");
     });
 
     it("is an Earlier version when the Resume changed after it was made", async () => {
       const resumes = memoryResumes(resume({ updatedAt: "2026-11-05T00:00:00.000Z" }));
-      expect((await got(memoryDeps({ store: store(), resumes }), "job-1")).freshness).toBe("earlier_version");
+      expect((await loadedMatchReportState(memoryDeps({ store: store(), resumes }), "job-1")).freshness).toBe("earlier_version");
     });
   });
 
@@ -74,7 +75,7 @@ describe("the Job's Match Report", () => {
         resumes: memoryResumes(resume(), other),
         store: memoryMatchReportStore([savedReport(), savedReport({ resumeId: "resume-2", resumeContentHash: "hash-2", generatedAt: "2026-11-04T00:00:00.000Z" })]),
       });
-      const result = await got(deps, "job-1");
+      const result = await loadedMatchReportState(deps, "job-1");
       expect(result.resume).toEqual({ id: "resume-2", name: "Ops Resume" });
       expect(result.matchReport).toMatchObject({ resumeId: "resume-2", generatedAt: "2026-11-04T00:00:00.000Z" });
       expect(result.freshness).toBe("current");
@@ -86,7 +87,7 @@ describe("the Job's Match Report", () => {
         resumes: memoryResumes(resume(), other),
         store: memoryMatchReportStore([savedReport()]),
       });
-      expect(await got(deps, "job-1")).toMatchObject({ resume: { id: "resume-2" }, matchReport: null, freshness: "none" });
+      expect(await loadedMatchReportState(deps, "job-1")).toMatchObject({ resume: { id: "resume-2" }, matchReport: null, freshness: "none" });
     });
 
     it("is the Default document when the picked Resume is gone", async () => {
@@ -95,7 +96,7 @@ describe("the Job's Match Report", () => {
         resumes: memoryResumes(other, resume()),
         store: memoryMatchReportStore([savedReport()]),
       });
-      expect(await got(deps, "job-1")).toMatchObject({ resume: { id: "resume-1" }, freshness: "current" });
+      expect(await loadedMatchReportState(deps, "job-1")).toMatchObject({ resume: { id: "resume-1" }, freshness: "current" });
     });
 
     it("is none without a picked Resume or a Default document", async () => {
@@ -236,7 +237,7 @@ describe("marking a Match Report seen", () => {
     const store = memoryMatchReportStore([savedReport()]);
     const result = await markSeen(memoryDeps({ store }), "job-1", "2026-11-02T00:00:00.000Z");
     expect(result).toMatchObject({ ok: true, matchReport: { seenAt: expect.any(String) } });
-    expect((await got(memoryDeps({ store }), "job-1")).matchReport?.seenAt).toEqual(expect.any(String));
+    expect((await loadedMatchReportState(memoryDeps({ store }), "job-1")).matchReport?.seenAt).toEqual(expect.any(String));
   });
 
   it("doesn't mark a newer run than the one shown", async () => {
