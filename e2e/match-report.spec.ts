@@ -69,9 +69,9 @@ test("The Resume Match tab renders a mocked Match Report", async ({ page }) => {
   await expect(matchTab).toHaveAttribute("aria-selected", "true");
 
   // Disabled until the Documents load and show the persona has a Resume.
-  const analyze = page.getByRole("button", { name: "Analyze", exact: true });
-  await expect(analyze).toBeEnabled();
-  await analyze.click();
+  const run = page.getByRole("button", { name: "Run Match Report", exact: true });
+  await expect(run).toBeEnabled();
+  await run.click();
 
   await expect(page.getByText(REPORT.overall.reason).first()).toBeVisible();
   // The badge is recomputed from the requirements: two strong must-haves make it "Perfect".

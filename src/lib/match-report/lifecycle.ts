@@ -165,8 +165,8 @@ export async function runMatchReport(deps: MatchReportDeps, jobId: string): Prom
   const loaded = await load(deps, jobId);
   if ("ok" in loaded) return loaded;
   const { job, resume } = loaded;
-  if (!resume?.text?.trim()) return failure("no_resume", "No resume found. Please upload a resume first.");
-  if (!job.description) return failure("no_job_description", "Job has no description to analyze");
+  if (!resume?.text?.trim()) return failure("no_resume", "No Resume found. Please upload a Resume first.");
+  if (!job.description) return failure("no_job_description", "This Job has no description to compare your Resume with.");
 
   // Recorded before generating, as it was made from the Resume as it is now.
   const generatedAt = new Date().toISOString();

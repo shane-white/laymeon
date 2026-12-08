@@ -35,7 +35,7 @@ import { useDocuments } from "@/hooks/use-documents";
 import { useJobTabRequest } from "@/hooks/use-job-tab-request";
 import { statusColors, statusIcon, statusLabel } from "@/lib/jobs/statuses";
 import { JobDescriptionTab } from "@/components/jobs/job-description-tab";
-import { AnalysisTab } from "@/components/jobs/analysis-tab";
+import { MatchReportTab } from "@/components/jobs/match-report-tab";
 import { NotesTab } from "@/components/jobs/notes-tab";
 import { JobResumeSelect } from "@/components/jobs/job-resume-select";
 import { RouteStrip } from "@/components/jobs/route-strip";
@@ -54,7 +54,7 @@ interface JobDetailProps {
 
 /** What the Resume Match tab says before the Match Report is made. */
 const MATCH_DESCRIPTION =
-  "Click 'Analyze' to see how well your resume matches this job: must-have requirements, search words recruiters use, and what to fix first. Requires an uploaded resume.";
+  "Run a Match Report to see how well your Resume matches this Job: must-have Requirements, search words recruiters use, and what to fix first. Requires an uploaded Resume.";
 
 /**
  * What this browser remembers about a Job's tabs, in localStorage: the open
@@ -343,14 +343,14 @@ function JobDetailContent({ job }: { job: UserJob }) {
         </TabsContent>
 
         <TabsContent value="match_analysis" className="flex min-h-0 flex-1 flex-col">
-          <AnalysisTab
+          <MatchReportTab
             report={matchReport?.matchReport?.report}
             notice={
               matchReport && (
                 <MatchReportNotice
                   freshness={matchReport.freshness}
                   resumeName={resumeName}
-                  onAnalyze={runMatchReport}
+                  onRun={runMatchReport}
                   hasResume={hasResume}
                 />
               )
@@ -364,11 +364,9 @@ function JobDetailContent({ job }: { job: UserJob }) {
                 ? { message: matchReportQuery.error.message, retry: () => void matchReportQuery.refetch() }
                 : null
             }
-            onAnalyze={runMatchReport}
+            onRun={runMatchReport}
             isPending={runMatch.isPending}
             hasResume={hasResume}
-            analyzeLabel="Analyze"
-            reanalyzeLabel="Re-analyze"
             description={MATCH_DESCRIPTION}
           />
         </TabsContent>

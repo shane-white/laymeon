@@ -50,7 +50,7 @@ The three starter specs are worked examples:
 
 - `smoke.spec.ts`: reads only. Checks the main screens show the `default` baseline.
 - `create-job.spec.ts`: creates a Job through the UI, then cleans it up.
-- `match-report.spec.ts`: mocks an AI route and checks the result renders.
+- `match-report.spec.ts`: clicks Run Match Report with the Match Report routes mocked, and checks the result renders.
 
 ## Personas
 

@@ -9,14 +9,13 @@ import type { ReactNode } from "react";
 import { MatchReportView, type MadeFrom } from "@/components/jobs/match-report-view";
 import type { MatchReport } from "@/lib/match-report/schema";
 
-interface AnalysisTabProps {
+interface MatchReportTabProps {
   /** The Job's Match Report, or none yet. */
   report?: MatchReport | null;
-  onAnalyze: () => void;
+  /** Runs the Match Report for the Job's Resume now. */
+  onRun: () => void;
   isPending: boolean;
   hasResume: boolean;
-  analyzeLabel: string;
-  reanalyzeLabel: string;
   description: string;
   /** For a Match Report: flags an Earlier version, under its header. */
   notice?: ReactNode;
@@ -48,13 +47,12 @@ function RunFailedNotice({ onRetry, disabled }: { onRetry: () => void; disabled:
   );
 }
 
-export function AnalysisTab({
+/** The Resume Match tab: the Job's Match Report, or a way to run one. */
+export function MatchReportTab({
   report,
-  onAnalyze,
+  onRun,
   isPending,
   hasResume,
-  analyzeLabel,
-  reanalyzeLabel,
   description,
   notice,
   madeFrom,
@@ -62,14 +60,14 @@ export function AnalysisTab({
   failed = false,
   loading = false,
   loadError = null,
-}: AnalysisTabProps) {
-  const failedNotice = failed && <RunFailedNotice onRetry={onAnalyze} disabled={!hasResume} />;
+}: MatchReportTabProps) {
+  const failedNotice = failed && <RunFailedNotice onRetry={onRun} disabled={!hasResume} />;
 
   if (isPending) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <p className="text-sm">Analyzing...</p>
+        <p className="text-sm">Running the Match Report...</p>
       </div>
     );
   }
@@ -108,16 +106,16 @@ export function AnalysisTab({
         </p>
         {/* After a failed run, the notice's Try again is the one button. */}
         {!failed && (
-          <Button onClick={onAnalyze} disabled={!hasResume}>
-            {analyzeLabel}
+          <Button onClick={onRun} disabled={!hasResume}>
+            Run Match Report
           </Button>
         )}
         {!hasResume && (
           <p className="text-center text-xs text-muted-foreground">
             <Link href="/documents" className="underline hover:text-foreground">
-              Upload a resume
+              Upload a Resume
             </Link>{" "}
-            to get analysis results.
+            to run a Match Report.
           </p>
         )}
       </div>
@@ -135,8 +133,8 @@ export function AnalysisTab({
         </div>
       </ScrollArea>
       <div className="flex items-center gap-3 border-t px-6 py-3">
-        <Button variant="outline" size="sm" onClick={onAnalyze} disabled={!hasResume}>
-          {reanalyzeLabel}
+        <Button variant="outline" size="sm" onClick={onRun} disabled={!hasResume}>
+          <RefreshCw /> Run again
         </Button>
       </div>
     </div>

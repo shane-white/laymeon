@@ -11,7 +11,7 @@ interface MatchReportNoticeProps {
   /** The Job's Resume, which the report was made from. */
   resumeName: string;
   /** Runs the Match Report again, for the Job's Resume now. */
-  onAnalyze: () => void;
+  onRun: () => void;
   hasResume: boolean;
 }
 
@@ -19,7 +19,7 @@ interface MatchReportNoticeProps {
  * Heads a Match Report that's an Earlier version: the Job's Resume changed
  * since it was made. Nothing shows while the report is current.
  */
-export function MatchReportNotice({ freshness, resumeName, onAnalyze, hasResume }: MatchReportNoticeProps) {
+export function MatchReportNotice({ freshness, resumeName, onRun, hasResume }: MatchReportNoticeProps) {
   if (freshness !== "earlier_version") return null;
   return (
     <Alert>
@@ -28,10 +28,10 @@ export function MatchReportNotice({ freshness, resumeName, onAnalyze, hasResume 
       <AlertDescription className="flex flex-col items-start gap-2">
         <span>
           <span className="font-medium text-foreground">{resumeName}</span> has changed since this report was made, so
-          some of its gaps may already be fixed. Re-analyze to see where you stand now.
+          some of its gaps may already be fixed. Run it again to see where you stand now.
         </span>
-        <Button variant="outline" size="sm" onClick={onAnalyze} disabled={!hasResume}>
-          <RefreshCw /> Re-analyze
+        <Button variant="outline" size="sm" onClick={onRun} disabled={!hasResume}>
+          <RefreshCw /> Run again
         </Button>
       </AlertDescription>
     </Alert>
