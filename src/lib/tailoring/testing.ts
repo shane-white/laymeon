@@ -66,13 +66,11 @@ export function tailoringJob(overrides: Partial<TailoringJob> = {}): TailoringJo
       name: "PM Resume",
       text: "Jane Doe\nProduct Manager at Ledgerly 2020-2024\n- Shipped billing",
       contentHash: "hash-1",
-      updatedAt: "2026-11-01T00:00:00.000Z",
     },
     matchReport: {
       report: emptyMatchReport(),
       generatedAt: "2026-11-02T00:00:00.000Z",
-      resumeId: "resume-1",
-      resumeContentHash: "hash-1",
+      earlierVersion: false,
     },
     ...overrides,
   };

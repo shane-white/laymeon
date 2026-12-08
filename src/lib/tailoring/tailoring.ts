@@ -9,15 +9,6 @@ import type { ExampleWorks } from "@/lib/documents/example-works";
 import type { CareerStoryRef, MatchReport, Requirement } from "@/lib/match-report/schema";
 import type { CareerProfile } from "@/lib/profile/schema";
 
-/**
- * How the Job's Match Report stands against the Job's Resume now:
- * - `current`: made from the Job's Resume as it is now.
- * - `earlier_version`: made from the Job's Resume before it last changed.
- * - `other_resume`: made from another Resume than the one the Job uses now.
- * - `none`: the Job has no Match Report, or no Resume.
- */
-export type MatchReportFreshness = "current" | "earlier_version" | "other_resume" | "none";
-
 /** Bump when the stored shape of a Tailoring changes. */
 export const TAILORING_VERSION = 1;
 
@@ -151,20 +142,14 @@ export interface TailoringResume {
   text: string | null;
   /** `resumeContentHash` of its Source material now. */
   contentHash: string;
-  updatedAt: string;
 }
 
-/** Which version of which Resume: enough to tell how a Match Report stands against it. */
-export type ResumeVersion = Pick<TailoringResume, "id" | "contentHash" | "updatedAt">;
-
-/** The Job's current Match Report and what it was made from. */
+/** The Job's Match Report: the one for the Job's Resume (see the Match Report module). */
 export interface JobMatchReport {
   report: MatchReport;
   generatedAt: string;
-  /** The Resume it compared. */
-  resumeId: string;
-  /** `resumeContentHash` of that Resume then. Null for reports saved before it was recorded. */
-  resumeContentHash: string | null;
+  /** Made from the Job's Resume before its Source material last changed. */
+  earlierVersion: boolean;
 }
 
 /** What a Tailoring needs to know about a Job. */
@@ -283,8 +268,6 @@ export interface TailoringState {
   earlierVersion: boolean;
   /** Why starting (or starting over) would fail, or null if it can start. */
   startBlocker: StartBlocker | null;
-  /** How the Job's Match Report stands against the Job's Resume now (see `matchReportFreshness`). */
-  matchReportFreshness: MatchReportFreshness;
   /** The Job's current Resume's name, or null if it has none. For naming the download. */
   resumeName: string | null;
   /** The Job's company, or null if it's unknown. */

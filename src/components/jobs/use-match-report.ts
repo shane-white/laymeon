@@ -45,6 +45,14 @@ export function useMatchReport(job: Pick<UserJob, "id" | "resume_document_id">) 
   return query;
 }
 
+/** Runs a Match Report for the Job's current Resume, replacing that pair's, and sends back the result. */
+export async function postMatchReport(jobId: string): Promise<MatchReportResponse> {
+  return readResponse(
+    await fetch(`/api/jobs/${jobId}/match-report`, { method: "POST" }),
+    "Couldn't run the Match Report. Please try again.",
+  );
+}
+
 /**
  * Runs a Match Report for the Job's current Resume, replacing that pair's.
  * Features that follow the Match Report reload once it's saved.
@@ -53,11 +61,7 @@ export function useRunMatchReport(jobId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ["match-report-run", jobId],
-    mutationFn: async () =>
-      readResponse(
-        await fetch(`/api/jobs/${jobId}/match-report`, { method: "POST" }),
-        "Couldn't run the Match Report. Please try again.",
-      ),
+    mutationFn: () => postMatchReport(jobId),
     onSuccess: (data) => {
       queryClient.setQueryData(matchReportKey(jobId), data);
       void queryClient.invalidateQueries({ queryKey: tailoringKey(jobId) });
