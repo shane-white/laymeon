@@ -19,7 +19,11 @@ export interface StructuredRequest<T> {
   check?: (data: T) => string[];
   /** Called after each Claude call, for evals and logs. */
   onUsage?: (usage: Anthropic.Usage, model: string) => void;
-  /** Messages fit to show the user: when the call itself fails, and when no answer fits the schema. */
+  /**
+   * The error messages thrown when the call itself fails, and when no answer
+   * fits (or one is cut off). Fit to show the user, unless the caller shows its
+   * own message instead.
+   */
   errors: { callFailed: string; badAnswer: string };
   /** Names the call in the logs. */
   label: string;
