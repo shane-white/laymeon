@@ -27,16 +27,15 @@ function errorMessage(err: unknown): string {
 
 /**
  * What a successful operation sends back: the Interview Prep, with its
- * "not on your resume" flags checked against the Job's Resume now; the older
- * Interview Suggestions; and the Career Story's hash now (`careerStory`, when
- * the caller has already loaded it). A Career Story that can't be loaded gives
- * no hash rather than failing the operation.
+ * "not on your resume" flags checked against the Job's Resume now, and the Career
+ * Story's hash now (`careerStory`, when the caller has already loaded it). A
+ * Career Story that can't be loaded gives no hash rather than failing the
+ * operation.
  */
 export async function interviewPrepState(
   deps: InterviewPrepDeps,
   job: InterviewPrepJob,
   prep: InterviewPrep | null,
-  legacySuggestions: string | null,
   careerStory?: CareerProfile | null,
 ): Promise<InterviewPrepState> {
   const story = careerStory !== undefined ? careerStory : await deps.careerStory.load().catch(() => null);
@@ -45,16 +44,16 @@ export async function interviewPrepState(
     prep && practice?.data
       ? { ...prep, sections: { ...prep.sections, practice: { ...practice, data: withResumeFlags(practice.data, resumeText(job)) } } }
       : prep;
-  return { ok: true, prep: flagged, legacySuggestions, careerStoryHash: story ? careerStoryHash(story) : null };
+  return { ok: true, prep: flagged, careerStoryHash: story ? careerStoryHash(story) : null };
 }
 
-/** The Job's Interview Prep, and its older Interview Suggestions while it still has them. */
+/** The Job's Interview Prep. */
 export async function getInterviewPrep(deps: InterviewPrepDeps, jobId: string): Promise<InterviewPrepResult> {
   try {
     const job = await deps.jobs.find(jobId);
     if (!job) return { ok: false, kind: "not_found", message: "Job not found" };
     const prep = await deps.store.find(jobId);
-    return interviewPrepState(deps, job, prep && withStuckResearchFailed(prep, deps.now()), job.legacySuggestions);
+    return interviewPrepState(deps, job, prep && withStuckResearchFailed(prep, deps.now()));
   } catch (err) {
     return { ok: false, kind: "load_failed", message: errorMessage(err) };
   }
@@ -161,9 +160,6 @@ class AlreadyResearchingError extends Error {}
  * Practice cards saved while Practice is researching (marks, own questions)
  * are kept: the new cards are added to them. A Company refresh also adds a
  * few About this company cards to a Practice that has cards.
- *
- * The Job's older Interview Suggestions are cleared once a section is ready,
- * and not before, so a Prepare that fails doesn't lose them.
  */
 export async function prepareSection<K extends SectionKey>(
   deps: InterviewPrepDeps,
@@ -208,12 +204,7 @@ export async function prepareSection<K extends SectionKey>(
         : { ...current, status: "failed", startedAt: null, failure: { reason: result.reason, message: result.message } },
     );
     if (key === "company") prep = await addCompanyCards(deps, job, prep);
-    let legacySuggestions = job.legacySuggestions;
-    if (prep.sections[key].status === "ready" && legacySuggestions !== null) {
-      await deps.jobs.clearLegacySuggestions(jobId);
-      legacySuggestions = null;
-    }
-    return interviewPrepState(deps, job, prep, legacySuggestions);
+    return interviewPrepState(deps, job, prep);
   } catch (err) {
     return { ok: false, kind: "save_failed", message: errorMessage(err) };
   }

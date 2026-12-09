@@ -6,7 +6,7 @@ import type { NextRequest } from "next/server";
 
 type Params = { params: Promise<{ id: string }> };
 
-/** The Job's Interview Prep (null before its first Prepare), and its older Interview Suggestions if it still has them. */
+/** The Job's Interview Prep (null before its first Prepare). */
 export async function GET(_request: NextRequest, { params }: Params) {
   const { supabase, user } = await signedInUser();
   if (!user) return unauthorized();

@@ -28,8 +28,6 @@ export interface UserJob {
    * Earlier version). Null if that Resume has no Match Report for the Job.
    */
   match_rating: OverallLabel | null;
-  /** The older free-text Interview Suggestions, shown read-only until the Job has an Interview Prep. */
-  interview_suggestions: string | null;
   /** Whether the Job has an Interview Prep (fetched on its own, see `use-interview-prep.ts`). */
   has_interview_prep: boolean;
   /** Whether the Job has a Letter Plan (fetched on its own, see `use-letter-plan.ts`). */

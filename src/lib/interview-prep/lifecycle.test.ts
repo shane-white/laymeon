@@ -7,9 +7,9 @@ import { interviewPrepJob, memoryCareerStory, NOW, practiceCard, sampleData, sam
 import type { HintExperience, InterviewPrepJob } from "./interview-prep";
 
 describe("getInterviewPrep", () => {
-  it("has no Interview Prep before the first Prepare, and shows the older suggestions", async () => {
-    const { deps } = setup({ job: interviewPrepJob({ legacySuggestions: "Old advice" }) });
-    expect(await getInterviewPrep(deps, "job-1")).toMatchObject({ ok: true, prep: null, legacySuggestions: "Old advice" });
+  it("has no Interview Prep before the first Prepare", async () => {
+    const { deps } = setup();
+    expect(await getInterviewPrep(deps, "job-1")).toMatchObject({ ok: true, prep: null });
   });
 
   it("gives the Career Story's hash now, so the Deck can tell which hints are an Earlier version", async () => {
@@ -86,21 +86,13 @@ describe("prepareSection", () => {
     expect(await getInterviewPrep(deps, "job-1")).toMatchObject({ prep: { sections: { process: { status: "ready" } } } });
   });
 
-  it("clears the older Interview Suggestions once a section is ready", async () => {
-    const { deps, jobs } = setup({ job: interviewPrepJob({ legacySuggestions: "Old advice" }) });
-    expect(await prepareSection(deps, "job-1", "company")).toMatchObject({ ok: true, legacySuggestions: null });
-    expect(jobs.get("job-1")?.legacySuggestions).toBeNull();
-  });
-
-  it("records a failed research with its message, and keeps the older Interview Suggestions", async () => {
+  it("records a failed research with its message", async () => {
     const { generators } = scriptedGenerators({ company: new Error("Search timed out") });
-    const { deps, jobs } = setup({ generators, job: interviewPrepJob({ legacySuggestions: "Old advice" }) });
+    const { deps } = setup({ generators });
     expect(await prepareSection(deps, "job-1", "company")).toMatchObject({
       ok: true,
-      legacySuggestions: "Old advice",
       prep: { sections: { company: { status: "failed", data: null, failure: { reason: "error", message: "Search timed out" } } } },
     });
-    expect(jobs.get("job-1")?.legacySuggestions).toBe("Old advice");
   });
 
   it("says a section that isn't built yet isn't available", async () => {

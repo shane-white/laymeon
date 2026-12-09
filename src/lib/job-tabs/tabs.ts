@@ -20,7 +20,6 @@ const RENAMED_TABS: Record<string, TabKey> = { interview_suggestions: "interview
 type JobContent = Pick<
   UserJob,
   | "match_rating"
-  | "interview_suggestions"
   | "has_interview_prep"
   | "has_letter_plan"
   | "notes"
@@ -34,7 +33,7 @@ function hasText(value: string | null | undefined): boolean {
 export function getTabsWithContent(job: JobContent): TabKey[] {
   const tabs: TabKey[] = [];
   if (job.match_rating) tabs.push("match_analysis");
-  if (hasText(job.interview_suggestions) || job.has_interview_prep) tabs.push("interview_prep");
+  if (job.has_interview_prep) tabs.push("interview_prep");
   if (job.has_letter_plan) tabs.push("cover_letter_suggestions");
   if (hasText(job.notes)) tabs.push("notes");
   return tabs;

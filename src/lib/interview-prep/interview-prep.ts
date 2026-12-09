@@ -187,14 +187,10 @@ export interface InterviewPrepJob {
   description: string | null;
   /** The Job's Resume text, or null. Prepare works without one. */
   resume: { name: string; text: string | null } | null;
-  /** The older free-text Interview Suggestions, shown read-only until an Interview Prep exists. */
-  legacySuggestions: string | null;
 }
 
 export interface InterviewPrepJobs {
   find(jobId: string): Promise<InterviewPrepJob | null>;
-  /** Clears the older Interview Suggestions once the Interview Prep has a ready section. */
-  clearLegacySuggestions(jobId: string): Promise<void>;
 }
 
 export interface InterviewPrepStore {
@@ -296,8 +292,6 @@ export interface InterviewPrepState {
   ok: true;
   /** Null until the Job's first Prepare. Sections stuck researching past the time limit show as failed. */
   prep: InterviewPrep | null;
-  /** The older Interview Suggestions, while the Job has no Interview Prep. */
-  legacySuggestions: string | null;
   /**
    * `careerStoryHash` of the user's Career Story now, or null if they have
    * none. A card whose `hintBasis` differs has an Earlier version of its hint.
