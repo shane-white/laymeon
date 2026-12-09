@@ -20,7 +20,7 @@ const NOT_CHOSEN = "Not chosen yet.";
 const HIGHLIGHT_CHANGES: Record<HighlightChange, string> = {
   item_changed: "its Career Story item has changed since",
   item_gone: "its Career Story item is gone",
-  requirement_gone: "the rerun Match Report no longer has its Requirement",
+  requirement_gone: "the Match Report no longer has its Requirement",
 };
 
 const TONES: Record<DraftTone, string> = { warm: "Warm", direct: "Direct", formal: "Formal" };
@@ -31,6 +31,9 @@ function earlierVersionBlock(earlier: EarlierVersion | null): string[] {
   if (!earlier) return [];
   const lines = ["This Letter Plan (and its Draft) is an Earlier version:"];
   if (earlier.matchReportRerun) lines.push("- The Match Report has been rerun since the plan was made.");
+  if (earlier.resumeSwitched) {
+    lines.push("- The Job has switched Resume since the plan was made, so the plan was made from another Resume's Match Report.");
+  }
   if (Object.keys(earlier.highlights).length) {
     lines.push("- Some Highlights differ from what they were chosen from (marked below).");
   }

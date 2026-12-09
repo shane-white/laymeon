@@ -25,7 +25,7 @@ export interface JobResumeSelection {
  * Picks the selected Resume from the user's live uploaded Resumes, falling
  * back to the default when nothing is selected or the selection is gone.
  */
-export function pickResume<T extends JobDocument>(selectedId: string | null, resumes: T[]): T | null {
+export function pickResume<T extends Pick<JobDocument, "id" | "is_default">>(selectedId: string | null, resumes: T[]): T | null {
   if (selectedId) {
     const selected = resumes.find((d) => d.id === selectedId);
     if (selected) return selected;

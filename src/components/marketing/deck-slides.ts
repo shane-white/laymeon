@@ -77,7 +77,7 @@ export const DECK_SLIDES: DeckSlide[] = [
     poster: "/marketing/deck/match-report.webp",
     alt: "A Match Report arriving, with Requirements rated and Evidence quoted from Documents.",
     record:
-      "Run Analyze on a Job's Resume Match tab and let the report arrive, then scroll to the Requirements to show strong ones with their Evidence and missing ones with what's in the Career Story.",
+      "Click Run Match Report on a Job's Resume Match tab and let the report arrive, then scroll to the Requirements to show strong ones with their Evidence and missing ones with what's in the Career Story.",
   },
   {
     id: "tailoring",

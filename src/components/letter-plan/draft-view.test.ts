@@ -20,6 +20,7 @@ function plan(overrides: Partial<LetterPlan> = {}): LetterPlan {
     jobId: "job-1",
     version: 1,
     matchReportGeneratedAt: AT,
+    matchReportResumeId: "resume-1",
     highlights: [highlight("h1", "sql"), highlight("h2", "ach")],
     pendingHighlights: [],
     whyThisCompany: "Their payments API.",

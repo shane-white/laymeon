@@ -13,9 +13,6 @@ import {
   TAILORING_VERSION,
   type Decision,
   type Failure,
-  type JobMatchReport,
-  type MatchReportFreshness,
-  type ResumeVersion,
   type StartBlocker,
   type Tailoring,
   type TailoringDeps,
@@ -35,37 +32,11 @@ const BLOCKER_MESSAGES: Record<StartBlocker, string> = {
 const STEP_FAILED_MESSAGE = "Couldn't prepare your Resume for tailoring. Please try again.";
 const SUGGESTIONS_FAILED_MESSAGE = "Couldn't write Suggestions for your Resume. Please try again.";
 
-/** What `matchReportFreshness` compares. */
-export interface FreshnessInput {
-  resume: ResumeVersion | null;
-  matchReport: Pick<JobMatchReport, "resumeId" | "resumeContentHash" | "generatedAt"> | null;
-}
-
-/**
- * How the Job's Match Report stands against the Job's Resume now. A report
- * saved before its Resume's Source material was recorded is current if the
- * Resume hasn't changed since it was made.
- */
-export function matchReportFreshness({ resume, matchReport }: FreshnessInput): MatchReportFreshness {
-  if (!resume || !matchReport) return "none";
-  if (matchReport.resumeId !== resume.id) return "other_resume";
-  const current =
-    matchReport.resumeContentHash !== null
-      ? matchReport.resumeContentHash === resume.contentHash
-      : Date.parse(resume.updatedAt) <= Date.parse(matchReport.generatedAt);
-  return current ? "current" : "earlier_version";
-}
-
-/** Whether the Match Report was made from the Job's Resume as it is now. */
-function matchReportIsCurrent(job: TailoringJob): boolean {
-  return matchReportFreshness(job) === "current";
-}
-
 /** Why a Tailoring can't be started for the Job now, or null if it can. */
 function startBlocker(job: TailoringJob): StartBlocker | null {
   if (!job.resume?.text?.trim()) return "no_resume";
   if (!job.matchReport) return "no_match_report";
-  if (!matchReportIsCurrent(job)) return "match_report_earlier_version";
+  if (job.matchReport.earlierVersion) return "match_report_earlier_version";
   return null;
 }
 
@@ -86,7 +57,6 @@ function state(job: TailoringJob, tailoring: Tailoring | null): TailoringState {
     tailoring,
     earlierVersion: tailoring ? isEarlierVersion(tailoring, job) : false,
     startBlocker: startBlocker(job),
-    matchReportFreshness: matchReportFreshness(job),
     resumeName: job.resume?.name ?? null,
     company: job.company,
   };

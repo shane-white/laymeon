@@ -1,8 +1,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import type { MatchReport } from "@/lib/match-report/schema";
-import type { AnalysisDocumentsEntry } from "@/lib/jobs/analysis-documents";
+import type { OverallLabel } from "@/lib/match-report/schema";
 import { compareSortOrder } from "@/lib/jobs/sort-order";
 
 export interface JobListing {
@@ -24,13 +23,11 @@ export interface UserJob {
   status: string;
   custom_job_title: string | null;
   custom_job_company: string | null;
-  match_analysis: string | null;
-  match_report: MatchReport | null;
   /**
-   * When the Match Report's arrival panel was seen; a rerun after this hasn't
-   * been. Null if it hasn't been seen.
+   * The rating of the Job's Match Report, for the Job's Resume (current or an
+   * Earlier version). Null if that Resume has no Match Report for the Job.
    */
-  match_report_seen_at: string | null;
+  match_rating: OverallLabel | null;
   /** The older free-text Interview Suggestions, shown read-only until the Job has an Interview Prep. */
   interview_suggestions: string | null;
   /** Whether the Job has an Interview Prep (fetched on its own, see `use-interview-prep.ts`). */
@@ -39,7 +36,6 @@ export interface UserJob {
   has_letter_plan: boolean;
   notes: string | null;
   resume_document_id: string | null;
-  analysis_documents: Partial<Record<AnalysisType, AnalysisDocumentsEntry>> | null;
   /** The user's drag order. Lower shows first. */
   sort_order: number;
   created_at: string;
@@ -110,33 +106,6 @@ export function useUpdateJobStatus() {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["jobs"] });
     },
-  });
-}
-
-/**
- * Records that the Match Report run made at `generatedAt` had its arrival
- * panel shown, so it doesn't play again on any device. Quiet: a failure only
- * means it plays once more.
- */
-export function useMarkMatchReportSeen() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({ id, generatedAt }: { id: string; generatedAt: string }) => {
-      const res = await fetch(`/api/jobs/${id}/match-report-seen`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ generatedAt }),
-      });
-      if (!res.ok) throw new Error("Couldn't save that the Match Report was seen.");
-      return (await res.json()) as { match_report_seen_at: string };
-    },
-    onSuccess: ({ match_report_seen_at }, { id }) => {
-      queryClient.setQueryData<UserJob[]>(["jobs"], (old) =>
-        old?.map((job) => (job.id === id ? { ...job, match_report_seen_at } : job)),
-      );
-    },
-    onError: (err) => console.error(err),
   });
 }
 
@@ -215,32 +184,6 @@ export function useUpdateJob() {
         throw new Error(data.error || "Failed to update job");
       }
       return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["jobs"] });
-    },
-  });
-}
-
-export type AnalysisType =
-  | "match_analysis"
-  | "interview_suggestions";
-
-export function useAnalyzeJob() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({ id, type }: { id: string; type: AnalysisType }) => {
-      const res = await fetch(`/api/jobs/${id}/analyze`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type }),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Analysis failed");
-      }
-      return res.json() as Promise<{ content?: string; report?: MatchReport }>;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["jobs"] });

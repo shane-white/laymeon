@@ -47,6 +47,60 @@ describe("an Earlier version of a Letter Plan", () => {
     });
     expect(result.ok && result.plan?.highlights).toHaveLength(2);
   });
+
+  it("is one, made from another Resume's Match Report, once the Job switches Resume", async () => {
+    const { deps, job, jobs } = await planWithHighlights();
+    expect(deps.store.plans()[0]).toMatchObject({ matchReportResumeId: "resume-1" });
+    jobs.set({ ...withReport(job, { requirements: REQUIREMENTS }, "2026-12-01T00:00:00.000Z"), resumeId: "resume-2" });
+    expect(await getLetterPlan(deps, "job-1")).toMatchObject({
+      ok: true,
+      earlierVersion: { resumeSwitched: true, matchReportRerun: false, highlights: {} },
+    });
+  });
+
+  it("is one when the Job switches to a Resume that has no Match Report", async () => {
+    const { deps, job, jobs } = await planWithHighlights();
+    jobs.set({ ...job, resumeId: "resume-2", matchReport: null });
+    expect(await getLetterPlan(deps, "job-1")).toMatchObject({
+      ok: true,
+      earlierVersion: { resumeSwitched: true, matchReportRerun: false },
+    });
+  });
+
+  it("isn't a Resume switch once the Job has no Resume at all: it reads like the Job having no Match Report", async () => {
+    const { deps, job, jobs } = await planWithHighlights();
+    jobs.set({ ...job, resumeId: null, matchReport: null });
+    const noResume = await getLetterPlan(deps, "job-1");
+    jobs.set({ ...job, matchReport: null });
+    const noMatchReport = await getLetterPlan(deps, "job-1");
+    expect(noResume).toMatchObject({ ok: true, earlierVersion: { resumeSwitched: false } });
+    expect(noResume.ok && noResume.earlierVersion).toEqual(noMatchReport.ok && noMatchReport.earlierVersion);
+  });
+
+  it("isn't one once the Job switches back to the plan's Resume", async () => {
+    const { deps, job, jobs } = await planWithHighlights();
+    jobs.set({ ...withReport(job, { requirements: REQUIREMENTS }, "2026-12-01T00:00:00.000Z"), resumeId: "resume-2" });
+    jobs.set(job);
+    expect(await getLetterPlan(deps, "job-1")).toMatchObject({ ok: true, earlierVersion: null });
+  });
+
+  it("is a rerun when the plan's Match Report is rerun for the same Resume", async () => {
+    const { deps, job, jobs } = await planWithHighlights();
+    jobs.set(withReport(job, { requirements: REQUIREMENTS }, "2026-12-01T00:00:00.000Z"));
+    expect(await getLetterPlan(deps, "job-1")).toMatchObject({
+      earlierVersion: { resumeSwitched: false, matchReportRerun: true },
+    });
+  });
+
+  it("reads a Resume switch as a rerun for a plan made before its Resume was recorded", async () => {
+    const { deps, job, jobs } = await planWithHighlights();
+    const [plan] = deps.store.plans();
+    await deps.store.update(plan.id, { matchReportResumeId: null }, plan.updatedAt);
+    jobs.set({ ...withReport(job, { requirements: REQUIREMENTS }, "2026-12-01T00:00:00.000Z"), resumeId: "resume-2" });
+    expect(await getLetterPlan(deps, "job-1")).toMatchObject({
+      earlierVersion: { resumeSwitched: false, matchReportRerun: true },
+    });
+  });
 });
 
 describe("a Letter Plan's Highlights in an Earlier version", () => {

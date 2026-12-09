@@ -16,6 +16,8 @@ interface LetterPlanRow {
   user_job_id: string;
   version: number;
   match_report_generated_at: string;
+  /** Null for plans made before it was recorded. */
+  match_report_resume_id: string | null;
   highlights: Highlight[];
   pending_highlights: PendingHighlight[];
   why_this_company: string | null;
@@ -28,7 +30,7 @@ interface LetterPlanRow {
 }
 
 const COLUMNS =
-  "id, user_job_id, version, match_report_generated_at, highlights, pending_highlights, why_this_company, angle, suggestions, draft, created_at, updated_at";
+  "id, user_job_id, version, match_report_generated_at, match_report_resume_id, highlights, pending_highlights, why_this_company, angle, suggestions, draft, created_at, updated_at";
 
 function fromRow(row: LetterPlanRow): LetterPlan {
   return {
@@ -36,6 +38,7 @@ function fromRow(row: LetterPlanRow): LetterPlan {
     jobId: row.user_job_id,
     version: row.version,
     matchReportGeneratedAt: row.match_report_generated_at,
+    matchReportResumeId: row.match_report_resume_id,
     highlights: row.highlights,
     pendingHighlights: row.pending_highlights,
     whyThisCompany: row.why_this_company,
@@ -51,6 +54,7 @@ function fromRow(row: LetterPlanRow): LetterPlan {
 function partColumns(parts: Partial<LetterPlanParts>): Partial<LetterPlanRow> {
   const columns: Partial<LetterPlanRow> = {};
   if (parts.matchReportGeneratedAt !== undefined) columns.match_report_generated_at = parts.matchReportGeneratedAt;
+  if (parts.matchReportResumeId !== undefined) columns.match_report_resume_id = parts.matchReportResumeId;
   if (parts.highlights !== undefined) columns.highlights = parts.highlights;
   if (parts.pendingHighlights !== undefined) columns.pending_highlights = parts.pendingHighlights;
   if (parts.whyThisCompany !== undefined) columns.why_this_company = parts.whyThisCompany;

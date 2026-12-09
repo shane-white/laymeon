@@ -2,6 +2,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { documentExampleWorks } from "@/lib/documents/example-works";
 import { withStuckResearchFailed } from "@/lib/interview-prep/sections";
+import { matchReportReader } from "@/lib/match-report/deps";
 import { supabaseInterviewPrepStore } from "@/lib/interview-prep/supabase-store";
 import { loadProfile } from "@/lib/profile/rebuild";
 import { claudeDraftWriter } from "./claude-draft";
@@ -20,7 +21,7 @@ import { supabaseLetterPlanStore } from "./supabase-store";
 
 export function letterPlanDeps(supabase: SupabaseClient, userId: string): LetterPlanDeps {
   return {
-    jobs: supabaseLetterPlanJobs(supabase, userId),
+    jobs: supabaseLetterPlanJobs(supabase, userId, matchReportReader(supabase, userId)),
     store: supabaseLetterPlanStore(supabase, userId),
     careerStory: { load: () => loadProfile(supabase, userId) },
   };

@@ -10,8 +10,9 @@ import {
   type UIMessage,
 } from "ai";
 import { z } from "zod";
-import { formatMatchReportForPrompt } from "@/lib/match-report/format";
-import type { MatchReport } from "@/lib/match-report/schema";
+import { formatMatchReportForChat } from "@/lib/match-report/chat";
+import { matchReportDeps } from "@/lib/match-report/deps";
+import { getMatchReport } from "@/lib/match-report/lifecycle";
 import {
   describeDocument,
   resolveJobResume,
@@ -63,7 +64,6 @@ export async function POST(req: Request) {
     .select(
       `
       id, status, custom_job_title, custom_job_company,
-      match_analysis, match_report,
       interview_suggestions, notes, resume_document_id,
       job_listing:job_listings (
         id, url, extracted_job_title, extracted_company_name, description
@@ -103,6 +103,10 @@ export async function POST(req: Request) {
     console.error("Failed to load the Interview Prep for chat", err);
   }
 
+  // The Match Report for the Job's Resume. Left out if it couldn't be loaded.
+  const matchReport = await getMatchReport(matchReportDeps(supabase, user.id), userJobId);
+  if (!matchReport.ok) console.error("Failed to load the Match Report for chat", matchReport.kind);
+
   // The Letter Plan and its Draft, read only. Left out if they couldn't be loaded.
   const letterPlan = await getLetterPlan(letterPlanDeps(supabase, user.id), userJobId);
   if (!letterPlan.ok) console.error("Failed to load the Letter Plan for chat", letterPlan.kind);
@@ -129,10 +133,8 @@ export async function POST(req: Request) {
 ## Job Description
 ${listing.description || "No description available."}`;
 
-  if (userJob.match_report) {
-    systemPrompt += `\n\n## Existing Match Report\n${formatMatchReportForPrompt(userJob.match_report as MatchReport)}`;
-  } else if (userJob.match_analysis) {
-    systemPrompt += `\n\n## Existing Match Analysis\n${userJob.match_analysis}`;
+  if (matchReport.ok) {
+    systemPrompt += `\n\n${formatMatchReportForChat(matchReport)}`;
   }
   if (letterPlan.ok) {
     systemPrompt += `\n\n${formatLetterPlanForChat(letterPlan)}`;
@@ -151,7 +153,7 @@ ${listing.description || "No description available."}`;
 - Answer questions about the job, company, and application process.
 - Use the search_web tool when the user asks about company information, salary data, interview experiences, or other external information.
 - Use update_job_status when the user asks to change their application status.
-- You can't edit the Match Report; to refresh it, tell the user to click Re-analyze on the Resume Match tab. Resume changes for this job are made one Suggestion at a time in the Tailoring tab.
+- You can't edit the Match Report; to refresh it, tell the user to click Run again on the Resume Match tab. Resume changes for this job are made one Suggestion at a time in the Tailoring tab.
 - Use the Letter Plan and its Draft to coach the user on their cover letter, for example whether the Angle is too vague or the Draft backs up its claims. You can't change the plan or the Draft: suggest wording, and the user makes changes in the Cover Letter tab.
 - Use the Interview Prep to help the user practice. For example, offer to talk through cards they marked Practice more.
 - Use add_practice_card when the user asks for a question to practice, such as "add a question about my career gap". Add one card per question they ask for, and none they didn't ask for.

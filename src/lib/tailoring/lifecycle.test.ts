@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getTailoring, matchReportFreshness, startOver, startTailoring, takeOutput } from "./lifecycle";
+import { getTailoring, startOver, startTailoring, takeOutput } from "./lifecycle";
 import { memoryCareerStory, memoryExampleWorks, memoryJobs, memoryTailoringStore, scriptedSteps, tailoringJob } from "./testing";
 import type { TailoringJob } from "./tailoring";
 
@@ -17,22 +17,16 @@ describe("getTailoring", () => {
       tailoring: null,
       earlierVersion: false,
       startBlocker: null,
-      matchReportFreshness: "current",
       resumeName: "PM Resume",
       company: "Acme",
     });
   });
 
-  it("says when the Match Report was made from another Resume than the Job uses now", async () => {
-    const other = { id: "resume-2", name: "Data Resume", text: "Data", contentHash: "hash-9", updatedAt: "2026-11-01T00:00:00.000Z" };
-    const { deps } = setup(tailoringJob({ resume: other }));
-    expect(await getTailoring(deps, "job-1")).toMatchObject({ matchReportFreshness: "other_resume", resumeName: "Data Resume" });
-  });
-
-  it("says when the Match Report was made from an Earlier version of the Job's Resume", async () => {
-    const job = tailoringJob();
-    const { deps } = setup({ ...job, resume: { ...job.resume!, contentHash: "hash-2" } });
-    expect(await getTailoring(deps, "job-1")).toMatchObject({ matchReportFreshness: "earlier_version" });
+  it("asks for a Match Report run when the Job switches to a Resume with no report", async () => {
+    const other = { id: "resume-2", name: "Data Resume", text: "Data", contentHash: "hash-9" };
+    const { deps } = setup(tailoringJob({ resume: other, matchReport: null }));
+    expect(await getTailoring(deps, "job-1")).toMatchObject({ startBlocker: "no_match_report", resumeName: "Data Resume" });
+    expect(await startTailoring(deps, "job-1")).toMatchObject({ ok: false, kind: "no_match_report" });
   });
 
   it("has no Resume name when the Job has no Resume", async () => {
@@ -77,7 +71,7 @@ describe("getTailoring", () => {
     const { deps, jobs } = setup();
     await startTailoring(deps, "job-1");
     const job = tailoringJob();
-    jobs.set({ ...job, resume: { ...job.resume!, contentHash: "hash-2" } });
+    jobs.set({ ...job, resume: { ...job.resume!, contentHash: "hash-2" }, matchReport: { ...job.matchReport!, earlierVersion: true } });
     expect(await getTailoring(deps, "job-1")).toMatchObject({
       tailoring: { markdown: "## Experience" },
       earlierVersion: true,
@@ -88,7 +82,7 @@ describe("getTailoring", () => {
   it("brings back a Resume's Tailoring when the Job switches back to it", async () => {
     const { deps, jobs } = setup();
     await startTailoring(deps, "job-1");
-    const other = { id: "resume-2", name: "Data Resume", text: "Data", contentHash: "hash-9", updatedAt: "2026-11-01T00:00:00.000Z" };
+    const other = { id: "resume-2", name: "Data Resume", text: "Data", contentHash: "hash-9" };
     jobs.set(tailoringJob({ resume: other }));
     expect(await getTailoring(deps, "job-1")).toMatchObject({ tailoring: null });
 
@@ -142,34 +136,11 @@ describe("startTailoring", () => {
     expect(steps.structured).toEqual([]);
   });
 
-  describe("needs a Match Report that isn't an Earlier version", () => {
-    const current = tailoringJob();
-    const cases: [string, TailoringJob][] = [
-      ["it compared another Resume", tailoringJob({ matchReport: { ...current.matchReport!, resumeId: "resume-2" } })],
-      [
-        "the Resume's Source material has changed since",
-        tailoringJob({ resume: { ...current.resume!, contentHash: "hash-2" } }),
-      ],
-      [
-        "it has no recorded Source material and the Resume changed after it was made",
-        tailoringJob({
-          resume: { ...current.resume!, updatedAt: "2026-11-03T00:00:00.000Z" },
-          matchReport: { ...current.matchReport!, resumeContentHash: null },
-        }),
-      ],
-    ];
-    for (const [name, job] of cases) {
-      it(`not when ${name}`, async () => {
-        const { deps, steps } = setup(job);
-        expect(await startTailoring(deps, "job-1")).toMatchObject({ ok: false, kind: "match_report_earlier_version" });
-        expect(steps.structured).toEqual([]);
-      });
-    }
-
-    it("accepts one with no recorded Source material when the Resume hasn't changed since", async () => {
-      const { deps } = setup(tailoringJob({ matchReport: { ...current.matchReport!, resumeContentHash: null } }));
-      expect(await startTailoring(deps, "job-1")).toMatchObject({ ok: true });
-    });
+  it("needs a Match Report that isn't an Earlier version", async () => {
+    const job = tailoringJob();
+    const { deps, steps } = setup({ ...job, matchReport: { ...job.matchReport!, earlierVersion: true } });
+    expect(await startTailoring(deps, "job-1")).toMatchObject({ ok: false, kind: "match_report_earlier_version" });
+    expect(steps.structured).toEqual([]);
   });
 });
 
@@ -194,7 +165,7 @@ describe("startOver", () => {
     jobs.set({
       ...job,
       resume: { ...job.resume!, text: "New text", contentHash: "hash-2" },
-      matchReport: { ...job.matchReport!, generatedAt: "2026-11-05T00:00:00.000Z", resumeContentHash: "hash-2" },
+      matchReport: { ...job.matchReport!, generatedAt: "2026-11-05T00:00:00.000Z" },
     });
 
     const result = await startOver(deps, "job-1");
@@ -213,7 +184,7 @@ describe("startOver", () => {
     const { deps, jobs, store } = setup();
     await startTailoring(deps, "job-1");
     const job = tailoringJob();
-    jobs.set({ ...job, resume: { ...job.resume!, contentHash: "hash-2" } });
+    jobs.set({ ...job, resume: { ...job.resume!, contentHash: "hash-2" }, matchReport: { ...job.matchReport!, earlierVersion: true } });
 
     expect(await startOver(deps, "job-1")).toMatchObject({ ok: false, kind: "match_report_earlier_version" });
     expect(store.tailorings()).toMatchObject([{ resumeContentHash: "hash-1" }]);
@@ -278,33 +249,5 @@ describe("when a step or the store fails", () => {
     const jobs = { find: async () => Promise.reject(new Error("db down")) };
     const deps = { jobs, store: memoryTailoringStore(), steps: scriptedSteps(), careerStory: memoryCareerStory(), exampleWorks: memoryExampleWorks() };
     expect(await getTailoring(deps, "job-1")).toMatchObject({ ok: false, kind: "load_failed" });
-  });
-});
-
-describe("matchReportFreshness", () => {
-  const job = tailoringJob();
-
-  it("is current when the report was made from the Job's Resume as it is now", () => {
-    expect(matchReportFreshness(job)).toBe("current");
-  });
-
-  it("is an Earlier version once the Resume's Source material has changed", () => {
-    expect(matchReportFreshness({ ...job, resume: { ...job.resume!, contentHash: "hash-2" } })).toBe("earlier_version");
-  });
-
-  it("is made from another Resume when the Job now uses a different Resume", () => {
-    expect(matchReportFreshness({ ...job, resume: { ...job.resume!, id: "resume-2" } })).toBe("other_resume");
-  });
-
-  it("falls back to dates for a report saved before its Resume's Source material was recorded", () => {
-    const old = { ...job.matchReport!, resumeContentHash: null };
-    expect(matchReportFreshness({ ...job, matchReport: old })).toBe("current");
-    const changedSince = { ...job.resume!, updatedAt: "2026-11-03T00:00:00.000Z" };
-    expect(matchReportFreshness({ resume: changedSince, matchReport: old })).toBe("earlier_version");
-  });
-
-  it("has nothing to compare without a report or a Resume", () => {
-    expect(matchReportFreshness({ ...job, matchReport: null })).toBe("none");
-    expect(matchReportFreshness({ ...job, resume: null })).toBe("none");
   });
 });

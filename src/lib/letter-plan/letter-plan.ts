@@ -137,6 +137,8 @@ export interface LetterPlan {
   version: number;
   /** The Match Report it was made from: its `generated_at`. */
   matchReportGeneratedAt: string;
+  /** The Resume that Match Report was for. Null for plans made before it was recorded. */
+  matchReportResumeId: string | null;
   /** At most `MAX_HIGHLIGHTS`, in the order chosen. */
   highlights: Highlight[];
   pendingHighlights: PendingHighlight[];
@@ -153,7 +155,7 @@ export interface LetterPlan {
 /** The parts of a Letter Plan a change can save. */
 export type LetterPlanParts = Pick<
   LetterPlan,
-  "matchReportGeneratedAt" | "highlights" | "pendingHighlights" | "whyThisCompany" | "angle" | "options" | "draft"
+  "matchReportGeneratedAt" | "matchReportResumeId" | "highlights" | "pendingHighlights" | "whyThisCompany" | "angle" | "options" | "draft"
 >;
 
 /** A Letter Plan to save. The store fills in its ID and timestamps. */
@@ -171,6 +173,9 @@ export interface LetterPlanJob {
   title: string | null;
   company: string | null;
   description: string | null;
+  /** The Job's Resume, or null if it has none. */
+  resumeId: string | null;
+  /** The Job's Match Report: the one for the Job's Resume, or null if it has none. */
   matchReport: LetterPlanMatchReport | null;
 }
 
@@ -369,8 +374,13 @@ export type HighlightChange = "item_changed" | "item_gone" | "requirement_gone";
 
 /** How a Letter Plan (and its Draft) is an Earlier version (see `earlier-version.ts`). */
 export interface EarlierVersion {
-  /** The Job's Match Report has been rerun since the plan was made. */
+  /** The Job's Match Report has been rerun since the plan was made, for the same Resume. */
   matchReportRerun: boolean;
+  /**
+   * The Job has switched Resume since the plan was made, so its Match Report
+   * (if any) is another Resume's than the plan's. Switching back clears it.
+   */
+  resumeSwitched: boolean;
   /** The Highlights that differ, by ID; the ones left out are as they were. */
   highlights: Record<string, HighlightChange[]>;
 }

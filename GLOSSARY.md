@@ -42,7 +42,7 @@ Swapping an uploaded Document's file for a new one while it keeps its name and T
 _Avoid_: Re-upload, update
 
 **Earlier version**:
-A saved result (a Resume Review, Match Report, Tailoring or a Practice card's hint) made from a Document's Source material before it last changed, a Practice card's hint made from the Career Story before it last changed (a Rebuild or a User change), a Tailoring made from a Match Report that has since been rerun, or a Letter Plan (and its Draft) whose Match Report has since been rerun or whose Highlights' Career Story items have since changed or gone.
+A saved result (a Resume Review, Match Report, Tailoring or a Practice card's hint) made from a Document's Source material before it last changed, a Practice card's hint made from the Career Story before it last changed (a Rebuild or a User change), a Tailoring made from a Match Report that has since been rerun, or a Letter Plan (and its Draft) whose Match Report has since been rerun, or replaced by another Resume's when the Job switched Resume, or whose Highlights' Career Story items have since changed or gone.
 _Avoid_: Stale, outdated
 
 ### Career Story
@@ -72,7 +72,7 @@ A job posting the user has saved and is tracking, with its status: interested, a
 _Avoid_: Listing, application, posting
 
 **Match Report**:
-A structured comparison of one Resume against one Job, rated Perfect, Strong, Partial or Weak. Perfect means the Resume strongly meets every must-have Requirement. Its Stop's tab is "Resume Match".
+A structured comparison of one Resume against one Job, rated Perfect, Strong, Partial or Weak. Perfect means the Resume strongly meets every must-have Requirement. Each Job and Resume pair has at most one, and the Job's Match Report is the one for the Job's Resume. Its Stop's tab is "Resume Match".
 _Avoid_: Job match, analysis
 
 **Requirement**:

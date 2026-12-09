@@ -145,23 +145,36 @@ export function highlightRows(plan: LetterPlan, earlierVersion: EarlierVersion |
   return [...chosenRows, ...candidateRows];
 }
 
+/** The Job's Match Report as the tab last loaded it: when it was made, and from which Resume. */
+export interface TabMatchReport {
+  generatedAt: string;
+  resumeId: string;
+}
+
 /**
  * Whether the tab should write the Highlight candidates: `first` when there
- * are none yet, `again` once (keeping the chosen Highlights) when they were
- * written from a Match Report that has since been rerun, else null.
- * `matchReportGeneratedAt` is the Job's current Match Report's.
+ * are none yet, `again` once (keeping the chosen Highlights) after the Match
+ * Report is rerun for the plan's Resume, else null. Never after a Resume
+ * switch, or switching back: each write is a Claude call, and the candidates
+ * would come from another Resume's Match Report than the plan's. Nothing
+ * while the Job has no Match Report. `matchReport` is the Job's, as last loaded.
  */
 export function candidatesToWrite({
   plan,
   earlierVersion,
   startBlocker,
-  matchReportGeneratedAt,
-}: Pick<LetterPlanState, "plan" | "earlierVersion" | "startBlocker"> & { matchReportGeneratedAt: string }): "first" | "again" | null {
-  if (startBlocker) return null;
+  matchReport,
+}: Pick<LetterPlanState, "plan" | "earlierVersion" | "startBlocker"> & { matchReport: TabMatchReport | null }):
+  | "first"
+  | "again"
+  | null {
+  if (startBlocker || !matchReport) return null;
   if (!plan?.options.candidates) return "first";
   if (!earlierVersion?.matchReportRerun) return null;
+  // The plan's state can be from before a Resume switch the Match Report has already caught up with.
+  if (plan.matchReportResumeId !== null && plan.matchReportResumeId !== matchReport.resumeId) return null;
   const writtenFrom = plan.options.candidatesFrom ?? plan.matchReportGeneratedAt;
-  return writtenFrom === matchReportGeneratedAt ? null : "again";
+  return writtenFrom === matchReport.generatedAt ? null : "again";
 }
 
 /** A write the tab asks for on its own, without the user asking. */
@@ -184,12 +197,12 @@ export function autoWrites({
   plan,
   earlierVersion,
   startBlocker,
-  matchReportGeneratedAt,
-}: Pick<LetterPlanState, "plan" | "earlierVersion" | "startBlocker"> & { step: Step; matchReportGeneratedAt: string }): AutoWrite[] {
+  matchReport,
+}: Pick<LetterPlanState, "plan" | "earlierVersion" | "startBlocker"> & { step: Step; matchReport: TabMatchReport | null }): AutoWrite[] {
   const writes: AutoWrite[] = [];
-  const candidates = candidatesToWrite({ plan, earlierVersion, startBlocker, matchReportGeneratedAt });
-  if (candidates) {
-    writes.push({ request: "candidates", again: candidates === "again", attempt: `candidates|${candidates}|${matchReportGeneratedAt}` });
+  const candidates = candidatesToWrite({ plan, earlierVersion, startBlocker, matchReport });
+  if (candidates && matchReport) {
+    writes.push({ request: "candidates", again: candidates === "again", attempt: `candidates|${candidates}|${matchReport.generatedAt}` });
   }
   if (step === "why_this_company" && !plan?.options.whyThisCompany) {
     writes.push({ request: "why-this-company", again: false, attempt: "why-this-company" });
@@ -211,9 +224,12 @@ const COUNTS = ["", "one", "two", "three"];
 export function earlierVersionNotice(earlierVersion: EarlierVersion): string {
   const changed = Object.keys(earlierVersion.highlights).length;
   const highlights = `${COUNTS[changed] ?? changed} of your Highlights`;
-  const why = earlierVersion.matchReportRerun
-    ? `The Match Report was run again since you made this plan${changed > 0 ? `, and ${highlights} changed` : ""}.`
-    : `${highlights[0].toUpperCase()}${highlights.slice(1)} changed since you chose ${changed === 1 ? "it" : "them"}.`;
+  const andHighlights = changed > 0 ? `, and ${highlights} changed` : "";
+  const why = earlierVersion.resumeSwitched
+    ? `This plan was made from another Resume's Match Report: this Job has switched Resume since${andHighlights}.`
+    : earlierVersion.matchReportRerun
+      ? `The Match Report was run again since you made this plan${andHighlights}.`
+      : `${highlights[0].toUpperCase()}${highlights.slice(1)} changed since you chose ${changed === 1 ? "it" : "them"}.`;
   return `${why} Your choices are kept; change what you need.`;
 }
 
@@ -226,6 +242,7 @@ export function earlierVersionNotice(earlierVersion: EarlierVersion): string {
 export function canUpdatePlan(earlierVersion: EarlierVersion): boolean {
   return (
     earlierVersion.matchReportRerun ||
+    earlierVersion.resumeSwitched ||
     Object.values(earlierVersion.highlights).some((changes) => changes.includes("item_changed") || changes.includes("item_gone"))
   );
 }

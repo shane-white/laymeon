@@ -26,7 +26,6 @@ function input(overrides: Partial<RouteInput> = {}): RouteInput {
     jobStatus: "interested",
     matchReportFreshness: "current",
     matchReport: null,
-    hasOlderAnalysis: false,
     matchRun: "idle",
     tailoring: null,
     tailoringPreparing: false,
@@ -64,19 +63,8 @@ describe("the Match Stop", () => {
     });
   });
 
-  it("is made from another Resume, not finished, once the Job uses a different Resume", () => {
-    expect(match({ matchReport: report("weak"), matchReportFreshness: "other_resume" })).toEqual({
-      state: { kind: "other_resume", label: "weak" },
-      finished: false,
-    });
-  });
-
   it("isn't finished while it isn't known whether the report is current", () => {
     expect(match({ matchReport: report("strong"), matchReportFreshness: "unknown" }).finished).toBe(false);
-  });
-
-  it("is an older analysis for a Job with only the free-text analysis", () => {
-    expect(match({ hasOlderAnalysis: true })).toEqual({ state: { kind: "older_analysis" }, finished: false });
   });
 
   it("shows a run in the page over the saved report", () => {
@@ -99,7 +87,7 @@ describe("the Suggestions Stop", () => {
   const suggestions = (overrides: Partial<RouteInput>) => getRoute(input(overrides)).suggestions;
 
   it("waits on Match until there's a rated report", () => {
-    expect(suggestions({ hasOlderAnalysis: true })).toEqual({ state: { kind: "waiting_on_match" }, finished: false });
+    expect(suggestions({})).toEqual({ state: { kind: "waiting_on_match" }, finished: false });
     expect(suggestions({ matchRun: "running" })).toEqual({ state: { kind: "waiting_on_match" }, finished: false });
   });
 
@@ -160,13 +148,9 @@ describe("the Suggestions Stop", () => {
     ).toEqual({ state: { kind: "earlier_version" }, finished: false });
   });
 
-  it("follows Match when the report is an Earlier version or made from another Resume", () => {
+  it("follows Match when the report is an Earlier version", () => {
     expect(suggestions({ matchReport: report("strong"), matchReportFreshness: "earlier_version" })).toEqual({
       state: { kind: "earlier_version" },
-      finished: false,
-    });
-    expect(suggestions({ matchReport: report("perfect"), matchReportFreshness: "other_resume" })).toEqual({
-      state: { kind: "other_resume" },
       finished: false,
     });
   });
@@ -319,7 +303,7 @@ describe("the next step", () => {
 
   it("offers nothing for a Partial match or an Earlier version", () => {
     expect(nextStep({ matchReport: report("partial") })).toBeNull();
-    expect(nextStep({ matchReport: report("strong"), matchReportFreshness: "other_resume" })).toBeNull();
+    expect(nextStep({ matchReport: report("strong"), matchReportFreshness: "earlier_version" })).toBeNull();
   });
 });
 

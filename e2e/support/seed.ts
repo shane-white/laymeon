@@ -20,7 +20,9 @@ const PROFILE_BUILT_AT = "2026-11-02T00:00:00.000Z";
 /** Tables of AI output and history, which the baseline leaves empty. */
 const DERIVED_TABLES = [
   "job_chat_messages",
+  "match_reports",
   "tailorings",
+  "letter_plans",
   "interview_preps",
   "resume_reviews",
   "career_profile_changes",
@@ -154,12 +156,9 @@ export async function seedPersona(persona: PersonaName): Promise<string> {
         custom_job_title: null,
         custom_job_company: null,
         notes: null,
-        match_report: null,
-        match_analysis: null,
         interview_suggestions: null,
         resume_suggestions: null,
         resume_document_id: null,
-        analysis_documents: null,
         deleted_at: null,
       })),
       { onConflict: "id" },

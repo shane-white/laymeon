@@ -1,12 +1,14 @@
 /**
- * Mocked AI: run a Match Report on a baseline Job with the AI route
- * stubbed, and check the fixed Match Report renders. No Claude call.
+ * Mocked AI: run a Match Report on a baseline Job with the Match Report
+ * routes stubbed, and check the fixed Match Report renders. No Claude call.
  *
- * The UI ignores the analyze response: it refetches `GET /api/jobs` and renders
- * the Job's `match_report` from there. So the spec mocks two routes: the
- * analyze POST, and the Jobs list once the analysis has "run".
+ * The Resume Match tab reads `GET /api/jobs/<id>/match-report`, runs one with
+ * `POST` to the same route, and records the arrival panel as seen with
+ * `POST .../match-report/seen`. The spec mocks all three, so nothing is
+ * written to the persona's Match Reports.
  */
 import { test, expect, E2E_MARK } from "./fixtures";
+import type { MatchReportResponse } from "../src/lib/match-report/http";
 import { type MatchReport, matchReportSchema } from "../src/lib/match-report/schema";
 
 // Parsed so the mock fails here, not in the UI, if the schema changes.
@@ -28,25 +30,33 @@ const REPORT: MatchReport = matchReportSchema.parse({
   nextSteps: [{ text: "Add a Terraform bullet if true.", relatesTo: "Terraform" }],
 });
 
-test("The Resume Match tab renders a mocked Match Report", async ({ page }) => {
-  // Set by the analyze mock: the user Job ID from its URL.
-  let analyzedJobId: string | null = null;
+const RESUME = { id: "e2e-resume", name: `${E2E_MARK} Resume` };
+const GENERATED_AT = "2026-12-01T00:00:00.000Z";
 
-  await page.route("**/api/jobs/*/analyze", async (route) => {
-    expect(route.request().postDataJSON()).toEqual({ type: "match_analysis" });
-    analyzedJobId = new URL(route.request().url()).pathname.split("/")[3];
-    await route.fulfill({ json: { report: REPORT } });
+test("The Resume Match tab renders a mocked Match Report", async ({ page }) => {
+  // The Job's Match Report as the mocked routes hold it: none until it's run.
+  let state: MatchReportResponse = { resume: RESUME, matchReport: null, freshness: "none" };
+  // Set by the run mock: the user Job ID from its URL.
+  let ranJobId: string | null = null;
+  let seenGeneratedAt: string | null = null;
+
+  await page.route("**/api/jobs/*/match-report", async (route) => {
+    const request = route.request();
+    if (request.method() === "POST") {
+      ranJobId = new URL(request.url()).pathname.split("/")[3];
+      state = {
+        resume: RESUME,
+        matchReport: { report: REPORT, generatedAt: GENERATED_AT, resumeId: RESUME.id, seenAt: null },
+        freshness: "current",
+      };
+    }
+    await route.fulfill({ json: state });
   });
 
-  // Only the exact list path: `/api/jobs/<id>/...` doesn't match this glob.
-  await page.route("**/api/jobs", async (route) => {
-    if (route.request().method() !== "GET" || !analyzedJobId) return route.fallback();
-    const response = await route.fetch();
-    const jobs = (await response.json()) as { id: string; match_report: unknown; match_analysis: unknown }[];
-    for (const job of jobs) {
-      if (job.id === analyzedJobId) Object.assign(job, { match_report: REPORT, match_analysis: null });
-    }
-    await route.fulfill({ response, json: jobs });
+  await page.route("**/api/jobs/*/match-report/seen", async (route) => {
+    seenGeneratedAt = (route.request().postDataJSON() as { generatedAt: string }).generatedAt;
+    state = { ...state, matchReport: state.matchReport && { ...state.matchReport, seenAt: new Date().toISOString() } };
+    await route.fulfill({ json: state });
   });
 
   await page.goto("/jobs");
@@ -59,15 +69,19 @@ test("The Resume Match tab renders a mocked Match Report", async ({ page }) => {
   await expect(matchTab).toHaveAttribute("aria-selected", "true");
 
   // Disabled until the Documents load and show the persona has a Resume.
-  const analyze = page.getByRole("button", { name: "Analyze", exact: true });
-  await expect(analyze).toBeEnabled();
-  await analyze.click();
+  const run = page.getByRole("button", { name: "Run Match Report", exact: true });
+  await expect(run).toBeEnabled();
+  await run.click();
 
-  await expect(page.getByText(REPORT.overall.reason)).toBeVisible();
+  await expect(page.getByText(REPORT.overall.reason).first()).toBeVisible();
   // The badge is recomputed from the requirements: two strong must-haves make it "Perfect".
   await expect(page.getByText("Perfect match").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Requirements checklist" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Search words" })).toBeVisible();
   await expect(page.getByText(REPORT.firstImpression)).toBeVisible();
-  expect(analyzedJobId).not.toBeNull();
+  // It says what it was made from: the Job's Resume.
+  await expect(page.getByText(RESUME.name).first()).toBeVisible();
+  expect(ranJobId).not.toBeNull();
+  // A Perfect match plays its arrival once, and records the run as seen.
+  await expect.poll(() => seenGeneratedAt).toBe(GENERATED_AT);
 });

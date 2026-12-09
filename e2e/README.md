@@ -50,7 +50,7 @@ The three starter specs are worked examples:
 
 - `smoke.spec.ts`: reads only. Checks the main screens show the `default` baseline.
 - `create-job.spec.ts`: creates a Job through the UI, then cleans it up.
-- `match-report.spec.ts`: mocks an AI route and checks the result renders.
+- `match-report.spec.ts`: clicks Run Match Report with the Match Report routes mocked, and checks the result renders.
 
 ## Personas
 
@@ -84,12 +84,12 @@ Avoid Document writes for now: creating, editing or deleting a Document starts a
 Tests must not call Claude or Firecrawl. Mock the app's own `/api` route in the browser with `page.route`, and return a fixed response:
 
 ```ts
-await page.route("**/api/jobs/*/analyze", (route) => route.fulfill({ json: { report: REPORT } }));
+await page.route("**/api/jobs/*/match-report", (route) => route.fulfill({ json: state }));
 ```
 
 Things to know:
 
-- **Check what the UI reads.** Some features ignore the POST response and refetch instead. The Match Report, for one, refetches `GET /api/jobs` and renders `match_report` from it. `match-report.spec.ts` shows how to patch a refetch: `route.fetch()` the real response, change it, and `route.fulfill({ response, json })`.
+- **Check what the UI reads.** Some features ignore the POST response and refetch instead. The Match Report reads `GET /api/jobs/<id>/match-report` and shows what its `POST` sends back, so `match-report.spec.ts` mocks both with one changing response. To patch a real response instead, `route.fetch()` it, change it, and `route.fulfill({ response, json })`.
 - **Globs match the whole path.** `**/api/jobs` matches only the list, not `/api/jobs/<id>/...`. Call `route.fallback()` for requests you don't mean to mock.
 - **Keep fixed responses valid.** Parse them with the app's schema (as `match-report.spec.ts` does with `matchReportSchema`), so a schema change fails the test at the mock rather than somewhere in the UI.
 - **Some AI runs on the server, where `page.route` can't reach it.** Creating a Job is one: `POST /api/jobs` calls Claude to read the listing. `create-job.spec.ts` is the one allowed exception: it makes one real Claude call through the pasted-text path, and never uses a URL, which would call Firecrawl. Any other test that needs server-side AI should mock the whole `/api` route or wait for a server-side test seam.
