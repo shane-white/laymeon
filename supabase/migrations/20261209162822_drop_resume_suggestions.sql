@@ -1,5 +1,5 @@
 -- LAY-109: the Tailoring view replaced the old free-text Resume Suggestions
--- (LAY-104), and no code reads or writes this column any more, so the old
+-- (LAY-104), and no code reads or writes this column anymore, so the old
 -- suggestion text goes. The old analysis_documents column that could also
 -- hold a resume_suggestions entry was already dropped in LAY-210.
 
