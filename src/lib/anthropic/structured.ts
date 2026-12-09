@@ -43,6 +43,11 @@ async function attempt<T>(request: StructuredRequest<T>, messages: Anthropic.Mes
     throw new Error(request.errors.callFailed);
   }
   request.onUsage?.(response.usage, response.model);
+  // Asking again would almost always hit the same limit, so a cut-off answer isn't retried.
+  if (response.stop_reason === "max_tokens") {
+    console.error(`${request.label}: Claude's answer was cut off at max_tokens`);
+    throw new Error(request.errors.badAnswer);
+  }
 
   let output: unknown;
   try {
@@ -58,7 +63,8 @@ async function attempt<T>(request: StructuredRequest<T>, messages: Anthropic.Mes
 /**
  * Asks Claude for an answer that fits `schema`, asking once more if it's
  * malformed or `check` finds problems. A first answer that's well formed is
- * kept when the second isn't, even with its problems.
+ * kept when the second isn't, even with its problems. An answer cut off for
+ * length fails at once.
  */
 export async function askStructured<T>(request: StructuredRequest<T>): Promise<T> {
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: request.content }];

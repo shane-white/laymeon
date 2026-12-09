@@ -1,7 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { z } from "zod";
-import { anthropic, CLAUDE_MODEL, getResponseText } from "@/lib/anthropic/client";
+import { CLAUDE_MODEL } from "@/lib/anthropic/client";
+import { askStructured } from "@/lib/anthropic/structured";
 import { formatCareerStoryForPrompt, type CareerStoryContext } from "@/lib/profile/for-prompt";
 import type { CareerProfile } from "@/lib/profile/schema";
 import { assembleModelReport, writeUpProblems } from "./assemble";
@@ -87,71 +86,20 @@ export interface GenerateOptions {
   writeUpModel?: string;
 }
 
-interface StructuredCall<T> {
-  step: MatchReportStep["step"];
-  model: string;
-  system: string;
-  schema: z.ZodType<T>;
-  /** Problems the schema can't catch; any make the call retry once like a schema failure. */
-  check?: (data: T) => string[];
-}
-
-type Attempt<T> = { response: Anthropic.Message; data: T | null; problems: string };
-
-async function attempt<T>(
-  call: StructuredCall<T>,
-  messages: Anthropic.MessageParam[],
-  options: GenerateOptions,
-): Promise<Attempt<T>> {
-  const response = await anthropic.messages.create({
-    model: call.model,
-    // Thinking counts toward max_tokens alongside the answer itself.
-    max_tokens: 16000,
-    system: call.system,
-    output_config: { effort: "medium", format: zodOutputFormat(call.schema) },
-    messages,
-  });
-  options.onStep?.({ step: call.step, model: response.model, usage: response.usage });
-
-  if (response.stop_reason === "max_tokens") {
-    throw new Error("The match report was too long to generate");
-  }
-
-  let output: unknown;
-  try {
-    output = JSON.parse(getResponseText(response));
-  } catch {
-    output = undefined;
-  }
-  const parsed = call.schema.safeParse(output);
-  if (!parsed.success) return { response, data: null, problems: z.prettifyError(parsed.error) };
-  const problems = call.check?.(parsed.data) ?? [];
-  if (problems.length) return { response, data: null, problems: problems.map((p) => `- ${p}`).join("\n") };
-  return { response, data: parsed.data, problems: "" };
-}
-
-/** Asks Claude for structured output, retrying once if it fails validation. */
-async function requestStructured<T>(call: StructuredCall<T>, content: string, options: GenerateOptions): Promise<T> {
-  const messages: Anthropic.MessageParam[] = [{ role: "user", content }];
-  const first = await attempt(call, messages, options);
-  if (first.data) return first.data;
-
-  // Send the whole first answer back unchanged (thinking blocks included), then the errors.
-  const retry = await attempt(
-    call,
-    [
-      ...messages,
-      { role: "assistant", content: first.response.content },
-      {
-        role: "user",
-        content: `Your answer has these problems. Fix them and return the full answer again:\n${first.problems}`,
-      },
-    ],
-    options,
-  );
-  if (retry.data) return retry.data;
-
-  throw new Error("Claude returned a match report that didn't match the expected format");
+/**
+ * The shared structured call, for one step. The user only ever sees the
+ * lifecycle's own message, so these errors are written for the logs.
+ */
+function stepRequest(step: MatchReportStep["step"], options: GenerateOptions) {
+  return {
+    effort: "medium" as const,
+    onUsage: (usage: Anthropic.Usage, model: string) => options.onStep?.({ step, model, usage }),
+    errors: {
+      callFailed: "Match Report: the Claude call failed",
+      badAnswer: "Match Report: Claude's answer didn't fit the format",
+    },
+    label: `Match Report ${step}`,
+  };
 }
 
 function resumeAndPosting(resume: string, jobDescription: string): string {
@@ -178,11 +126,12 @@ export function listRequirements(
   jobDescription: string,
   options: GenerateOptions = {},
 ): Promise<ListedReport> {
-  return requestStructured(
-    { step: "list", model: CLAUDE_MODEL, system: LIST_SYSTEM_PROMPT, schema: listedReportSchema },
-    resumeAndPosting(resume, jobDescription),
-    options,
-  );
+  return askStructured({
+    ...stepRequest("list", options),
+    system: LIST_SYSTEM_PROMPT,
+    schema: listedReportSchema,
+    content: resumeAndPosting(resume, jobDescription),
+  });
 }
 
 function ratedList(listed: ListedReport, ratings: RequirementMatch[]): string {
@@ -213,17 +162,14 @@ export function writeUp(
   const content = [resumeAndPosting(resume, jobDescription), careerStorySection(careerStory), ratedList(listed, ratings)].join(
     "\n\n---\n\n",
   );
-  return requestStructured(
-    {
-      step: "write_up",
-      model: options.writeUpModel ?? WRITE_UP_MODEL,
-      system: WRITE_UP_SYSTEM_PROMPT,
-      schema: writeUpSchema,
-      check: (data) => writeUpProblems(data, listed),
-    },
+  return askStructured({
+    ...stepRequest("write_up", options),
+    model: options.writeUpModel ?? WRITE_UP_MODEL,
+    system: WRITE_UP_SYSTEM_PROMPT,
+    schema: writeUpSchema,
     content,
-    options,
-  );
+    check: (data) => writeUpProblems(data, listed),
+  });
 }
 
 export interface MatchReportInput {
