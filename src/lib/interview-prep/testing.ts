@@ -38,13 +38,12 @@ export function interviewPrepJob(overrides: Partial<InterviewPrepJob> = {}): Int
   };
 }
 
-export function memoryJobs(...initial: InterviewPrepJob[]): InterviewPrepJobs & { get(id: string): InterviewPrepJob | undefined } {
+export function memoryJobs(...initial: InterviewPrepJob[]): InterviewPrepJobs {
   const jobs = new Map(initial.map((j) => [j.id, j]));
   return {
     async find(id) {
       return jobs.get(id) ?? null;
     },
-    get: (id) => jobs.get(id),
   };
 }
 
@@ -188,5 +187,5 @@ export function setup({
   const jobs = memoryJobs(job);
   const store = memoryStore();
   const deps: InterviewPrepDeps = { jobs, store, generators, careerStory, practice, now, sleep };
-  return { deps, jobs, store };
+  return { deps, store };
 }

@@ -21,7 +21,7 @@ The AI is grounded in the user's own story. Everything Lay Me On suggests comes 
 ## Operating Context
 
 - Jobs are imported from a URL (scraped with Firecrawl) or pasted text, then tracked through Interested → Applied → Interviewing → Closed.
-- Each Job has a Match Report, Tailoring, cover letter and interview suggestions, Interview Prep (Practice cards, Decks, Practice sessions), Notes and a job chat.
+- Each Job has a Match Report, Tailoring, a Letter Plan for its cover letter, Interview Prep (Practice cards, Decks, Practice sessions), Notes and a job chat.
 - Documents are Resumes, Cover letters and Example Work, uploaded as PDF, DOCX or DOC, or written in the app.
 - The app is installable as a PWA and used on desktop and mobile.
 - Terms are defined in `GLOSSARY.md`, and UI copy uses them.
