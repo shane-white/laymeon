@@ -156,8 +156,6 @@ export async function seedPersona(persona: PersonaName): Promise<string> {
         custom_job_title: null,
         custom_job_company: null,
         notes: null,
-        interview_suggestions: null,
-        resume_suggestions: null,
         resume_document_id: null,
         deleted_at: null,
       })),

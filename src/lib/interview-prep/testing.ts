@@ -26,7 +26,7 @@ import {
   type PracticeContext,
 } from "./interview-prep";
 
-/** A Job at Acme with a Resume and older Interview Suggestions unless overridden. */
+/** A Job at Acme with a Resume unless overridden. */
 export function interviewPrepJob(overrides: Partial<InterviewPrepJob> = {}): InterviewPrepJob {
   return {
     id: "job-1",
@@ -34,22 +34,16 @@ export function interviewPrepJob(overrides: Partial<InterviewPrepJob> = {}): Int
     company: "Acme",
     description: "We need a product manager.",
     resume: { name: "PM Resume", text: "## Experience" },
-    legacySuggestions: null,
     ...overrides,
   };
 }
 
-export function memoryJobs(...initial: InterviewPrepJob[]): InterviewPrepJobs & { get(id: string): InterviewPrepJob | undefined } {
+export function memoryJobs(...initial: InterviewPrepJob[]): InterviewPrepJobs {
   const jobs = new Map(initial.map((j) => [j.id, j]));
   return {
     async find(id) {
       return jobs.get(id) ?? null;
     },
-    async clearLegacySuggestions(id) {
-      const job = jobs.get(id);
-      if (job) jobs.set(id, { ...job, legacySuggestions: null });
-    },
-    get: (id) => jobs.get(id),
   };
 }
 
@@ -193,5 +187,5 @@ export function setup({
   const jobs = memoryJobs(job);
   const store = memoryStore();
   const deps: InterviewPrepDeps = { jobs, store, generators, careerStory, practice, now, sleep };
-  return { deps, jobs, store };
+  return { deps, store };
 }

@@ -23,7 +23,6 @@ export async function GET() {
       status,
       custom_job_title,
       custom_job_company,
-      interview_suggestions,
       notes,
       resume_document_id,
       sort_order,

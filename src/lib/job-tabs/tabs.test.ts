@@ -14,7 +14,6 @@ import {
 
 const emptyJob = {
   match_rating: null,
-  interview_suggestions: null,
   has_interview_prep: false,
   has_letter_plan: false,
   notes: null,
@@ -26,7 +25,7 @@ describe("getTabsWithContent", () => {
   });
 
   it("ignores empty and whitespace-only text", () => {
-    expect(getTabsWithContent({ ...emptyJob, notes: "   ", interview_suggestions: "" })).toEqual([]);
+    expect(getTabsWithContent({ ...emptyJob, notes: "   " })).toEqual([]);
   });
 
   it("shows the match tab when the Job's Resume has a Match Report", () => {
@@ -43,8 +42,7 @@ describe("getTabsWithContent", () => {
     expect(
       getTabsWithContent({
         match_rating: "strong",
-        interview_suggestions: "i",
-        has_interview_prep: false,
+        has_interview_prep: true,
         has_letter_plan: true,
         notes: "n",
       }),

@@ -3,8 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { AlertTriangle, Loader2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -34,25 +32,6 @@ function sectionTitle(key: SectionKey, company: string): string {
 
 function Centered({ children }: { children: React.ReactNode }) {
   return <div className="flex h-full flex-col items-center justify-center gap-4 px-6 py-10 text-center">{children}</div>;
-}
-
-/** The older Interview Suggestions, read-only, until an Interview Prep has a result. */
-function LegacySuggestions({ text, onPrepare }: { text: string; onPrepare?: () => void }) {
-  return (
-    <div className="flex flex-col">
-      <div className="mx-4 mt-4 flex flex-col gap-2 rounded-md border border-dashed px-3 py-2 text-sm sm:mx-6 sm:flex-row sm:items-center sm:justify-between">
-        <span className="text-muted-foreground">These are older suggestions. Prepare to get the new Interview Prep.</span>
-        {onPrepare && (
-          <Button size="sm" onClick={onPrepare} className="shrink-0">
-            Prepare
-          </Button>
-        )}
-      </div>
-      <div className="prose prose-sm max-w-none px-6 py-4">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
-      </div>
-    </div>
-  );
 }
 
 function StartState({ company, onPrepare }: { company: string; onPrepare: () => void }) {
@@ -226,33 +205,27 @@ export function InterviewPrepTab({ job }: { job: UserJob }) {
     );
   }
 
-  const { prep, legacySuggestions } = data;
+  const { prep } = data;
   if (!prep) {
     return (
       <div className="h-0 flex-1 overflow-auto">
-        {legacySuggestions ? (
-          <LegacySuggestions text={legacySuggestions} onPrepare={prepareAll} />
-        ) : (
-          <StartState company={company} onPrepare={prepareAll} />
-        )}
+        <StartState company={company} onPrepare={prepareAll} />
       </div>
     );
   }
 
-  return <PreparedView jobId={job.id} prep={prep} legacySuggestions={legacySuggestions} company={company} onRefresh={refresh} />;
+  return <PreparedView jobId={job.id} prep={prep} company={company} onRefresh={refresh} />;
 }
 
 /** Mounted once the Job has an Interview Prep, so it opens on one section and stays there until the user switches. */
 function PreparedView({
   jobId,
   prep,
-  legacySuggestions,
   company,
   onRefresh,
 }: {
   jobId: string;
   prep: InterviewPrep;
-  legacySuggestions: string | null;
   company: string;
   onRefresh: (key: SectionKey) => void;
 }) {
@@ -263,8 +236,6 @@ function PreparedView({
       <Switcher prep={prep} active={active} onSelect={setActive} />
       <div className="h-0 flex-1 overflow-auto">
         <SectionPanel jobId={jobId} sectionKey={active} section={section} company={company} onRefresh={() => onRefresh(active)} />
-        {/* Kept until a section is ready, so a Prepare that fails doesn't hide them. */}
-        {legacySuggestions && !section.data && <LegacySuggestions text={legacySuggestions} />}
       </div>
     </div>
   );

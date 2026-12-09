@@ -66,7 +66,7 @@ async function runOnce(fixture: Fixture) {
   });
   let raw: ProcessAnswer | null = null;
   const data = await researchProcess(
-    { id: "eval", resume: null, legacySuggestions: null, ...fixture.job },
+    { id: "eval", resume: null, ...fixture.job },
     {
       search: async () => fixture.results,
       fetchPage: async (url) => fixture.pages[url] ?? null,

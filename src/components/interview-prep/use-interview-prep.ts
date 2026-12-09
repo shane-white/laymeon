@@ -26,7 +26,7 @@ async function readResponse(res: Response, fallback: string): Promise<InterviewP
   return data as InterviewPrepResponse;
 }
 
-/** The Job's Interview Prep, and its older Interview Suggestions if it still has them. */
+/** The Job's Interview Prep. */
 export function useInterviewPrep(jobId: string) {
   const queryClient = useQueryClient();
   const sending = useIsMutating({ mutationKey: sectionMutationKey(jobId) });
@@ -81,7 +81,6 @@ export function usePrepareSection(jobId: string) {
         const prep = old?.prep ?? { jobId, version: INTERVIEW_PREP_VERSION, sections: emptySections(), updatedAt: "" };
         const current = prep.sections[section] ?? emptySection();
         return {
-          legacySuggestions: old?.legacySuggestions ?? null,
           careerStoryHash: old?.careerStoryHash ?? null,
           prep: {
             ...prep,
@@ -107,7 +106,6 @@ export function usePrepareSection(jobId: string) {
         const sections = { ...old.prep.sections };
         for (const k of taken) Object.assign(sections, { [k]: data.prep.sections[k] });
         return {
-          legacySuggestions: data.legacySuggestions,
           careerStoryHash: data.careerStoryHash,
           prep: { ...old.prep, sections },
         };
@@ -117,7 +115,7 @@ export function usePrepareSection(jobId: string) {
       toast.error(err.message);
       void queryClient.invalidateQueries({ queryKey: key });
     },
-    // The jobs list knows whether there's an Interview Prep, and holds the older suggestions.
+    // The jobs list knows whether there's an Interview Prep.
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["jobs"] }),
   });
 

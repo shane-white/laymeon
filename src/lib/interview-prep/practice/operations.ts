@@ -91,7 +91,7 @@ async function savePractice(
       const base = current.status === "not_started" ? { ...emptySection<PracticeData>(), status: "ready" as const } : current;
       return { ...base, data: change(current.data) };
     });
-    return await interviewPrepState(deps, job, prep, job.legacySuggestions, careerStory);
+    return await interviewPrepState(deps, job, prep, careerStory);
   } catch (err) {
     if (err instanceof CardNotFoundError) return fail("not_found", err.message);
     if (err instanceof CardNotRemovableError) return fail("invalid", err.message);
@@ -149,7 +149,7 @@ export async function updateHints(deps: InterviewPrepDeps, jobId: string, deck?:
   const earlier = (found.prep?.sections.practice.data?.cards ?? []).filter(
     (c) => (deck === undefined || c.deck === deck) && hasEarlierHint(c, basis),
   );
-  if (earlier.length === 0) return interviewPrepState(deps, found.job, found.prep, found.job.legacySuggestions, ctx.careerStory);
+  if (earlier.length === 0) return interviewPrepState(deps, found.job, found.prep, ctx.careerStory);
 
   const started = await savePractice(
     deps,

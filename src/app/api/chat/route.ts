@@ -64,7 +64,7 @@ export async function POST(req: Request) {
     .select(
       `
       id, status, custom_job_title, custom_job_company,
-      interview_suggestions, notes, resume_document_id,
+      notes, resume_document_id,
       job_listing:job_listings (
         id, url, extracted_job_title, extracted_company_name, description
       )
@@ -94,8 +94,8 @@ export async function POST(req: Request) {
     description: string | null;
   };
 
-  // Undefined when it couldn't be loaded, so the older suggestions aren't shown in its place.
-  let interviewPrep: InterviewPrep | null | undefined;
+  // Left out if it couldn't be loaded.
+  let interviewPrep: InterviewPrep | null = null;
   try {
     const saved = await supabaseInterviewPrepStore(supabase, user.id).find(userJobId);
     interviewPrep = saved && withStuckResearchFailed(saved, new Date().toISOString());
@@ -141,9 +141,6 @@ ${listing.description || "No description available."}`;
   }
   if (interviewPrep) {
     systemPrompt += `\n\n## Interview Prep\n${formatInterviewPrepForChat(interviewPrep)}`;
-  } else if (interviewPrep === null && userJob.interview_suggestions) {
-    // Shown read-only until the Job has an Interview Prep.
-    systemPrompt += `\n\n## Older Interview Suggestions (read-only)\n${userJob.interview_suggestions}`;
   }
   if (userJob.notes) {
     systemPrompt += `\n\n## User Notes\n${userJob.notes}`;
