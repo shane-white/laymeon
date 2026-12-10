@@ -17,6 +17,7 @@ import {
 import { initialSection } from "@/lib/interview-prep/sections";
 import { CompanyView, PracticeView, ProcessView } from "./section-views";
 import { useInterviewPrep, usePrepareSection } from "./use-interview-prep";
+import { useQuickMixRequest } from "@/hooks/use-quick-mix-request";
 
 const SECTION_NAMES: Record<SectionKey, string> = {
   process: "Process",
@@ -230,6 +231,9 @@ function PreparedView({
   onRefresh: (key: SectionKey) => void;
 }) {
   const [active, setActive] = useState<SectionKey>(() => initialSection(prep));
+  // A Quick mix asked for from the Job header starts in Practice.
+  const quickMixRequested = useQuickMixRequest((s) => s.jobId === jobId);
+  if (quickMixRequested && active !== "practice") setActive("practice");
   const section = prep.sections[active];
   return (
     <div className="flex min-h-0 flex-1 flex-col">

@@ -21,7 +21,7 @@ interface MatchReportTabProps {
   notice?: ReactNode;
   /** For a Match Report: when it was made and from which Resume, for its header. */
   madeFrom?: MadeFrom;
-  /** Heads a Match Report: the arrival panel, or the calm Ready header after it. */
+  /** Heads a Match Report: the arrival panel, the first time a new Perfect or Strong report is opened. */
   header?: ReactNode;
   /** The last run in this page failed: a notice offers to try again until the next attempt. */
   failed?: boolean;

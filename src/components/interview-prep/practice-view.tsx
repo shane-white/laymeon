@@ -9,7 +9,7 @@
  * When the Career Story has changed since some of a Deck's hints were
  * written, a note in that Deck offers Update hints (LAY-125).
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertTriangle, ChevronDown, ChevronRight, Loader2, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ import { AddQuestionDialog } from "./add-question-dialog";
 import { CardBack, MarkButtons, MarkDot, Tip, TIPS } from "./practice-parts";
 import { PracticeSession } from "./practice-session";
 import { isSaved, useInterviewPrep, usePracticeActions } from "./use-interview-prep";
+import { useQuickMixRequest } from "@/hooks/use-quick-mix-request";
 
 /** Whether any of the cards can be practiced: a session only uses cards with a hint. */
 const canPractice = (cards: PracticeCard[]) => cards.some((c) => c.hint !== null);
@@ -262,6 +263,16 @@ export function PracticeView({ jobId, data }: { jobId: string; data: PracticeDat
     if (ids.length === 0) return;
     setSession({ ids, title: source === "mix" ? "Quick mix" : DECK_NAMES[source], key: Date.now() });
   }
+
+  // Start a Quick mix asked for from the Job header's Practice button.
+  const quickMixRequested = useQuickMixRequest((s) => s.jobId === jobId);
+  useEffect(() => {
+    if (!quickMixRequested) return;
+    useQuickMixRequest.getState().clear();
+    startSession("mix");
+    // startSession reads this render's cards; the request is taken once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quickMixRequested]);
   return (
     <TooltipProvider delayDuration={300}>
       <div className="flex flex-col gap-6 pb-10">
