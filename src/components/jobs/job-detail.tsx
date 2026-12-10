@@ -285,8 +285,9 @@ function JobDetailContent({ job }: { job: UserJob }) {
         {/*
           Two columns from 640px of pane: the badge tops the right one and
           What's next sits at its bottom, aligned right. Narrower, What's next
-          drops under everything, aligned left. All of the header's placement
-          is here.
+          drops under everything, aligned left. The buttons stay on one line:
+          Cover Letter and Notes drop out where they wouldn't fit (they're
+          still in the Add tab menu). All of the header's placement is here.
         */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6">
           <h1 className="col-start-1 row-start-1 truncate font-display text-lg" title={displayTitle}>
@@ -337,7 +338,8 @@ function JobDetailContent({ job }: { job: UserJob }) {
               onTake={takeNextStep}
               onOpenTab={showTab}
               arriving={arriving}
-              className="col-span-2 row-start-3 mt-4 @min-[640px]/header:col-span-1 @min-[640px]/header:col-start-2 @min-[640px]/header:row-start-2 @min-[640px]/header:mt-3 @min-[640px]/header:max-w-80 @min-[640px]/header:self-end @min-[640px]/header:text-right"
+              optionClassName="hidden @min-[340px]/header:inline-flex @min-[640px]/header:hidden @min-[680px]/header:inline-flex"
+              className="col-span-2 row-start-3 mt-4 @min-[640px]/header:col-span-1 @min-[640px]/header:col-start-2 @min-[640px]/header:row-start-2 @min-[640px]/header:mt-3 @min-[640px]/header:max-w-[26rem] @min-[640px]/header:self-end @min-[640px]/header:text-right"
             />
           )}
         </div>

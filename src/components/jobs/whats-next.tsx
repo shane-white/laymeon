@@ -12,6 +12,8 @@ interface WhatsNextProps {
   options: ExtraTabKey[];
   onTake: (step: NextStep) => void;
   onOpenTab: (tab: ExtraTabKey) => void;
+  /** Classes for the ghost buttons, so the header can drop them when it's too narrow. */
+  optionClassName?: string;
   /** Settles in while the Match Report's arrival panel plays. */
   arriving?: boolean;
   className?: string;
@@ -25,7 +27,7 @@ interface WhatsNextProps {
  * it follows the text alignment it inherits: the Job header places it and
  * aligns it (see `job-detail.tsx`).
  */
-export function WhatsNext({ step, options, onTake, onOpenTab, arriving = false, className }: WhatsNextProps) {
+export function WhatsNext({ step, options, onTake, onOpenTab, optionClassName, arriving = false, className }: WhatsNextProps) {
   const { explanation, action, busy } = nextStepCopy(step);
   return (
     <section aria-labelledby="whats-next-title" className={cn("space-y-1.5", arriving && "animate-arrival-rise", className)}>
@@ -35,7 +37,7 @@ export function WhatsNext({ step, options, onTake, onOpenTab, arriving = false, 
       <p className="text-sm text-pretty" aria-live="polite">
         {explanation}
       </p>
-      <div className="mt-2.5 inline-flex flex-wrap items-center gap-2">
+      <div className="mt-2.5 inline-flex items-center gap-2">
         <Button variant="ticket" size="sm" disabled={busy} onClick={() => onTake(step)} className="group/next">
           {action}
           {busy ? (
@@ -48,7 +50,7 @@ export function WhatsNext({ step, options, onTake, onOpenTab, arriving = false, 
           )}
         </Button>
         {options.map((tab) => (
-          <Button key={tab} variant="ghost" size="sm" onClick={() => onOpenTab(tab)}>
+          <Button key={tab} variant="ghost" size="sm" onClick={() => onOpenTab(tab)} className={optionClassName}>
             {EXTRA_TAB_INFO[tab].label}
           </Button>
         ))}
