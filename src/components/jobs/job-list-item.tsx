@@ -40,6 +40,7 @@ import {
 } from "@/lib/jobs/display";
 import type { FoldedText } from "@/lib/jobs/search";
 import { HighlightedText } from "@/components/jobs/highlighted-text";
+import { JobListRating } from "@/components/jobs/job-list-rating";
 
 /** The active search, for highlighting matches in the title and company. */
 export interface JobSearchHighlight {
@@ -147,7 +148,7 @@ export function JobListItem({
         )}
       >
         {dragHandle}
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="@container/card flex min-w-0 flex-1 flex-col gap-1">
           <span className="truncate min-w-0 text-sm font-medium">
             {highlight ? (
               <HighlightedText
@@ -159,18 +160,21 @@ export function JobListItem({
               displayTitle
             )}
           </span>
-          {displayCompany && (
-            <span className="truncate text-xs text-muted-foreground">
-              {highlight?.company ? (
-                <HighlightedText
-                  text={displayCompany}
-                  folded={highlight.company}
-                  foldedQuery={highlight.query}
-                />
-              ) : (
-                displayCompany
-              )}
-            </span>
+          {(displayCompany || job.match_rating) && (
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                {highlight?.company && displayCompany ? (
+                  <HighlightedText
+                    text={displayCompany}
+                    folded={highlight.company}
+                    foldedQuery={highlight.query}
+                  />
+                ) : (
+                  displayCompany
+                )}
+              </span>
+              {job.match_rating && <JobListRating label={job.match_rating} />}
+            </div>
           )}
           <div className="flex items-center gap-1">
             <JobStatusSelect
