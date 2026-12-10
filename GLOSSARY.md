@@ -110,6 +110,10 @@ _Avoid_: Workflow, pipeline, funnel
 **Stop**:
 One step on the Route. Each Stop has a state, and it's finished when the user has nothing left to do there.
 
+**Next step**:
+The one thing the Job's header suggests the user do now, with a line saying why. It follows the Route but goes past it, to marking the Job applied and practicing. Cover Letter and Notes can appear beside it as other options.
+_Avoid_: CTA, call to action, next action
+
 **Analyses**:
 The older free-text suggestions on a Job, all now retired: those for the resume were replaced by the Tailoring, those for the interview by Interview Prep, and those for the cover letter by the Letter Plan.
 

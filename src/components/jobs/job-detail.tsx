@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Banknote, BarChart3, ExternalLink, FileText, MapPin } from "lucide-react";
@@ -40,11 +41,12 @@ import { NotesTab } from "@/components/jobs/notes-tab";
 import { JobResumeSelect } from "@/components/jobs/job-resume-select";
 import { RouteStrip } from "@/components/jobs/route-strip";
 import { useJobRoute } from "@/components/jobs/use-job-route";
-import { MatchArrival, MatchReady, NextStepButton } from "@/components/jobs/match-arrival";
+import { MatchArrival } from "@/components/jobs/match-arrival";
+import { WhatsNext } from "@/components/jobs/whats-next";
 import { useStartTailoring } from "@/components/tailoring/use-tailoring";
 import { usePrepareSection } from "@/components/interview-prep/use-interview-prep";
 import { TailoringTab } from "@/components/tailoring/tailoring-tab";
-import { InterviewPrepTab } from "@/components/interview-prep/interview-prep-tab";
+import { InterviewPrepTab, type PracticeRequest } from "@/components/interview-prep/interview-prep-tab";
 import { CoverLetterTab } from "@/components/letter-plan/cover-letter-tab";
 import { toast } from "sonner";
 
@@ -131,13 +133,19 @@ function JobDetailContent({ job }: { job: UserJob }) {
   // Failed stays on the Match Stop until the next attempt, or until another
   // Job is opened (this component is keyed on the Job).
   const matchRun: MatchRun = runMatch.isPending ? "running" : runMatch.isError ? "failed" : "idle";
-  const route = useJobRoute(job, matchReport, matchRun);
+  const uploadedDocuments =
+    documents?.filter((d) => d.source === "uploaded") ?? [];
+  const hasResume = uploadedDocuments.some((d) => d.document_type === "resume");
+  const route = useJobRoute(job, matchReport, matchRun, { hasResume: documents ? hasResume : null, openTabs });
 
   const markSeen = useMarkMatchReportSeen(job.id);
   const updateStatus = useUpdateJobStatus();
   const startTailoring = useStartTailoring(job.id);
   const { prepareAll } = usePrepareSection(job.id);
   const { nextStep, highPoint } = route;
+  const router = useRouter();
+  // Practice asked for from the header, for the Interview Prep tab. Dropped when another tab opens.
+  const [practiceRequest, setPracticeRequest] = useState<PracticeRequest | null>(null);
 
   // The report run whose arrival is playing in this view. It plays once per
   // run, the first time Match is open while the run's arrival is unseen, and
@@ -152,14 +160,24 @@ function JobDetailContent({ job }: { job: UserJob }) {
     markSeenMutate(generatedAt);
   }, [activeTab, route.playArrival, generatedAt, arrivalRun, markSeenMutate]);
 
-  /** Takes the next step the Match Stop offers. */
+  /** Takes the Next step: each button does what it says. */
   function takeNextStep(step: NextStep) {
     switch (step.kind) {
+      case "add_resume":
+        router.push("/documents");
+        return;
+      case "run_match":
+      case "match_failed":
+      case "rerun_match":
+        runMatchReport();
+        selectTab("match_analysis");
+        return;
       case "start_tailoring":
         startTailoring.mutate({ runMatchReport: false, startOver: false });
         selectTab("resume_suggestions");
         return;
       case "work_through_suggestions":
+      case "update_tailoring":
         selectTab("resume_suggestions");
         return;
       case "mark_as_applied":
@@ -169,29 +187,24 @@ function JobDetailContent({ job }: { job: UserJob }) {
         if (route.interviewPrep.state.kind === "not_started") prepareAll();
         selectTab("interview_prep");
         return;
+      case "practice":
+      case "open_practice":
+        setPracticeRequest({ quickMix: step.kind === "practice", key: Date.now() });
+        selectTab("interview_prep");
+        return;
+      // Under way: the button is disabled.
+      case "match_running":
       case "preparing_suggestions":
+      case "researching_interview_prep":
         return;
     }
   }
 
-  // Perfect and Strong reports made from the Job's Resume now head the Match Stop.
+  // A new Perfect or Strong report made from the Job's Resume now heads the Match Stop once.
   const matchHeader =
-    highPoint && matchReport?.matchReport ? (
-      arriving ? (
-        <MatchArrival
-          label={highPoint}
-          sentence={firstSentence(matchReport.matchReport.report.overall.reason)}
-          nextStep={nextStep}
-          onTake={takeNextStep}
-        />
-      ) : (
-        <MatchReady nextStep={nextStep} onTake={takeNextStep} />
-      )
+    highPoint && arriving && matchReport?.matchReport ? (
+      <MatchArrival label={highPoint} sentence={firstSentence(matchReport.matchReport.report.overall.reason)} />
     ) : null;
-
-  const uploadedDocuments =
-    documents?.filter((d) => d.source === "uploaded") ?? [];
-  const hasResume = uploadedDocuments.some((d) => d.document_type === "resume");
 
   // The Match Report always says what it was made from: the Job's Resume.
   const resumeName = matchReport?.resume?.name || "your Resume";
@@ -216,8 +229,9 @@ function JobDetailContent({ job }: { job: UserJob }) {
 
   function selectTab(key: TabKey) {
     setActiveTab(key);
-    // Leaving Match settles its arrival: it shows the Ready header from then on.
+    // Leaving Match settles its arrival: it doesn't play again in this view.
     if (key !== "match_analysis") setArrivalRun(null);
+    if (key !== "interview_prep") setPracticeRequest(null);
     tabStorage.write(lastTabKey(job.id), key);
   }
 
@@ -267,19 +281,33 @@ function JobDetailContent({ job }: { job: UserJob }) {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <div className="flex flex-col gap-1 border-b px-6 py-4">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="truncate font-display text-lg" title={displayTitle}>
-              {displayTitle}
-            </h1>
+      <div className="@container/header border-b px-6 py-4">
+        {/*
+          Two columns from 640px of pane: the badge tops the right one and
+          What's next sits at its bottom, aligned right. Narrower, What's next
+          drops under everything, aligned left. The buttons stay on one line:
+          Cover Letter and Notes drop out where they wouldn't fit (they're
+          still in the Add tab menu). All of the header's placement is here.
+        */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6">
+          <h1 className="col-start-1 row-start-1 truncate font-display text-lg" title={displayTitle}>
+            {displayTitle}
+          </h1>
+          <Badge
+            variant="outline"
+            className={`col-start-2 row-start-1 self-start justify-self-end border-none ${statusColors[job.status] ?? ""}`}
+          >
+            {StatusIcon && <StatusIcon aria-hidden />}
+            {statusLabel(job.status)}
+          </Badge>
+          <div className="col-span-2 row-start-2 flex min-w-0 flex-col gap-1 @min-[640px]/header:col-span-1">
             {displayCompany && (
               <p className="text-sm text-muted-foreground">
                 {displayCompany}
               </p>
             )}
             {details.length > 0 && (
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                 {details.map(({ icon: Icon, label, text }) => (
                   <span key={label} className="inline-flex items-center gap-1">
                     <Icon className="h-3.5 w-3.5 shrink-0" aria-label={label} />
@@ -288,28 +316,32 @@ function JobDetailContent({ job }: { job: UserJob }) {
                 ))}
               </div>
             )}
+            {listing.url && (
+              <a
+                href={listing.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-fit items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+              >
+                <ExternalLink className="h-3 w-3" />
+                View original listing
+              </a>
+            )}
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <JobResumeSelect job={job} documents={uploadedDocuments} />
+            </div>
           </div>
-          <Badge
-            variant="outline"
-            className={`shrink-0 border-none ${statusColors[job.status] ?? ""}`}
-          >
-            {StatusIcon && <StatusIcon aria-hidden />}
-            {statusLabel(job.status)}
-          </Badge>
-        </div>
-        {listing.url && (
-          <a
-            href={listing.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-          >
-            <ExternalLink className="h-3 w-3" />
-            View original listing
-          </a>
-        )}
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <JobResumeSelect job={job} documents={uploadedDocuments} />
+          {nextStep && (
+            <WhatsNext
+              step={nextStep}
+              options={route.nextStepOptions}
+              onTake={takeNextStep}
+              onOpenTab={showTab}
+              arriving={arriving}
+              optionClassName="hidden @min-[340px]/header:inline-flex @min-[640px]/header:hidden @min-[680px]/header:inline-flex"
+              className="col-span-2 row-start-3 mt-4 @min-[640px]/header:col-span-1 @min-[640px]/header:col-start-2 @min-[640px]/header:row-start-2 @min-[640px]/header:mt-3 @min-[640px]/header:max-w-[26rem] @min-[640px]/header:self-end @min-[640px]/header:text-right"
+            />
+          )}
         </div>
       </div>
 
@@ -334,12 +366,11 @@ function JobDetailContent({ job }: { job: UserJob }) {
           <TailoringTab
             job={job}
             nothingToTailor={route.suggestions.state.kind === "nothing_to_tailor"}
-            nextStep={nextStep && <NextStepButton step={nextStep} onTake={takeNextStep} surface="theme" />}
           />
         </TabsContent>
 
         <TabsContent value="interview_prep" className="flex min-h-0 flex-1 flex-col">
-          <InterviewPrepTab job={job} />
+          <InterviewPrepTab job={job} practiceRequest={practiceRequest} />
         </TabsContent>
 
         <TabsContent value="match_analysis" className="flex min-h-0 flex-1 flex-col">

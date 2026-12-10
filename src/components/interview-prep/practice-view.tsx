@@ -248,19 +248,34 @@ interface Session {
   key: number;
 }
 
-export function PracticeView({ jobId, data }: { jobId: string; data: PracticeData }) {
+/** A Practice session over the cards, or null when none of them can be practiced. */
+function sessionOf(cards: PracticeCard[], source: SessionSource): Session | null {
+  const ids = pickSession(cards, source);
+  if (ids.length === 0) return null;
+  return { ids, title: source === "mix" ? "Quick mix" : DECK_NAMES[source], key: Date.now() };
+}
+
+export function PracticeView({
+  jobId,
+  data,
+  startQuickMix = false,
+}: {
+  jobId: string;
+  data: PracticeData;
+  /** Opens with a Quick mix running: the Job header's Practice button asked for one. */
+  startQuickMix?: boolean;
+}) {
   const actions = usePracticeActions(jobId);
   const careerStoryHash = useInterviewPrep(jobId).data?.careerStoryHash ?? null;
   const earlierIn = (deck: DeckKey) =>
     data.cards.filter((c) => c.deck === deck && isSaved(c) && hasEarlierHint(c, careerStoryHash)).length;
   // One card open at a time.
   const [openCard, setOpenCard] = useState<string | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<Session | null>(() => (startQuickMix ? sessionOf(data.cards, "mix") : null));
 
   function startSession(source: SessionSource) {
-    const ids = pickSession(data.cards, source);
-    if (ids.length === 0) return;
-    setSession({ ids, title: source === "mix" ? "Quick mix" : DECK_NAMES[source], key: Date.now() });
+    const next = sessionOf(data.cards, source);
+    if (next) setSession(next);
   }
   return (
     <TooltipProvider delayDuration={300}>

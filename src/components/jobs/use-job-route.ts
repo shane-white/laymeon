@@ -1,7 +1,7 @@
 "use client";
 
 import type { UserJob } from "@/hooks/use-jobs";
-import { getRoute, type MatchRun, type Route, type RouteInput } from "@/lib/job-tabs";
+import { getRoute, type MatchRun, type Route, type RouteInput, type TabKey } from "@/lib/job-tabs";
 import { SECTION_KEYS } from "@/lib/interview-prep/interview-prep";
 import { hasEarlierHint } from "@/lib/interview-prep/practice/cards";
 import { isJobStatus } from "@/lib/jobs/statuses";
@@ -26,9 +26,15 @@ function routeMatchReport(matchReport: MatchReportResponse["matchReport"] | unde
  * reads the Job's Match Report (passed in, from `useMatchReport`), Tailoring
  * and Interview Prep (the same queries their tabs use, so switching tabs
  * costs nothing) and updates live while a Stop is running. `matchRun` is the
- * Match Report run in the open page.
+ * Match Report run in the open page. `hasResume`: whether the user has a
+ * Resume, null while loading. `openTabs`: the Job's tabs open on this device.
  */
-export function useJobRoute(job: UserJob, matchReport: MatchReportResponse | undefined, matchRun: MatchRun): Route {
+export function useJobRoute(
+  job: UserJob,
+  matchReport: MatchReportResponse | undefined,
+  matchRun: MatchRun,
+  { hasResume, openTabs }: { hasResume: boolean | null; openTabs: readonly TabKey[] },
+): Route {
   // Reloaded when the Job's Resume or Match Report changes.
   const tailoring = useJobTailoring(job).data;
   const pendingStart = usePendingStart(job.id);
@@ -39,6 +45,7 @@ export function useJobRoute(job: UserJob, matchReport: MatchReportResponse | und
 
   return getRoute({
     jobStatus: isJobStatus(job.status) ? job.status : "interested",
+    hasResume,
     // The same freshness the Match Report's notice shows. Unknown until the Match Report loads.
     matchReportFreshness: matchReport?.freshness ?? "unknown",
     matchReport: routeMatchReport(matchReport?.matchReport),
@@ -55,7 +62,9 @@ export function useJobRoute(job: UserJob, matchReport: MatchReportResponse | und
       ? {
           sections: SECTION_KEYS.map((key) => sections[key]),
           hintsEarlierVersion: !!sections.practice.data?.cards.some((card) => hasEarlierHint(card, careerStoryHash)),
+          cards: sections.practice.data?.cards ?? [],
         }
       : null,
+    openTabs,
   });
 }
