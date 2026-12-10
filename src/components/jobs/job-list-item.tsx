@@ -40,6 +40,7 @@ import {
 } from "@/lib/jobs/display";
 import type { FoldedText } from "@/lib/jobs/search";
 import { HighlightedText } from "@/components/jobs/highlighted-text";
+import { JobListRating } from "@/components/jobs/job-list-rating";
 
 /** The active search, for highlighting matches in the title and company. */
 export interface JobSearchHighlight {
@@ -147,7 +148,7 @@ export function JobListItem({
         )}
       >
         {dragHandle}
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="@container/card flex min-w-0 flex-1 flex-col gap-1">
           <span className="truncate min-w-0 text-sm font-medium">
             {highlight ? (
               <HighlightedText
@@ -179,6 +180,7 @@ export function JobListItem({
               hasInterviewPrep={job.has_interview_prep}
               onShowJob={() => onSelect(job.job_listing.id)}
             />
+            {job.match_rating && <JobListRating label={job.match_rating} />}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button

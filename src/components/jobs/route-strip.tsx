@@ -13,10 +13,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { CheckCircle } from "@/components/check-circle";
 import { RatingDot, type RatingFill } from "@/components/rating-dot";
+import { overallRating } from "@/components/match-rating";
 import { TONE_TEXT, type Tone } from "@/components/status-colors";
 import type { ExtraTabKey, Route, StopKey, TabKey } from "@/lib/job-tabs";
 import type { InterviewPrepStopState, MatchState, SuggestionsState } from "@/lib/job-tabs";
-import type { OverallLabel } from "@/lib/match-report/schema";
 import { cn, plural } from "@/lib/utils";
 
 /** The tab each Stop opens. */
@@ -54,13 +54,6 @@ interface StopStatus {
   marker: "number" | "busy" | "attention" | "done";
 }
 
-const RATING: Record<OverallLabel, { text: string; tone: Tone; fill: RatingFill }> = {
-  perfect: { text: "Perfect", tone: "good", fill: "perfect" },
-  strong: { text: "Strong", tone: "good", fill: "full" },
-  partial: { text: "Partial", tone: "partial", fill: "half" },
-  weak: { text: "Weak", tone: "absent", fill: "empty" },
-};
-
 /** A Match Report or Suggestions that are an Earlier version. `detail` says what changed. */
 function earlierVersionStatus(detail: string): StopStatus {
   return { text: "Earlier version", detail, tone: "partial", marker: "attention" };
@@ -75,8 +68,8 @@ function matchStatus(state: MatchState): StopStatus {
     case "failed":
       return { text: "Failed", detail: "The Match Report didn't finish. Try again.", tone: "problem", marker: "attention" };
     case "rated": {
-      const r = RATING[state.label];
-      return { text: r.text, detail: `${r.text} match`, tone: r.tone, dot: r.fill, marker: "done" };
+      const r = overallRating(state.label);
+      return { text: r.text, detail: r.label, tone: r.tone, dot: r.fill, marker: "done" };
     }
     case "earlier_version":
       return earlierVersionStatus("Your Resume has changed since this report was made.");
