@@ -160,18 +160,21 @@ export function JobListItem({
               displayTitle
             )}
           </span>
-          {displayCompany && (
-            <span className="truncate text-xs text-muted-foreground">
-              {highlight?.company ? (
-                <HighlightedText
-                  text={displayCompany}
-                  folded={highlight.company}
-                  foldedQuery={highlight.query}
-                />
-              ) : (
-                displayCompany
-              )}
-            </span>
+          {(displayCompany || job.match_rating) && (
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                {highlight?.company && displayCompany ? (
+                  <HighlightedText
+                    text={displayCompany}
+                    folded={highlight.company}
+                    foldedQuery={highlight.query}
+                  />
+                ) : (
+                  displayCompany
+                )}
+              </span>
+              {job.match_rating && <JobListRating label={job.match_rating} />}
+            </div>
           )}
           <div className="flex items-center gap-1">
             <JobStatusSelect
@@ -180,7 +183,6 @@ export function JobListItem({
               hasInterviewPrep={job.has_interview_prep}
               onShowJob={() => onSelect(job.job_listing.id)}
             />
-            {job.match_rating && <JobListRating label={job.match_rating} />}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button

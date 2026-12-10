@@ -19,7 +19,7 @@ export function JobListRating({ label }: { label: OverallLabel }) {
     <TooltipProvider delayDuration={400}>
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className={cn("inline-flex shrink-0 items-center gap-1 px-1 text-xs", TONE_TEXT[r.tone])}>
+          <span className={cn("inline-flex shrink-0 items-center gap-1 text-xs", TONE_TEXT[r.tone])}>
             <RatingDot fill={r.fill} className="size-2.5 border-2" />
             <span aria-hidden className="hidden @[13.5rem]/card:inline">
               {r.text}
