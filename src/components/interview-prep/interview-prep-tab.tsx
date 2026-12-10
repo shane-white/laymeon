@@ -17,7 +17,15 @@ import {
 import { initialSection } from "@/lib/interview-prep/sections";
 import { CompanyView, PracticeView, ProcessView } from "./section-views";
 import { useInterviewPrep, usePrepareSection } from "./use-interview-prep";
-import { useQuickMixRequest } from "@/hooks/use-quick-mix-request";
+
+/**
+ * A request, from the Job header, to open Interview Prep on Practice and, with
+ * `quickMix`, start a Quick mix there. A new `key` is a new request.
+ */
+export interface PracticeRequest {
+  quickMix: boolean;
+  key: number;
+}
 
 const SECTION_NAMES: Record<SectionKey, string> = {
   process: "Process",
@@ -116,10 +124,20 @@ function Failure({ section, onRetry }: { section: Section<unknown>; onRetry: () 
   );
 }
 
-function SectionContent<K extends SectionKey>({ jobId, sectionKey, data }: { jobId: string; sectionKey: K; data: SectionData[K] }) {
+function SectionContent<K extends SectionKey>({
+  jobId,
+  sectionKey,
+  data,
+  startQuickMix,
+}: {
+  jobId: string;
+  sectionKey: K;
+  data: SectionData[K];
+  startQuickMix: boolean;
+}) {
   if (sectionKey === "process") return <ProcessView data={data as SectionData["process"]} />;
   if (sectionKey === "company") return <CompanyView data={data as SectionData["company"]} />;
-  return <PracticeView jobId={jobId} data={data as SectionData["practice"]} />;
+  return <PracticeView jobId={jobId} data={data as SectionData["practice"]} startQuickMix={startQuickMix} />;
 }
 
 function SectionPanel({
@@ -127,12 +145,14 @@ function SectionPanel({
   sectionKey,
   section,
   company,
+  startQuickMix,
   onRefresh,
 }: {
   jobId: string;
   sectionKey: SectionKey;
   section: Section<SectionData[SectionKey]>;
   company: string;
+  startQuickMix: boolean;
   onRefresh: () => void;
 }) {
   if (section.status === "not_started") {
@@ -157,7 +177,7 @@ function SectionPanel({
     <div className="px-6 py-4">
       <SectionHeader title={sectionTitle(sectionKey, company)} section={section} onRefresh={onRefresh} />
       {section.status === "failed" && <Failure section={section} onRetry={onRefresh} />}
-      {section.data && <SectionContent jobId={jobId} sectionKey={sectionKey} data={section.data} />}
+      {section.data && <SectionContent jobId={jobId} sectionKey={sectionKey} data={section.data} startQuickMix={startQuickMix} />}
     </div>
   );
 }
@@ -185,7 +205,7 @@ function Switcher({
   );
 }
 
-export function InterviewPrepTab({ job }: { job: UserJob }) {
+export function InterviewPrepTab({ job, practiceRequest = null }: { job: UserJob; practiceRequest?: PracticeRequest | null }) {
   const { data, isPending, error } = useInterviewPrep(job.id);
   const { refresh, prepareAll } = usePrepareSection(job.id);
   const company = job.custom_job_company || job.job_listing.extracted_company_name || "the company";
@@ -215,31 +235,56 @@ export function InterviewPrepTab({ job }: { job: UserJob }) {
     );
   }
 
-  return <PreparedView jobId={job.id} prep={prep} company={company} onRefresh={refresh} />;
+  // A new request opens a fresh view on Practice.
+  return (
+    <PreparedView
+      key={practiceRequest?.key}
+      jobId={job.id}
+      prep={prep}
+      company={company}
+      practiceRequest={practiceRequest}
+      onRefresh={refresh}
+    />
+  );
 }
 
-/** Mounted once the Job has an Interview Prep, so it opens on one section and stays there until the user switches. */
+/**
+ * Mounted once the Job has an Interview Prep, so it opens on one section and
+ * stays there until the user switches. A Practice request opens it on
+ * Practice, starting a Quick mix if asked, until the user switches section.
+ */
 function PreparedView({
   jobId,
   prep,
   company,
+  practiceRequest,
   onRefresh,
 }: {
   jobId: string;
   prep: InterviewPrep;
   company: string;
+  practiceRequest: PracticeRequest | null;
   onRefresh: (key: SectionKey) => void;
 }) {
-  const [active, setActive] = useState<SectionKey>(() => initialSection(prep));
-  // A Quick mix asked for from the Job header starts in Practice.
-  const quickMixRequested = useQuickMixRequest((s) => s.jobId === jobId);
-  if (quickMixRequested && active !== "practice") setActive("practice");
+  const [active, setActive] = useState<SectionKey>(() => (practiceRequest ? "practice" : initialSection(prep)));
+  const [startQuickMix, setStartQuickMix] = useState(practiceRequest?.quickMix ?? false);
+  function select(key: SectionKey) {
+    setActive(key);
+    setStartQuickMix(false);
+  }
   const section = prep.sections[active];
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Switcher prep={prep} active={active} onSelect={setActive} />
+      <Switcher prep={prep} active={active} onSelect={select} />
       <div className="h-0 flex-1 overflow-auto">
-        <SectionPanel jobId={jobId} sectionKey={active} section={section} company={company} onRefresh={() => onRefresh(active)} />
+        <SectionPanel
+          jobId={jobId}
+          sectionKey={active}
+          section={section}
+          company={company}
+          startQuickMix={active === "practice" && startQuickMix}
+          onRefresh={() => onRefresh(active)}
+        />
       </div>
     </div>
   );

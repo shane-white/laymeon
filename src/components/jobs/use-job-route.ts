@@ -26,14 +26,14 @@ function routeMatchReport(matchReport: MatchReportResponse["matchReport"] | unde
  * reads the Job's Match Report (passed in, from `useMatchReport`), Tailoring
  * and Interview Prep (the same queries their tabs use, so switching tabs
  * costs nothing) and updates live while a Stop is running. `matchRun` is the
- * Match Report run in the open page. `page` is what the open page knows: whether
- * the user has a Resume (null while loading) and the Job's tabs open on this device.
+ * Match Report run in the open page. `hasResume`: whether the user has a
+ * Resume, null while loading. `openTabs`: the Job's tabs open on this device.
  */
 export function useJobRoute(
   job: UserJob,
   matchReport: MatchReportResponse | undefined,
   matchRun: MatchRun,
-  page: { hasResume: boolean | null; openTabs: readonly TabKey[] },
+  { hasResume, openTabs }: { hasResume: boolean | null; openTabs: readonly TabKey[] },
 ): Route {
   // Reloaded when the Job's Resume or Match Report changes.
   const tailoring = useJobTailoring(job).data;
@@ -45,7 +45,7 @@ export function useJobRoute(
 
   return getRoute({
     jobStatus: isJobStatus(job.status) ? job.status : "interested",
-    hasResume: page.hasResume,
+    hasResume,
     // The same freshness the Match Report's notice shows. Unknown until the Match Report loads.
     matchReportFreshness: matchReport?.freshness ?? "unknown",
     matchReport: routeMatchReport(matchReport?.matchReport),
@@ -65,6 +65,6 @@ export function useJobRoute(
           cards: sections.practice.data?.cards ?? [],
         }
       : null,
-    openTabs: page.openTabs,
+    openTabs,
   });
 }

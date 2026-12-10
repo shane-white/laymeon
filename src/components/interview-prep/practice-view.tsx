@@ -9,7 +9,7 @@
  * When the Career Story has changed since some of a Deck's hints were
  * written, a note in that Deck offers Update hints (LAY-125).
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AlertTriangle, ChevronDown, ChevronRight, Loader2, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,6 @@ import { AddQuestionDialog } from "./add-question-dialog";
 import { CardBack, MarkButtons, MarkDot, Tip, TIPS } from "./practice-parts";
 import { PracticeSession } from "./practice-session";
 import { isSaved, useInterviewPrep, usePracticeActions } from "./use-interview-prep";
-import { useQuickMixRequest } from "@/hooks/use-quick-mix-request";
 
 /** Whether any of the cards can be practiced: a session only uses cards with a hint. */
 const canPractice = (cards: PracticeCard[]) => cards.some((c) => c.hint !== null);
@@ -249,30 +248,35 @@ interface Session {
   key: number;
 }
 
-export function PracticeView({ jobId, data }: { jobId: string; data: PracticeData }) {
+/** A Practice session over the cards, or null when none of them can be practiced. */
+function sessionOf(cards: PracticeCard[], source: SessionSource): Session | null {
+  const ids = pickSession(cards, source);
+  if (ids.length === 0) return null;
+  return { ids, title: source === "mix" ? "Quick mix" : DECK_NAMES[source], key: Date.now() };
+}
+
+export function PracticeView({
+  jobId,
+  data,
+  startQuickMix = false,
+}: {
+  jobId: string;
+  data: PracticeData;
+  /** Opens with a Quick mix running: the Job header's Practice button asked for one. */
+  startQuickMix?: boolean;
+}) {
   const actions = usePracticeActions(jobId);
   const careerStoryHash = useInterviewPrep(jobId).data?.careerStoryHash ?? null;
   const earlierIn = (deck: DeckKey) =>
     data.cards.filter((c) => c.deck === deck && isSaved(c) && hasEarlierHint(c, careerStoryHash)).length;
   // One card open at a time.
   const [openCard, setOpenCard] = useState<string | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<Session | null>(() => (startQuickMix ? sessionOf(data.cards, "mix") : null));
 
   function startSession(source: SessionSource) {
-    const ids = pickSession(data.cards, source);
-    if (ids.length === 0) return;
-    setSession({ ids, title: source === "mix" ? "Quick mix" : DECK_NAMES[source], key: Date.now() });
+    const next = sessionOf(data.cards, source);
+    if (next) setSession(next);
   }
-
-  // Start a Quick mix asked for from the Job header's Practice button.
-  const quickMixRequested = useQuickMixRequest((s) => s.jobId === jobId);
-  useEffect(() => {
-    if (!quickMixRequested) return;
-    useQuickMixRequest.getState().clear();
-    startSession("mix");
-    // startSession reads this render's cards; the request is taken once.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quickMixRequested]);
   return (
     <TooltipProvider delayDuration={300}>
       <div className="flex flex-col gap-6 pb-10">

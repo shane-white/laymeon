@@ -43,11 +43,10 @@ import { RouteStrip } from "@/components/jobs/route-strip";
 import { useJobRoute } from "@/components/jobs/use-job-route";
 import { MatchArrival } from "@/components/jobs/match-arrival";
 import { WhatsNext } from "@/components/jobs/whats-next";
-import { useQuickMixRequest } from "@/hooks/use-quick-mix-request";
 import { useStartTailoring } from "@/components/tailoring/use-tailoring";
 import { usePrepareSection } from "@/components/interview-prep/use-interview-prep";
 import { TailoringTab } from "@/components/tailoring/tailoring-tab";
-import { InterviewPrepTab } from "@/components/interview-prep/interview-prep-tab";
+import { InterviewPrepTab, type PracticeRequest } from "@/components/interview-prep/interview-prep-tab";
 import { CoverLetterTab } from "@/components/letter-plan/cover-letter-tab";
 import { toast } from "sonner";
 
@@ -145,6 +144,8 @@ function JobDetailContent({ job }: { job: UserJob }) {
   const { prepareAll } = usePrepareSection(job.id);
   const { nextStep, highPoint } = route;
   const router = useRouter();
+  // Practice asked for from the header, for the Interview Prep tab. Dropped when another tab opens.
+  const [practiceRequest, setPracticeRequest] = useState<PracticeRequest | null>(null);
 
   // The report run whose arrival is playing in this view. It plays once per
   // run, the first time Match is open while the run's arrival is unseen, and
@@ -187,12 +188,14 @@ function JobDetailContent({ job }: { job: UserJob }) {
         selectTab("interview_prep");
         return;
       case "practice":
-        useQuickMixRequest.getState().request(job.id);
+      case "open_practice":
+        setPracticeRequest({ quickMix: step.kind === "practice", key: Date.now() });
         selectTab("interview_prep");
         return;
       // Under way: the button is disabled.
       case "match_running":
       case "preparing_suggestions":
+      case "researching_interview_prep":
         return;
     }
   }
@@ -228,6 +231,7 @@ function JobDetailContent({ job }: { job: UserJob }) {
     setActiveTab(key);
     // Leaving Match settles its arrival: it doesn't play again in this view.
     if (key !== "match_analysis") setArrivalRun(null);
+    if (key !== "interview_prep") setPracticeRequest(null);
     tabStorage.write(lastTabKey(job.id), key);
   }
 
@@ -280,8 +284,9 @@ function JobDetailContent({ job }: { job: UserJob }) {
       <div className="@container/header border-b px-6 py-4">
         {/*
           Two columns from 640px of pane: the badge tops the right one and
-          What's next sits at its bottom. Narrower, What's next drops under
-          everything, aligned left.
+          What's next sits at its bottom, aligned right. Narrower, What's next
+          drops under everything, aligned left. All of the header's placement
+          is here.
         */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6">
           <h1 className="col-start-1 row-start-1 truncate font-display text-lg" title={displayTitle}>
@@ -332,7 +337,7 @@ function JobDetailContent({ job }: { job: UserJob }) {
               onTake={takeNextStep}
               onOpenTab={showTab}
               arriving={arriving}
-              className="col-span-2 row-start-3 mt-4 @min-[640px]/header:col-span-1 @min-[640px]/header:col-start-2 @min-[640px]/header:row-start-2 @min-[640px]/header:mt-3 @min-[640px]/header:max-w-80 @min-[640px]/header:self-end"
+              className="col-span-2 row-start-3 mt-4 @min-[640px]/header:col-span-1 @min-[640px]/header:col-start-2 @min-[640px]/header:row-start-2 @min-[640px]/header:mt-3 @min-[640px]/header:max-w-80 @min-[640px]/header:self-end @min-[640px]/header:text-right"
             />
           )}
         </div>
@@ -363,7 +368,7 @@ function JobDetailContent({ job }: { job: UserJob }) {
         </TabsContent>
 
         <TabsContent value="interview_prep" className="flex min-h-0 flex-1 flex-col">
-          <InterviewPrepTab job={job} />
+          <InterviewPrepTab job={job} practiceRequest={practiceRequest} />
         </TabsContent>
 
         <TabsContent value="match_analysis" className="flex min-h-0 flex-1 flex-col">
