@@ -9,12 +9,12 @@ import type { OverallLabel } from "@/lib/match-report/schema";
  */
 export interface OverallRating {
   text: string;
-  label: string;
+  fullLabel: string;
   tone: Tone;
   fill: RatingFill;
 }
 
-const RATING: Record<OverallLabel, Omit<OverallRating, "label">> = {
+const RATING: Record<OverallLabel, Omit<OverallRating, "fullLabel">> = {
   perfect: { text: "Perfect", tone: "good", fill: "perfect" },
   strong: { text: "Strong", tone: "good", fill: "full" },
   partial: { text: "Partial", tone: "partial", fill: "half" },
@@ -23,5 +23,5 @@ const RATING: Record<OverallLabel, Omit<OverallRating, "label">> = {
 
 export function overallRating(label: OverallLabel): OverallRating {
   const r = RATING[label];
-  return { ...r, label: `${r.text} match` };
+  return { ...r, fullLabel: `${r.text} match` };
 }

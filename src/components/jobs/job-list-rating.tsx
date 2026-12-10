@@ -24,11 +24,11 @@ export function JobListRating({ label }: { label: OverallLabel }) {
             <span aria-hidden className="hidden @[13.5rem]/card:inline">
               {r.text}
             </span>
-            <span className="sr-only">{r.label}</span>
+            <span className="sr-only">{r.fullLabel}</span>
           </span>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={6}>
-          {r.label}
+          {r.fullLabel}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

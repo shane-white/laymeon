@@ -69,7 +69,7 @@ function matchStatus(state: MatchState): StopStatus {
       return { text: "Failed", detail: "The Match Report didn't finish. Try again.", tone: "problem", marker: "attention" };
     case "rated": {
       const r = overallRating(state.label);
-      return { text: r.text, detail: r.label, tone: r.tone, dot: r.fill, marker: "done" };
+      return { text: r.text, detail: r.fullLabel, tone: r.tone, dot: r.fill, marker: "done" };
     }
     case "earlier_version":
       return earlierVersionStatus("Your Resume has changed since this report was made.");
