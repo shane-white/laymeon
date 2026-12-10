@@ -12,7 +12,7 @@ export interface NextStepCopy {
   busy: boolean;
 }
 
-function copy(explanation: string, action: string, busy = false): NextStepCopy {
+function stepCopy(explanation: string, action: string, busy = false): NextStepCopy {
   return { explanation, action, busy };
 }
 
@@ -28,33 +28,41 @@ function practiceCounts(practiceMore: number, notTriedYet: number): string {
 export function nextStepCopy(step: NextStep): NextStepCopy {
   switch (step.kind) {
     case "add_resume":
-      return copy("Upload a resume to see how it matches this job.", "Add a resume");
+      return stepCopy("Upload a resume to see how it matches this job.", "Add a resume");
     case "run_match":
-      return copy("Let's compare how this resume will match for recruiters.", "Analyze resume");
+      return stepCopy("Let's compare how this resume will match for recruiters.", "Analyze resume");
     case "match_running":
-      return copy("Comparing your resume with this job…", "Analyzing…", true);
+      return stepCopy("Comparing your resume with this job…", "Analyzing…", true);
     case "match_failed":
-      return copy("The match analysis didn't finish.", "Try again");
+      return stepCopy("The match analysis didn't finish.", "Try again");
     case "rerun_match":
-      return copy("Your resume has changed since this match was run.", "Rerun resume match");
+      return stepCopy("Your resume has changed since this match was run.", "Rerun resume match");
     case "start_tailoring":
-      return copy(`${plural(step.toStrengthen, "Requirement")} to strengthen.`, "Tailor your resume");
+      return stepCopy(
+        step.toStrengthen > 0
+          ? `${plural(step.toStrengthen, "Requirement")} to strengthen.`
+          : "Tailoring can sharpen your resume for this job.",
+        "Tailor your resume",
+      );
     case "preparing_suggestions":
-      return copy("Writing Suggestions for your resume…", "Preparing Suggestions…", true);
+      return stepCopy("Writing Suggestions for your resume…", "Preparing Suggestions…", true);
     case "work_through_suggestions":
-      return copy(`${plural(step.count, "Suggestion")} to decide.`, "Continue tailoring");
+      return stepCopy(`${plural(step.count, "Suggestion")} to decide.`, "Continue tailoring");
     case "update_tailoring":
-      return copy("The match has changed since these Suggestions were made.", "Update tailoring");
+      return stepCopy("The match has changed since these Suggestions were made.", "Update tailoring");
     case "mark_as_applied":
-      return copy(
+      return stepCopy(
         step.reason === "nothing_to_tailor" ? "Your resume already meets every must-have." : "Your resume is ready for this job.",
         "Mark as applied",
       );
     case "prepare_for_interview":
-      return copy("Research the company and practice likely questions.", "Prepare for the interview");
+      return stepCopy("Research the company and practice likely questions.", "Prepare for the interview");
+    case "researching_interview_prep":
+      return stepCopy("Researching the company and likely questions…", "Researching…", true);
     case "practice":
-      if (step.allFeelGood) return copy("Every card feels good. Run a quick mix to stay sharp.", "Practice");
-      if (step.practiceMore === 0 && step.notTriedYet === 0) return copy("Practice likely questions with a quick mix.", "Practice");
-      return copy(practiceCounts(step.practiceMore, step.notTriedYet), "Practice");
+      if (step.allFeelGood) return stepCopy("Every card feels good. Run a quick mix to stay sharp.", "Practice");
+      return stepCopy(practiceCounts(step.practiceMore, step.notTriedYet), "Practice");
+    case "open_practice":
+      return stepCopy("No practice questions yet. Add some to start a quick mix.", "Open Practice");
   }
 }

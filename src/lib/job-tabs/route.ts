@@ -112,8 +112,11 @@ export type NextStep =
    */
   | { kind: "mark_as_applied"; reason: "tailored" | "nothing_to_tailor" }
   | { kind: "prepare_for_interview" }
+  | { kind: "researching_interview_prep" }
   /** Interview Prep is ready: practice with a Quick mix. Counts are of Practice cards by mark. */
-  | { kind: "practice"; practiceMore: number; notTriedYet: number; allFeelGood: boolean };
+  | { kind: "practice"; practiceMore: number; notTriedYet: number; allFeelGood: boolean }
+  /** Interview Prep is ready but has no Practice cards to mix: open Practice, where cards are added. */
+  | { kind: "open_practice" };
 
 /** The ratings that are a high point: they get an arrival panel and a next step. */
 export type HighPoint = Extract<OverallLabel, "perfect" | "strong">;
@@ -204,12 +207,11 @@ function arrivalUnseen(report: RouteMatchReport): boolean {
 
 function nextStep(
   input: RouteInput,
-  freshness: Freshness,
   match: MatchState,
   suggestions: Stop<SuggestionsState>,
   prep: InterviewPrepStopState,
 ): NextStep | null {
-  const { jobStatus } = input;
+  const { jobStatus, matchReportFreshness: freshness } = input;
   // A closed Job has nothing left to do.
   if (jobStatus === "closed") return null;
   // A run in the open page is known before anything loads.
@@ -231,25 +233,33 @@ function nextStep(
     return state.kind === "to_decide" ? { kind: "work_through_suggestions", count: state.count } : null;
   }
   if (jobStatus === "interested") {
-    const untailored = state.kind === "nothing_to_tailor" && match.label === "perfect";
-    return { kind: "mark_as_applied", reason: untailored ? "nothing_to_tailor" : "tailored" };
+    const perfectAsIs = state.kind === "nothing_to_tailor" && match.label === "perfect";
+    return { kind: "mark_as_applied", reason: perfectAsIs ? "nothing_to_tailor" : "tailored" };
   }
   if (prep.kind === "ready" || prep.kind === "hints_earlier_version") return practice(input.interviewPrep?.cards ?? []);
+  if (prep.kind === "researching") return { kind: "researching_interview_prep" };
   return { kind: "prepare_for_interview" };
 }
 
 function practice(cards: RouteInterviewPrep["cards"]): NextStep {
+  if (cards.length === 0) return { kind: "open_practice" };
   const count = (mark: Mark) => cards.filter((c) => c.mark === mark).length;
   return {
     kind: "practice",
     practiceMore: count("practice_more"),
     notTriedYet: count("not_tried"),
-    allFeelGood: cards.length > 0 && count("feels_good") === cards.length,
+    allFeelGood: count("feels_good") === cards.length,
   };
 }
 
 /** The Next steps the resume is ready for: other options can sit beside them. */
-const PAST_TAILORING: readonly NextStep["kind"][] = ["mark_as_applied", "prepare_for_interview", "practice"];
+const PAST_TAILORING: readonly NextStep["kind"][] = [
+  "mark_as_applied",
+  "prepare_for_interview",
+  "researching_interview_prep",
+  "practice",
+  "open_practice",
+];
 
 function nextStepOptions(input: RouteInput, step: NextStep | null): ExtraTabKey[] {
   if (!step || !PAST_TAILORING.includes(step.kind)) return [];
@@ -272,7 +282,7 @@ export function getRoute(input: RouteInput): Route {
     interview_prep: stops.interviewPrep.finished,
   };
   const highPoint = highPointOf(match, freshness);
-  const step = nextStep(input, freshness, match, stops.suggestions, prep);
+  const step = nextStep(input, match, stops.suggestions, prep);
   return {
     ...stops,
     nextStop: STOP_KEYS.find((stop) => !finished[stop]) ?? null,

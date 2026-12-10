@@ -37,6 +37,11 @@ describe("nextStepCopy", () => {
       busy: false,
     });
     expect(nextStepCopy({ kind: "start_tailoring", toStrengthen: 1 }).explanation).toBe("1 Requirement to strengthen.");
+    expect(nextStepCopy({ kind: "start_tailoring", toStrengthen: 0 })).toEqual({
+      explanation: "Tailoring can sharpen your resume for this job.",
+      action: "Tailor your resume",
+      busy: false,
+    });
     expect(nextStepCopy({ kind: "preparing_suggestions" })).toEqual({
       explanation: "Writing Suggestions for your resume…",
       action: "Preparing Suggestions…",
@@ -94,9 +99,19 @@ describe("nextStepCopy", () => {
     );
   });
 
-  it("suggests a quick mix when there are no Practice cards to count", () => {
-    expect(nextStepCopy({ kind: "practice", practiceMore: 0, notTriedYet: 0, allFeelGood: false }).explanation).toBe(
-      "Practice likely questions with a quick mix.",
-    );
+  it("waits while Interview Prep research runs", () => {
+    expect(nextStepCopy({ kind: "researching_interview_prep" })).toEqual({
+      explanation: "Researching the company and likely questions…",
+      action: "Researching…",
+      busy: true,
+    });
+  });
+
+  it("opens Practice to add questions when there are no Practice cards", () => {
+    expect(nextStepCopy({ kind: "open_practice" })).toEqual({
+      explanation: "No practice questions yet. Add some to start a quick mix.",
+      action: "Open Practice",
+      busy: false,
+    });
   });
 });

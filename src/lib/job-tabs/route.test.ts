@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getRoute, type RouteInput, type RouteMatchReport, type RouteTailoring } from "./route";
+import { getRoute, type RouteInput, type RouteInterviewPrep, type RouteMatchReport, type RouteTailoring } from "./route";
 import { requirement } from "@/lib/tailoring/testing";
 import type { OverallLabel } from "@/lib/match-report/schema";
 
@@ -35,6 +35,17 @@ function input(overrides: Partial<RouteInput> = {}): RouteInput {
     ...overrides,
   };
 }
+
+/** A section researched once and ready. */
+const researched = { status: "ready" as const, researchedAt: "2026-11-10T00:00:00.000Z" };
+
+/** An Interview Prep with these sections: no hints an Earlier version and no Practice cards, unless given. */
+function prep(sections: RouteInterviewPrep["sections"], overrides: Partial<RouteInterviewPrep> = {}): RouteInterviewPrep {
+  return { sections, hintsEarlierVersion: false, cards: [], ...overrides };
+}
+
+/** Interview Prep with its research ready. */
+const ready = prep([researched]);
 
 describe("getRoute", () => {
   it("has nothing started on a new Job, and Match is the next Stop", () => {
@@ -160,12 +171,11 @@ describe("the Suggestions Stop", () => {
 });
 
 describe("the Interview Prep Stop", () => {
-  const interviewPrep = (prep: RouteInput["interviewPrep"]) => getRoute(input({ interviewPrep: prep })).interviewPrep;
-  const researched = { status: "ready" as const, researchedAt: "2026-11-10T00:00:00.000Z" };
+  const interviewPrep = (interviewPrep: RouteInterviewPrep) => getRoute(input({ interviewPrep })).interviewPrep;
   const never = { status: "not_started" as const, researchedAt: null };
 
   it("is not started before the first Prepare", () => {
-    expect(interviewPrep({ sections: [never, never, never], hintsEarlierVersion: false, cards: [] })).toEqual({
+    expect(interviewPrep(prep([never, never, never]))).toEqual({
       state: { kind: "not_started" },
       finished: false,
     });
@@ -173,14 +183,14 @@ describe("the Interview Prep Stop", () => {
 
   it("is researching while the first research runs", () => {
     const researching = { status: "researching" as const, researchedAt: null };
-    expect(interviewPrep({ sections: [researching, researching, never], hintsEarlierVersion: false, cards: [] })).toEqual({
+    expect(interviewPrep(prep([researching, researching, never]))).toEqual({
       state: { kind: "researching" },
       finished: false,
     });
   });
 
   it("is ready, and finished, once research is ready", () => {
-    expect(interviewPrep({ sections: [researched, researched, never], hintsEarlierVersion: false, cards: [] })).toEqual({
+    expect(interviewPrep(prep([researched, researched, never]))).toEqual({
       state: { kind: "ready" },
       finished: true,
     });
@@ -188,11 +198,11 @@ describe("the Interview Prep Stop", () => {
 
   it("stays ready, and finished, while one section is researched again", () => {
     const researching = { status: "researching" as const, researchedAt: "2026-11-10T00:00:00.000Z" };
-    expect(interviewPrep({ sections: [researched, researching, never], hintsEarlierVersion: false, cards: [] })).toEqual({
+    expect(interviewPrep(prep([researched, researching, never]))).toEqual({
       state: { kind: "ready" },
       finished: true,
     });
-    expect(interviewPrep({ sections: [researching], hintsEarlierVersion: true, cards: [] })).toEqual({
+    expect(interviewPrep(prep([researching], { hintsEarlierVersion: true }))).toEqual({
       state: { kind: "hints_earlier_version" },
       finished: true,
     });
@@ -200,11 +210,11 @@ describe("the Interview Prep Stop", () => {
 
   it("keeps a failed refresh's earlier research ready", () => {
     const failedRefresh = { status: "failed" as const, researchedAt: "2026-11-10T00:00:00.000Z" };
-    expect(interviewPrep({ sections: [failedRefresh, never, never], hintsEarlierVersion: false, cards: [] }).finished).toBe(true);
+    expect(interviewPrep(prep([failedRefresh, never, never])).finished).toBe(true);
   });
 
   it("stays finished when hints are an Earlier version", () => {
-    expect(interviewPrep({ sections: [researched], hintsEarlierVersion: true, cards: [] })).toEqual({
+    expect(interviewPrep(prep([researched], { hintsEarlierVersion: true }))).toEqual({
       state: { kind: "hints_earlier_version" },
       finished: true,
     });
@@ -213,7 +223,6 @@ describe("the Interview Prep Stop", () => {
 
 describe("the next Stop", () => {
   const nextStop = (overrides: Partial<RouteInput>) => getRoute(input(overrides)).nextStop;
-  const ready = { sections: [{ status: "ready" as const, researchedAt: "2026-11-10T00:00:00.000Z" }], hintsEarlierVersion: false, cards: [] };
 
   it("is Suggestions once Match is finished", () => {
     expect(nextStop({ matchReport: report("strong") })).toBe("suggestions");
@@ -263,7 +272,6 @@ describe("the arrival panel", () => {
 
 describe("the next step", () => {
   const nextStep = (overrides: Partial<RouteInput>) => getRoute(input(overrides)).nextStep;
-  const researched = { status: "ready" as const, researchedAt: "2026-11-10T00:00:00.000Z" };
 
   it("starts tailoring a Strong match, with the Requirements to strengthen", () => {
     expect(nextStep({ matchReport: report("strong") })).toEqual({ kind: "start_tailoring", toStrengthen: 2 });
@@ -310,30 +318,30 @@ describe("the next step", () => {
     expect(nextStep({ matchReport: report("perfect"), jobStatus: "interviewing" })).toEqual({ kind: "prepare_for_interview" });
   });
 
-  it("keeps preparing for the interview while research runs", () => {
-    const researching = { sections: [{ status: "researching" as const, researchedAt: null }], hintsEarlierVersion: false, cards: [] };
+  it("waits while the first Interview Prep research runs", () => {
+    const researching = prep([{ status: "researching" as const, researchedAt: null }]);
     expect(nextStep({ matchReport: report("perfect"), jobStatus: "applied", interviewPrep: researching })).toEqual({
-      kind: "prepare_for_interview",
+      kind: "researching_interview_prep",
     });
   });
 
   it("practices once Interview Prep is ready, counting the cards to practice more and not tried yet", () => {
     const cards = [{ mark: "practice_more" as const }, { mark: "not_tried" as const }, { mark: "not_tried" as const }, { mark: "feels_good" as const }];
-    const prep = { sections: [researched], hintsEarlierVersion: false, cards };
-    expect(nextStep({ matchReport: report("perfect"), jobStatus: "interviewing", interviewPrep: prep })).toEqual({
+    const withCards = prep([researched], { cards });
+    expect(nextStep({ matchReport: report("perfect"), jobStatus: "interviewing", interviewPrep: withCards })).toEqual({
       kind: "practice",
       practiceMore: 1,
       notTriedYet: 2,
       allFeelGood: false,
     });
-    expect(nextStep({ matchReport: report("perfect"), jobStatus: "applied", interviewPrep: { ...prep, hintsEarlierVersion: true } })).toMatchObject({
+    expect(nextStep({ matchReport: report("perfect"), jobStatus: "applied", interviewPrep: { ...withCards, hintsEarlierVersion: true } })).toMatchObject({
       kind: "practice",
     });
   });
 
   it("says when every Practice card feels good", () => {
-    const prep = { sections: [researched], hintsEarlierVersion: false, cards: [{ mark: "feels_good" as const }] };
-    expect(nextStep({ matchReport: report("perfect"), jobStatus: "applied", interviewPrep: prep })).toEqual({
+    const allGood = prep([researched], { cards: [{ mark: "feels_good" }] });
+    expect(nextStep({ matchReport: report("perfect"), jobStatus: "applied", interviewPrep: allGood })).toEqual({
       kind: "practice",
       practiceMore: 0,
       notTriedYet: 0,
@@ -341,9 +349,8 @@ describe("the next step", () => {
     });
   });
 
-  it("doesn't say every card feels good when there are no cards", () => {
-    const prep = { sections: [researched], hintsEarlierVersion: false, cards: [] };
-    expect(nextStep({ matchReport: report("perfect"), jobStatus: "applied", interviewPrep: prep })).toMatchObject({ allFeelGood: false });
+  it("opens Practice when there are no Practice cards to mix", () => {
+    expect(nextStep({ matchReport: report("perfect"), jobStatus: "applied", interviewPrep: ready })).toEqual({ kind: "open_practice" });
   });
 
   it("moves a Strong match on once its Suggestions are finished", () => {
@@ -401,8 +408,9 @@ describe("the Next step's other options", () => {
 
   it("offers only Notes once the Job is applied or interviewing", () => {
     expect(options({ ...tailored, jobStatus: "applied" })).toEqual(["notes"]);
-    const ready = { sections: [{ status: "ready" as const, researchedAt: "2026-11-10T00:00:00.000Z" }], hintsEarlierVersion: false, cards: [] };
     expect(options({ ...tailored, jobStatus: "interviewing", interviewPrep: ready })).toEqual(["notes"]);
+    const researching = prep([{ status: "researching", researchedAt: null }]);
+    expect(options({ ...tailored, jobStatus: "applied", interviewPrep: researching })).toEqual(["notes"]);
   });
 
   it("leaves out a tab that's already open on this device", () => {
@@ -438,7 +446,6 @@ describe("the high point", () => {
 
 describe("the line between Stops", () => {
   const line = (overrides: Partial<RouteInput>) => getRoute(input(overrides)).line;
-  const ready = { sections: [{ status: "ready" as const, researchedAt: "2026-11-10T00:00:00.000Z" }], hintsEarlierVersion: false, cards: [] };
 
   it("fills up to Match once Match is finished", () => {
     expect(line({ matchReport: report("strong") })).toEqual({ match: true, suggestions: false, interview_prep: false });
