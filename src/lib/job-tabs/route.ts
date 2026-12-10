@@ -5,10 +5,11 @@
  * passes what's in the page now (a Match Report running or failed).
  */
 import type { MatchReport, OverallLabel } from "@/lib/match-report/schema";
-import type { SectionStatus } from "@/lib/interview-prep/interview-prep";
+import type { Mark, PracticeCard, SectionStatus } from "@/lib/interview-prep/interview-prep";
 import type { JobStatus } from "@/lib/jobs/statuses";
 import type { MatchReportFreshness } from "@/lib/match-report/match-report";
 import type { Decision } from "@/lib/tailoring/tailoring";
+import type { ExtraTabKey, TabKey } from "./tabs";
 
 export const STOP_KEYS = ["match", "suggestions", "interview_prep"] as const;
 export type StopKey = (typeof STOP_KEYS)[number];
@@ -18,6 +19,8 @@ export type MatchRun = "idle" | "running" | "failed";
 
 export interface RouteInput {
   jobStatus: JobStatus;
+  /** The user has a Resume, or null until that has loaded. */
+  hasResume: boolean | null;
   /**
    * How the Job's Match Report stands against the Job's Resume now, as the
    * Match Report module works it out, or `unknown` until that has loaded. While it's
@@ -33,6 +36,8 @@ export interface RouteInput {
   tailoringPreparing: boolean;
   /** The Job's Interview Prep, or null if it was never prepared. */
   interviewPrep: RouteInterviewPrep | null;
+  /** The Job's tabs open on this device. */
+  openTabs: readonly TabKey[];
 }
 
 type Freshness = RouteInput["matchReportFreshness"];
@@ -56,10 +61,14 @@ export interface RouteInterviewPrep {
   sections: { status: SectionStatus; researchedAt: string | null }[];
   /** Some Practice card's hint is an Earlier version. */
   hintsEarlierVersion: boolean;
+  /** The Practice cards' marks. */
+  cards: Pick<PracticeCard, "mark">[];
 }
 
 export type MatchState =
-  | { kind: "not_run" | "running" | "failed" }
+  | { kind: "not_run" }
+  | { kind: "running" }
+  | { kind: "failed" }
   | { kind: "rated" | "earlier_version"; label: OverallLabel };
 
 export type SuggestionsState =
@@ -83,13 +92,28 @@ export interface Stop<S> {
   finished: boolean;
 }
 
-/** What the Match Stop offers to do next, for a Perfect or Strong match. */
+/**
+ * The one thing the Job's header suggests the user do now. It follows the
+ * Route, then goes past it to marking the Job applied and practicing.
+ */
 export type NextStep =
+  | { kind: "add_resume" }
+  | { kind: "run_match" }
+  | { kind: "match_running" }
+  | { kind: "match_failed" }
+  | { kind: "rerun_match" }
   | { kind: "start_tailoring"; toStrengthen: number }
   | { kind: "preparing_suggestions" }
   | { kind: "work_through_suggestions"; count: number }
-  | { kind: "mark_as_applied" }
-  | { kind: "prepare_for_interview" };
+  | { kind: "update_tailoring" }
+  /**
+   * `nothing_to_tailor`: a Perfect match that needed no Tailoring.
+   * `tailored`: the Tailoring is finished.
+   */
+  | { kind: "mark_as_applied"; reason: "tailored" | "nothing_to_tailor" }
+  | { kind: "prepare_for_interview" }
+  /** Interview Prep is ready: practice with a Quick mix. Counts are of Practice cards by mark. */
+  | { kind: "practice"; practiceMore: number; notTriedYet: number; allFeelGood: boolean };
 
 /** The ratings that are a high point: they get an arrival panel and a next step. */
 export type HighPoint = Extract<OverallLabel, "perfect" | "strong">;
@@ -100,8 +124,14 @@ export interface Route {
   interviewPrep: Stop<InterviewPrepStopState>;
   /** The first Stop that isn't finished, or null when all are. */
   nextStop: StopKey | null;
-  /** The next step, for a Perfect or Strong match made from the Job's Resume now; otherwise null. */
+  /** The Next step, or null for a closed Job or while what's needed to work it out loads. */
   nextStep: NextStep | null;
+  /**
+   * The tabs offered beside the Next step, once the resume is tailored: Cover
+   * Letter while the Job is interested, and Notes. A tab already open on this
+   * device isn't offered.
+   */
+  nextStepOptions: ExtraTabKey[];
   /** The label of a Perfect or Strong match made from the Job's Resume now; otherwise null. */
   highPoint: HighPoint | null;
   /** Show the arrival panel: a new Perfect or Strong report whose arrival wasn't seen. */
@@ -172,17 +202,59 @@ function arrivalUnseen(report: RouteMatchReport): boolean {
   return Date.parse(report.generatedAt) > Date.parse(report.seenAt);
 }
 
-function nextStep(jobStatus: JobStatus, suggestions: Stop<SuggestionsState>): NextStep | null {
+function nextStep(
+  input: RouteInput,
+  freshness: Freshness,
+  match: MatchState,
+  suggestions: Stop<SuggestionsState>,
+  prep: InterviewPrepStopState,
+): NextStep | null {
+  const { jobStatus } = input;
   // A closed Job has nothing left to do.
   if (jobStatus === "closed") return null;
+  // A run in the open page is known before anything loads.
+  if (match.kind === "running") return { kind: "match_running" };
+  if (match.kind === "failed") return { kind: "match_failed" };
+  // Wait until the Match Report has loaded and is known to be current or not.
+  if (freshness === "unknown") return null;
+  if (match.kind === "not_run") {
+    if (input.hasResume === null) return null;
+    return input.hasResume ? { kind: "run_match" } : { kind: "add_resume" };
+  }
+  if (match.kind === "earlier_version") return { kind: "rerun_match" };
+
   const { state } = suggestions;
   if (state.kind === "not_started") return { kind: "start_tailoring", toStrengthen: state.toStrengthen };
   if (state.kind === "preparing") return { kind: "preparing_suggestions" };
+  if (state.kind === "earlier_version") return { kind: "update_tailoring" };
   if (!suggestions.finished) {
     return state.kind === "to_decide" ? { kind: "work_through_suggestions", count: state.count } : null;
   }
-  if (jobStatus === "interested") return { kind: "mark_as_applied" };
+  if (jobStatus === "interested") {
+    const untailored = state.kind === "nothing_to_tailor" && match.label === "perfect";
+    return { kind: "mark_as_applied", reason: untailored ? "nothing_to_tailor" : "tailored" };
+  }
+  if (prep.kind === "ready" || prep.kind === "hints_earlier_version") return practice(input.interviewPrep?.cards ?? []);
   return { kind: "prepare_for_interview" };
+}
+
+function practice(cards: RouteInterviewPrep["cards"]): NextStep {
+  const count = (mark: Mark) => cards.filter((c) => c.mark === mark).length;
+  return {
+    kind: "practice",
+    practiceMore: count("practice_more"),
+    notTriedYet: count("not_tried"),
+    allFeelGood: cards.length > 0 && count("feels_good") === cards.length,
+  };
+}
+
+/** The Next steps the resume is ready for: other options can sit beside them. */
+const PAST_TAILORING: readonly NextStep["kind"][] = ["mark_as_applied", "prepare_for_interview", "practice"];
+
+function nextStepOptions(input: RouteInput, step: NextStep | null): ExtraTabKey[] {
+  if (!step || !PAST_TAILORING.includes(step.kind)) return [];
+  const offered: ExtraTabKey[] = input.jobStatus === "interested" ? ["cover_letter_suggestions", "notes"] : ["notes"];
+  return offered.filter((tab) => !input.openTabs.includes(tab));
 }
 
 export function getRoute(input: RouteInput): Route {
@@ -200,10 +272,12 @@ export function getRoute(input: RouteInput): Route {
     interview_prep: stops.interviewPrep.finished,
   };
   const highPoint = highPointOf(match, freshness);
+  const step = nextStep(input, freshness, match, stops.suggestions, prep);
   return {
     ...stops,
     nextStop: STOP_KEYS.find((stop) => !finished[stop]) ?? null,
-    nextStep: highPoint ? nextStep(input.jobStatus, stops.suggestions) : null,
+    nextStep: step,
+    nextStepOptions: nextStepOptions(input, step),
     highPoint,
     playArrival: highPoint !== null && arrivalUnseen(input.matchReport!),
     line: {

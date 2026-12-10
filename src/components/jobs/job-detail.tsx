@@ -131,7 +131,10 @@ function JobDetailContent({ job }: { job: UserJob }) {
   // Failed stays on the Match Stop until the next attempt, or until another
   // Job is opened (this component is keyed on the Job).
   const matchRun: MatchRun = runMatch.isPending ? "running" : runMatch.isError ? "failed" : "idle";
-  const route = useJobRoute(job, matchReport, matchRun);
+  const uploadedDocuments =
+    documents?.filter((d) => d.source === "uploaded") ?? [];
+  const hasResume = uploadedDocuments.some((d) => d.document_type === "resume");
+  const route = useJobRoute(job, matchReport, matchRun, { hasResume: documents ? hasResume : null, openTabs });
 
   const markSeen = useMarkMatchReportSeen(job.id);
   const updateStatus = useUpdateJobStatus();
@@ -152,7 +155,7 @@ function JobDetailContent({ job }: { job: UserJob }) {
     markSeenMutate(generatedAt);
   }, [activeTab, route.playArrival, generatedAt, arrivalRun, markSeenMutate]);
 
-  /** Takes the next step the Match Stop offers. */
+  /** Takes the Next step. */
   function takeNextStep(step: NextStep) {
     switch (step.kind) {
       case "start_tailoring":
@@ -169,6 +172,20 @@ function JobDetailContent({ job }: { job: UserJob }) {
         if (route.interviewPrep.state.kind === "not_started") prepareAll();
         selectTab("interview_prep");
         return;
+      case "practice":
+        selectTab("interview_prep");
+        return;
+      // The steps below don't show here yet: today's next-step buttons only show for a high point.
+      case "add_resume":
+      case "run_match":
+      case "match_failed":
+      case "rerun_match":
+        selectTab("match_analysis");
+        return;
+      case "update_tailoring":
+        selectTab("resume_suggestions");
+        return;
+      case "match_running":
       case "preparing_suggestions":
         return;
     }
@@ -188,10 +205,6 @@ function JobDetailContent({ job }: { job: UserJob }) {
         <MatchReady nextStep={nextStep} onTake={takeNextStep} />
       )
     ) : null;
-
-  const uploadedDocuments =
-    documents?.filter((d) => d.source === "uploaded") ?? [];
-  const hasResume = uploadedDocuments.some((d) => d.document_type === "resume");
 
   // The Match Report always says what it was made from: the Job's Resume.
   const resumeName = matchReport?.resume?.name || "your Resume";

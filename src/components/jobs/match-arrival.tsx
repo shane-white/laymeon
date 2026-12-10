@@ -3,7 +3,7 @@
 import { ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CheckCircle } from "@/components/check-circle";
-import type { NextStep } from "@/lib/job-tabs";
+import { nextStepCopy, type NextStep } from "@/lib/job-tabs";
 import { cn, plural } from "@/lib/utils";
 
 /** What a next step's button says, and the line beside it, if any. */
@@ -22,6 +22,8 @@ function nextStepText(step: NextStep): { label: string; caption?: string } {
       return { label: "Mark as applied" };
     case "prepare_for_interview":
       return { label: "Prepare for the interview" };
+    default:
+      return { label: nextStepCopy(step).action };
   }
 }
 
@@ -43,7 +45,7 @@ interface NextStepButtonProps {
  */
 export function NextStepButton({ step, onTake, surface, size = "default" }: NextStepButtonProps) {
   const { label, caption } = nextStepText(step);
-  const busy = step.kind === "preparing_suggestions";
+  const busy = nextStepCopy(step).busy;
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       <Button
